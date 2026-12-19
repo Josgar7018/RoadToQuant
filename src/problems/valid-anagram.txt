@@ -1,0 +1,84 @@
+#key valid-anagram
+#num 242
+#title Valid Anagram
+#cat Arrays & Hashing
+#diff Easy
+#pattern Count letters with an array of 26
+#method isAnagram
+#complexity O(n) time, O(1) space
+#desc
+You get two strings `s` and `t` of lowercase letters.
+Return true if `t` uses exactly the same letters as `s`, each the same number of times (an anagram).
+#constraints
+1 <= s.length, t.length <= 5 * 10^4
+Only lowercase English letters.
+#preview "night", "thing"
+#race n = length of the strings
+For each letter, find and remove it from t :: n^2
+Count letters in a 26-slot array :: n
+#examples
+"listen", "silent" => true
+"rat", "tar" => true
+"apple", "papel" => true
+#cases
+"car", "cat" => false
+"a", "ab" => false
+"aab", "abb" => false
+"z", "z" => true
+#step Approach
+What's the cheapest way to compare the letters?
++ Count each letter with an int[26]: add for s, subtract for t, then check all zeros :: Two passes over the strings and one pass over 26 counters.
+- Check that every letter of s appears somewhere in t :: "aab" and "abb" pass that check but aren't anagrams. What about how many times each letter appears?
+- Compare the strings' lengths only :: Equal length is necessary, but "car" and "cat" have equal length.
+- Generate every rearrangement of s :: There are n! of them. Counting is much cheaper.
+#step Quick exit
+What should you check before counting?
++ If the lengths differ, return false :: Strings of different lengths can't use the same letters.
+- If the first letters differ, return false :: "rat" and "tar" start differently but are anagrams.
+- If s equals t, return false :: A word is an anagram of itself.
+- Nothing, counting handles everything :: Counting works, but one cheap check can skip it. What can't two anagrams differ in?
+#step Index
+How do you turn a letter c into a slot from 0 to 25?
++ `c - 'a'` :: 'a' becomes 0, 'b' becomes 1, ..., 'z' becomes 25.
+- `(int) c` :: That's 97 for 'a', past the end of a 26-slot array.
+- `c - 'z'` :: That's negative for every letter but 'z'.
+- `c / 26` :: Every lowercase letter gives 3 or 4. Subtract 'a' instead.
+#step Big-O
+Time and space with the 26-slot count array?
++ O(n) time, O(1) space :: The array is always 26 slots, no matter how long the strings are.
+- O(n log n) time, O(1) space :: That's what sorting both strings costs.
+- O(n) time, O(n) space :: The counter has a fixed size of 26.
+- O(n²) time, O(1) space :: Each character is visited once.
+#hint
+Two strings are anagrams exactly when each letter appears the same number of times in both.
+#hint
+There are only 26 letters. What array could hold one counter per letter?
+#hint
+Add 1 for each letter in s and subtract 1 for each letter in t. Anagrams leave every counter at 0.
+#starter
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) {
+            return false;
+        }
+        int[] count = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            count[s.charAt(i) - 'a']++;
+            count[t.charAt(i) - 'a']--;
+        }
+        for (int c : count) {
+            if (c != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+#explain
+Different lengths can never match, so check that first. Then count: each letter of s adds 1 to its slot and each letter of t subtracts 1. If every slot ends at zero, both strings used the same letters the same number of times.

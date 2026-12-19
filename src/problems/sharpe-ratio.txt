@@ -1,0 +1,46 @@
+#key sharpe-ratio
+#num 0
+#title Annualized Sharpe Ratio
+#cat Risk & Performance
+#diff Easy
+#pattern mean / sample SD × √252
+#method sharpe
+#complexity O(n) time, O(1) space
+#random 0
+#desc
+`daily` holds daily returns (0.01 = 1%). Return the annualized Sharpe ratio with a 0% risk-free rate: mean / sample standard deviation × √252.
+#constraints
+2 <= daily.length <= 10^5
+the returns are not all equal
+#examples
+[0.01,-0.005,0.002,0.007] => 8.47294
+[0.01,0.0] => 11.224972160321824
+[-0.01,0.01,-0.02] => -6.9282
+#cases
+[0.001,0.002,0.003] => 31.749015732775092
+[0.05,-0.05] => 0.0
+#hint
+Mean of the returns, then the sample standard deviation (divide by n − 1).
+#hint
+Multiply mean / SD by Math.sqrt(252).
+#starter
+class Solution {
+    public double sharpe(double[] daily) {
+
+    }
+}
+#solution
+class Solution {
+    public double sharpe(double[] daily) {
+        int n = daily.length;
+        double mean = 0;
+        for (double r : daily) mean += r;
+        mean /= n;
+        double ss = 0;
+        for (double r : daily) ss += (r - mean) * (r - mean);
+        double sd = Math.sqrt(ss / (n - 1));
+        return mean / sd * Math.sqrt(252);
+    }
+}
+#explain
+Over a year the mean grows like 252 days and the standard deviation like √252 (independent days), so the ratio grows like √252.

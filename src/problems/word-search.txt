@@ -1,0 +1,93 @@
+#key word-search
+#num 79
+#title Word Search
+#cat Backtracking
+#diff Medium
+#pattern Depth-first search from every cell, marking cells while in use
+#method exist
+#complexity O(m · n · 3^L) for word length L
+#desc
+You get an m x n board of letters and a `word`.
+Return true if the word can be traced through horizontally or vertically adjacent cells, without using any cell more than once.
+#constraints
+1 <= m, n <= 6
+1 <= word.length <= 15
+Upper and lowercase letters.
+#preview [["C","A","T"],["A","R","S"]], "CARS"
+#race n = word length (1,000-cell board)
+DFS that may reuse cells :: 1000*4^n
+DFS marking the path :: 1000*3^n
+#examples
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "ABCCED" => true
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "SEE" => true
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]], "ABCB" => false
+#cases
+[["a"]], "a" => true
+[["a","a"]], "aaa" => false
+[["a","b"],["c","d"]], "acdb" => true
+#step Approach
+How do you search for the word?
++ Try a depth-first search starting at every cell, matching one letter per step :: Each search follows neighbors that match the next letter.
+- Check whether the board contains all the word's letters :: The letters must also be adjacent and in order.
+- Search only from the top-left cell :: The word can start anywhere.
+- Breadth-first search from every cell :: Breadth-first search can't easily track which cells the current path already used.
+#step Reuse
+How do you prevent using a cell twice in one path?
++ Mark it (say with '#') before going deeper, then restore it after :: The mark only exists while that path is being explored.
+- A visited array that's never reset :: Then a failed path would block the cells for every other path.
+- Remove the letter for good :: Another path may need it.
+- Don't prevent it :: "ABCB" would wrongly reuse the B.
+#step Stopping
+When does dfs(r, c, i) return false right away?
++ Out of bounds, or board[r][c] != word.charAt(i) :: A mismatched or invalid cell ends this path.
+- When i is 0 :: i = 0 is just the first letter.
+- When the cell is a vowel :: Letters don't matter, only matches do.
+- Never, it always tries all four directions :: Checking first saves a lot of work.
+#step Success
+When does the search succeed?
++ When i reaches word.length() :: Every letter has been matched.
+- When it reaches the edge of the board :: Edges don't mean success.
+- When it has visited every cell :: The word is usually shorter than the board.
+- When i == word.length() - 1 without checking that last letter :: The last letter still has to match.
+#hint
+Which cells could the first letter of the word start from?
+#hint
+From a matching cell, the next letter must be in one of the four neighbors.
+#hint
+dfs(r, c, i): if i == length return true; if out of bounds or cell != word[i] return false; mark the cell, try all four neighbors with i + 1, restore the cell, return the result.
+#starter
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        for (int r = 0; r < board.length; r++) {
+            for (int c = 0; c < board[0].length; c++) {
+                if (dfs(board, word, r, c, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean dfs(char[][] b, String word, int r, int c, int i) {
+        if (i == word.length()) {
+            return true;                     // matched every letter
+        }
+        if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != word.charAt(i)) {
+            return false;
+        }
+        char saved = b[r][c];
+        b[r][c] = '#';                       // in use on this path
+        boolean found = dfs(b, word, r + 1, c, i + 1) || dfs(b, word, r - 1, c, i + 1)
+                || dfs(b, word, r, c + 1, i + 1) || dfs(b, word, r, c - 1, i + 1);
+        b[r][c] = saved;                     // free it again
+        return found;
+    }
+}
+#explain
+Start a depth-first search from every cell. Each step must match the next letter and move to a neighbor. Mark a cell while it's part of the current path so it can't be reused, and restore it when backing out. Matching all the letters means the word is there.

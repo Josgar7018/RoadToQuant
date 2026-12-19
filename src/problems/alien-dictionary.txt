@@ -1,0 +1,114 @@
+#key alien-dictionary
+#num 269
+#title Alien Dictionary
+#cat Graphs
+#diff Hard
+#pattern Build letter-order edges from neighboring words, then topological sort
+#method alienOrder
+#compare alien
+#complexity O(total letters) time
+#desc
+An alien language uses lowercase English letters in an unknown order.
+You get a list of `words` sorted by that alien order.
+Return a string with every letter that appears, in an order consistent with the list. If several orders work, any one is accepted.
+If no order works (the list contradicts itself), return "".
+#constraints
+1 <= words.length <= 100
+1 <= words[i].length <= 100
+#preview ["bca","aaa","acb"]
+#race n = number of letters
+Try every letter order :: n!
+Topological sort of the rules :: n
+#examples
+["wrt","wrf","er","ett","rftt"] => "wertf"
+["z","x"] => "zx"
+["z","x","z"] => ""
+#cases
+["abc","ab"] => ""
+["z","z"] => "z"
+["ab","adc"] => "abdc"
+#step Approach
+What does each neighboring pair of words tell you?
++ Their first differing letters give one rule: the first word's letter comes before the second's :: "wrt" before "wrf" means t comes before f.
+- Every letter in the first word comes before every letter in the second :: Only the first difference matters. Later letters tell you nothing.
+- The first letters of all the words are in order :: Words with the same first letter also hold information.
+- Longer words come later :: Length isn't the order.
+#step Invalid prefix
+The words "abc" then "ab" appear in that order. What does that mean?
++ The list is invalid, so return "" :: A word can't come before its own prefix in any order.
+- Nothing, there's no differing letter :: No difference, but the longer word comes first, which can't happen.
+- c comes before b :: c isn't compared against anything.
+- The answer is "abc" :: That ignores the contradiction.
+#step Ordering the letters
+You have the rules as arrows between letters. How do you produce the order?
++ Topological sort: repeatedly output a letter with no incoming arrows :: If letters remain that never get there, the rules form a cycle.
+- Sort the letters alphabetically :: The alien order isn't ours.
+- Output the letters in order of first appearance :: That can break a rule.
+- Breadth-first search from 'a' :: 'a' might not even appear.
+#step Letters with no rules
+Some letters appear but have no rules at all. What happens to them?
++ They still go in the answer: they start with in-degree 0 :: Every letter that appears must be in the output.
+- Leave them out :: Every letter that appears has to be included.
+- Put them all at the end :: They can go anywhere, but they must be included.
+- They make it invalid :: Letters without rules are fine.
+#hint
+Compare only neighboring words. Where do they first differ?
+#hint
+Each first difference is an arrow from one letter to another. Watch for a longer word sitting right before its own prefix.
+#hint
+Add every letter with in-degree 0 first. Run Kahn's algorithm. If the output is shorter than the number of distinct letters, return "".
+#starter
+class Solution {
+    public String alienOrder(String[] words) {
+        
+    }
+}
+#solution
+class Solution {
+    public String alienOrder(String[] words) {
+        Map<Character, Set<Character>> next = new HashMap<>();
+        Map<Character, Integer> indegree = new HashMap<>();
+        for (String w : words) {
+            for (char c : w.toCharArray()) {
+                next.putIfAbsent(c, new HashSet<>());
+                indegree.putIfAbsent(c, 0);
+            }
+        }
+        for (int i = 0; i + 1 < words.length; i++) {
+            String a = words[i];
+            String b = words[i + 1];
+            if (a.length() > b.length() && a.startsWith(b)) {
+                return "";                         // a word before its own prefix
+            }
+            for (int j = 0; j < Math.min(a.length(), b.length()); j++) {
+                char x = a.charAt(j);
+                char y = b.charAt(j);
+                if (x != y) {
+                    if (next.get(x).add(y)) {      // x comes before y
+                        indegree.merge(y, 1, Integer::sum);
+                    }
+                    break;                         // only the first difference counts
+                }
+            }
+        }
+        Deque<Character> queue = new ArrayDeque<>();
+        for (Map.Entry<Character, Integer> e : indegree.entrySet()) {
+            if (e.getValue() == 0) {
+                queue.offer(e.getKey());
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        while (!queue.isEmpty()) {
+            char c = queue.poll();
+            out.append(c);
+            for (char d : next.get(c)) {
+                if (indegree.merge(d, -1, Integer::sum) == 0) {
+                    queue.offer(d);
+                }
+            }
+        }
+        return out.length() == indegree.size() ? out.toString() : "";   // leftovers mean a cycle
+    }
+}
+#explain
+Neighboring words give one rule each: at their first differing position, the first word's letter comes first. A word directly before its own prefix is impossible. Treat the rules as arrows between letters and run a topological sort; if some letters never reach in-degree 0, the rules contradict each other, so return "".

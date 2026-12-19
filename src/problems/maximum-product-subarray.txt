@@ -1,0 +1,81 @@
+#key maximum-product-subarray
+#num 152
+#title Maximum Product Subarray
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern Track both the biggest and smallest product ending here
+#method maxProduct
+#complexity O(n) time, O(1) space
+#desc
+You get an integer array `nums`.
+Return the largest product of any non-empty contiguous subarray. The answer fits in a 32-bit int.
+#constraints
+1 <= nums.length <= 2 * 10^4
+-10 <= nums[i] <= 10
+#preview [-2,3,-4,0,5]
+#race n = length of nums
+Every subarray's product :: n^2
+Track max and min ending here :: n
+#examples
+[2,3,-2,4] => 6
+[-2,0,-1] => 0
+[-2,3,-4] => 24
+#cases
+[-2] => -2
+[0,2] => 2
+[-1,-1] => 1
+#step Approach
+Why isn't tracking only the biggest product enough?
++ A negative number turns the smallest (most negative) product into the biggest :: [-2,3,-4]: the product -6 times -4 becomes 24.
+- It is enough :: Look at [-2,3,-4].
+- Because of zeros :: Zeros matter, but the real issue is negative numbers flipping signs.
+- Because products overflow :: The answer fits. The issue is signs.
+#step Update
+At each x, how do you update hi and lo (the largest and smallest products ending here)?
++ Candidates are x, hi · x and lo · x; new hi is the max, new lo is the min :: Compute both from the old values before overwriting either.
+- hi = hi · x; lo = lo · x :: You must also allow starting fresh at x, and the roles swap when x is negative.
+- hi = max(hi, x) :: The product has to include x and be contiguous.
+- Reset both to 1 after every negative number :: Negative numbers can lead to the best answer.
+#step Zeros
+What does a 0 do in this approach?
++ It resets hi and lo to 0, and the next number starts fresh through the "x alone" candidate :: No special case is needed.
+- It ends the algorithm :: Later subarrays can still be big.
+- It must be skipped :: [-2,0,-1] needs the 0 as its answer.
+- It doubles hi :: Anything times 0 is 0.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: One pass with a few variables.
+- O(n²) time :: That's trying every subarray.
+- O(n log n) time :: There's no sorting.
+- O(n) time, O(n) space :: Only the current hi and lo are needed.
+#hint
+In Maximum Subarray you track the best sum ending here. What's different when you multiply?
+#hint
+Keep both the largest and the smallest product that end at the current index.
+#hint
+For each x: candidates are x, hi * x and lo * x. hi = max of those, lo = min of those (using the old hi and lo), best = max(best, hi).
+#starter
+class Solution {
+    public int maxProduct(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int maxProduct(int[] nums) {
+        int hi = nums[0];     // largest product ending here
+        int lo = nums[0];     // smallest product ending here
+        int best = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            int x = nums[i];
+            int a = hi * x;
+            int b = lo * x;
+            hi = Math.max(x, Math.max(a, b));
+            lo = Math.min(x, Math.min(a, b));
+            best = Math.max(best, hi);
+        }
+        return best;
+    }
+}
+#explain
+Multiplying by a negative number swaps big and small, so keep both the largest and smallest product of a subarray ending at each index. The new values come from three candidates: x alone, the old largest times x, and the old smallest times x. The best largest value seen is the answer.

@@ -1,0 +1,88 @@
+#key number-of-islands
+#num 200
+#title Number of Islands
+#cat Graphs
+#diff Medium
+#pattern Flood fill: sink each island with a depth-first search
+#method numIslands
+#complexity O(m · n) time, O(m · n) space in the worst case
+#desc
+You get an m x n grid of "1" (land) and "0" (water).
+An island is a group of land cells connected horizontally or vertically. Return the number of islands.
+#constraints
+1 <= m, n <= 300
+#preview [["1","0","1"],["1","0","0"],["0","1","1"]]
+#race n = number of cells
+Re-explore from every land cell without marking :: n^2
+Flood (sink) each island once :: n
+#examples
+[["1","1","0","0"],["1","1","0","0"],["0","0","1","0"],["0","0","0","1"]] => 3
+[["1","1","1"],["0","1","0"],["1","1","1"]] => 1
+[["0"]] => 0
+#cases
+[["1"]] => 1
+[["1","0","1","0","1"]] => 3
+#step Approach
+How do you count each island exactly once?
++ Scan every cell; when you find land, count one island and flood-fill all of its connected land so it isn't counted again :: The flood fill visits the whole island at once.
+- Count every "1" cell :: That counts land cells, not islands.
+- Count rows that contain land :: One island can span many rows, and one row can touch many islands.
+- Count corners of land shapes :: Shapes can be irregular.
+#step Flood fill
+What does the flood fill do at each land cell?
++ Change it to "0" (or mark it visited), then spread to its four neighbors :: Marking stops the fill from looping back and stops a second count.
+- Spread to all eight neighbors :: Diagonal cells aren't connected here.
+- Count the cell :: The fill only removes cells; the island was counted once when it started.
+- Stop at the first neighbor :: The whole island has to be marked.
+#step Stopping
+When does the fill stop at a cell?
++ It's off the grid or it's water ("0") :: Only land spreads the fill.
+- It's on the edge of the grid :: Edge cells can be land.
+- It has been visited 4 times :: Marking means each cell is filled once.
+- It's in a different row :: Islands span rows.
+#step Big-O
+Time for an m x n grid?
++ O(m · n) :: Every cell is scanned once and filled at most once.
+- O((m · n)²) :: That happens if each island is filled from every one of its cells. Marking prevents it.
+- O(m + n) :: Every cell has to be looked at.
+- O(m · n · log(m · n)) :: There's no sorting.
+#hint
+When you find a land cell you haven't seen, that's a new island. How do you make sure the rest of it isn't counted again?
+#hint
+Sink the island: turn its land into water as you visit it.
+#hint
+For each cell: if it's '1', count++ and run dfs(r, c), which sets the cell to '0' and calls itself on all four neighbors (stopping on bounds or water).
+#starter
+class Solution {
+    public int numIslands(char[][] grid) {
+        
+    }
+}
+#solution
+class Solution {
+    public int numIslands(char[][] grid) {
+        int count = 0;
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[0].length; c++) {
+                if (grid[r][c] == '1') {
+                    count++;                 // a new island
+                    sink(grid, r, c);        // remove all of it
+                }
+            }
+        }
+        return count;
+    }
+
+    private void sink(char[][] g, int r, int c) {
+        if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != '1') {
+            return;
+        }
+        g[r][c] = '0';
+        sink(g, r + 1, c);
+        sink(g, r - 1, c);
+        sink(g, r, c + 1);
+        sink(g, r, c - 1);
+    }
+}
+#explain
+Scan the grid. Each time you find land that hasn't been visited, it's a new island, so count it and flood-fill it: turn its land into water through every horizontal and vertical connection. The fill guarantees no cell of that island gets counted again.

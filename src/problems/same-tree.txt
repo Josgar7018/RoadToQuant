@@ -1,0 +1,77 @@
+#key same-tree
+#num 100
+#title Same Tree
+#cat Trees
+#diff Easy
+#pattern Recursion on both trees at once
+#method isSameTree
+#prelude TreeNode
+#complexity O(n) time, O(h) space
+#desc
+You get the roots `p` and `q` of two binary trees.
+Return true if they have the same shape and the same value at every matching node.
+#constraints
+0 <= number of nodes in each tree <= 100
+-10^4 <= Node.val <= 10^4
+#preview [2,1,3], [2,1,4]
+#race n = number of nodes
+Serialize both trees and compare :: 3n
+Compare in lockstep, stop at a mismatch :: n
+#examples
+[1,2,3], [1,2,3] => true
+[1,2], [1,null,2] => false
+[1,2,1], [1,1,2] => false
+#cases
+[], [] => true
+[1], [] => false
+[5,4,null,3], [5,4,null,3] => true
+#step Approach
+How do you compare two trees?
++ Compare the two roots, then compare left with left and right with right :: Two trees are the same when their roots match and both pairs of subtrees are the same.
+- Compare their preorder traversals :: [1,2] and [1,null,2] both give 1, 2 in preorder, but their shapes differ.
+- Compare their sizes and value sums :: Different trees can share both.
+- Compare only the root values :: Everything below the root also has to match.
+#step Null checks
+What do you check first?
++ If both are null, true; if only one is null, false :: That handles every empty spot before you read val.
+- If p.val != q.val, return false :: If either one is null, reading val throws.
+- If p == null, return false :: Both being null means they match.
+- Nothing special :: Without null checks, you crash at the first missing child.
+#step Combining
+After the roots match, what do you return?
++ `isSameTree(p.left, q.left) && isSameTree(p.right, q.right)` :: Both subtree pairs have to match.
+- `isSameTree(p.left, q.right) && isSameTree(p.right, q.left)` :: That checks for mirror images.
+- `isSameTree(p.left, q.left) || isSameTree(p.right, q.right)` :: Both sides have to match, not just one.
+- `true` :: The subtrees haven't been checked yet.
+#step Big-O
+Time and space?
++ O(n) time, O(h) space :: Each pair of nodes is compared once, and the stack goes h deep.
+- O(n²) time :: Each pair is compared once.
+- O(log n) time :: You might need to check every node.
+- O(n) time, O(n) space :: Only the recursion stack, which is the height.
+#hint
+When are two empty trees the same? When is one empty tree the same as a non-empty one?
+#hint
+Handle the null cases first, then compare the values.
+#hint
+Return p.val == q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right).
+#starter
+class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        if (p == null && q == null) {
+            return true;
+        }
+        if (p == null || q == null) {
+            return false;                  // only one is missing
+        }
+        return p.val == q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+    }
+}
+#explain
+Walk both trees together. Two empty spots match; one empty spot against a node doesn't. Otherwise the values must be equal and both pairs of subtrees must match.

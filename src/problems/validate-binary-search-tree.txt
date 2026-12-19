@@ -1,0 +1,82 @@
+#key validate-binary-search-tree
+#num 98
+#title Validate Binary Search Tree
+#cat Trees
+#diff Medium
+#pattern Recursion with a valid range (low, high) for each node
+#method isValidBST
+#prelude TreeNode
+#complexity O(n) time, O(h) space
+#desc
+You get the `root` of a binary tree.
+Return true if it's a valid binary search tree: every node's left subtree holds only smaller values, its right subtree holds only bigger values, and both subtrees are valid too.
+#constraints
+1 <= number of nodes <= 10^4
+-2^31 <= Node.val <= 2^31 - 1
+#preview [10,5,15,null,null,6,20]
+#race n = number of nodes
+Check each node against its whole subtrees :: n^2
+Pass (low, high) ranges down :: n
+#examples
+[2,1,3] => true
+[5,1,4,null,null,3,6] => false
+[5,4,6,null,null,3,7] => false
+#cases
+[1,1] => false
+[2147483647] => true
+[-2147483648,null,2147483647] => true
+[3,1,5,0,2,4,6] => true
+#step Approach
+Why isn't checking each node against its two children enough?
++ A node deep in the left subtree must also be smaller than every ancestor it's left of :: In [5,4,6,null,null,3,7], node 3 is fine next to its parent 6 but sits in 5's right subtree.
+- It is enough :: Look at example 3: every parent-child pair looks fine, but 3 is in 5's right subtree.
+- Because children can be null :: Nulls are easy to handle. The real issue is ancestors further up.
+- Because values can repeat :: Repeats are a separate rule. The bigger issue is ancestors.
+#step Range
+What should each recursive call carry?
++ The range (low, high) the node's value must fall strictly inside :: Going left tightens high to the node's value; going right tightens low.
+- Just the parent's value :: Ancestors further up also set limits.
+- The depth of the node :: Depth has nothing to do with order.
+- The minimum of the whole tree :: You need limits on both sides, and they change as you go down.
+#step Range type
+Why use long (or Long / null) for the limits instead of int?
++ Node values can be Integer.MIN_VALUE or MAX_VALUE, so int limits can't sit outside them :: With long limits, even an int at the edge falls strictly inside the starting range.
+- Because int is too slow :: Speed isn't the issue.
+- Because values are decimals :: They're ints. The issue is the limits.
+- No reason :: Try a single node with value 2147483647 and int limits.
+#step Big-O
+Time and space?
++ O(n) time, O(h) space :: Each node is checked once against its range.
+- O(n²) time :: That's checking each node against its whole subtree.
+- O(log n) time :: Every node has to be checked.
+- O(n) time, O(1) space :: Recursion uses the stack.
+#hint
+Which values is a node in the left subtree of the root allowed to have?
+#hint
+Pass down a range (low, high). The root's range is everything.
+#hint
+valid(n, low, high): null is valid; otherwise n.val must be strictly between low and high, then check valid(n.left, low, n.val) and valid(n.right, n.val, high).
+#starter
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    private boolean valid(TreeNode n, long low, long high) {
+        if (n == null) {
+            return true;
+        }
+        if (n.val <= low || n.val >= high) {
+            return false;                      // outside the range set by its ancestors
+        }
+        return valid(n.left, low, n.val) && valid(n.right, n.val, high);
+    }
+}
+#explain
+Every node must sit strictly inside a range set by all of its ancestors, not just its parent. Start with an unlimited range; going left caps the range at the node's value, going right raises its floor. long limits avoid trouble with values at the very edge of the int range.

@@ -1,0 +1,83 @@
+#key container-with-most-water
+#num 11
+#title Container With Most Water
+#cat Two Pointers
+#diff Medium
+#pattern Two pointers, always move the shorter wall
+#method maxArea
+#complexity O(n) time, O(1) space
+#desc
+You get an array `height` where `height[i]` is a vertical wall at x = i.
+Pick two walls. Together with the x-axis they hold water: the width is the distance between them, and the water level is the shorter wall.
+Return the most water any pair can hold.
+#constraints
+2 <= height.length <= 10^5
+0 <= height[i] <= 10^4
+#preview [3,1,2,4,5,2,4]
+#race n = number of walls
+Try every pair of walls :: n^2
+Two pointers from both ends :: n
+#examples
+[1,8,6,2,5,4,8,3,7] => 49
+[2,2] => 2
+[4,3,2,1,4] => 16
+#cases
+[1,2,1] => 2
+[0,0] => 0
+[1,2,4,3] => 4
+#step Approach
+Checking every pair is O(n²). What's the O(n) idea?
++ Start with the widest pair and always move the pointer at the shorter wall inward :: The shorter wall limits the water, and moving the taller one can never help.
+- Always move the pointer at the taller wall :: The water level stays capped by the shorter wall while the width shrinks. Which wall is holding you back?
+- Pick the two tallest walls :: They might be right next to each other with no width.
+- Sort the heights first :: Sorting loses the positions, and positions set the width.
+#step Area
+For pointers i and j, what's the amount of water?
++ `Math.min(height[i], height[j]) * (j - i)` :: The water can only rise to the shorter wall, across the width between them.
+- `Math.max(height[i], height[j]) * (j - i)` :: Water would spill over the shorter wall.
+- `(height[i] + height[j]) * (j - i)` :: Adding the walls doesn't make sense for a water level.
+- `height[i] * height[j]` :: Width matters too.
+#step Why it's safe
+Why is it safe to drop the shorter wall?
++ Any pair using it with a closer partner is narrower and still capped by it :: So none of those pairs can beat the one you just measured.
+- Because the shorter wall is always the leftmost one :: Either side can be shorter.
+- Because the answer always uses the tallest wall :: Not always. Width matters too.
+- It isn't safe, you can miss the answer :: Think about every pair that uses the shorter wall with a closer partner. Can any of them hold more?
+#step Big-O
+Time and space for the two pointers?
++ O(n) time, O(1) space :: The pointers meet after at most n - 1 moves.
+- O(n²) time, O(1) space :: That's trying every pair.
+- O(n log n) time, O(1) space :: No sorting happens.
+- O(n) time, O(n) space :: Only two indexes and a running best.
+#hint
+Start with the widest container. Which wall is limiting the water?
+#hint
+Moving the taller wall inward can't raise the water level. What about moving the shorter one?
+#hint
+while (i < j): update best with min(h[i], h[j]) * (j - i), then move whichever pointer has the shorter wall.
+#starter
+class Solution {
+    public int maxArea(int[] height) {
+        
+    }
+}
+#solution
+class Solution {
+    public int maxArea(int[] height) {
+        int i = 0;
+        int j = height.length - 1;
+        int best = 0;
+        while (i < j) {
+            int water = Math.min(height[i], height[j]) * (j - i);
+            best = Math.max(best, water);
+            if (height[i] < height[j]) {
+                i++;                  // the shorter wall limits the water, so drop it
+            } else {
+                j--;
+            }
+        }
+        return best;
+    }
+}
+#explain
+Start at the two ends, the widest possible container. The water is capped by the shorter wall, and every other pair with that wall is narrower, so it can't beat what you just measured. Move the shorter wall inward, update the best, and repeat until the pointers meet.

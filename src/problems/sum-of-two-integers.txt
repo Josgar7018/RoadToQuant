@@ -1,0 +1,75 @@
+#key sum-of-two-integers
+#num 371
+#title Sum of Two Integers
+#cat Bit Manipulation
+#diff Medium
+#pattern XOR adds without carry; AND then shift gives the carry
+#method getSum
+#complexity O(32) time, O(1) space
+#desc
+You get two integers `a` and `b`.
+Return a + b without using the + or - operators.
+#constraints
+-1000 <= a, b <= 1000
+#preview 9, 5
+#race n = number of bits
+Add 1 at a time, b times :: 2^n
+XOR + carry, one round per bit :: n
+sizes 4,8,12,16,24,32
+#examples
+1, 2 => 3
+2, 3 => 5
+-4, 7 => 3
+#cases
+0, 0 => 0
+-1, 1 => 0
+-12, -8 => -20
+#step Approach
+Which bit operations add two numbers?
++ a ^ b adds the bits without carrying, and (a & b) << 1 is the carry; repeat until the carry is 0 :: That's how a hardware adder works.
+- a | b :: OR loses carries: 1 | 1 is 1, but 1 + 1 is 2.
+- a & b :: That only finds where both bits are 1.
+- Use Math.addExact :: That just uses + underneath. The point is to do it with bits.
+#step Carry
+Why is the carry (a & b) << 1?
++ A carry happens where both bits are 1, and it moves into the next bit up :: So find those positions with AND, then shift left.
+- Because AND adds the numbers :: AND finds where both bits are 1.
+- Because shifting doubles the result :: Shifting moves the carry to the bit it belongs in.
+- It should be (a | b) << 1 :: Only positions with two 1 bits carry.
+#step Negatives
+Does this loop work for negative numbers in Java?
++ Yes: two's complement makes the same bit rules work, and the carry eventually shifts out of the 32 bits :: Java ints wrap, so the loop ends.
+- No, it loops forever :: The carry moves left every round and falls off after at most 32 rounds.
+- Only if you use long :: int works fine here.
+- Only if a > b :: Order doesn't matter.
+#step Big-O
+Time?
++ O(32), which is O(1) :: At most 32 rounds, one per bit of carry movement.
+- O(a + b) :: The size of the numbers doesn't change the round limit.
+- O(log(a · b)) :: It's bounded by the 32-bit width.
+- O(1) with no loop at all :: The carry needs repeating.
+#hint
+Add 5 (101) and 3 (011) by hand in binary. Where do carries happen?
+#hint
+a ^ b is the sum without carries. a & b marks where carries come from.
+#hint
+while (b != 0) { int carry = (a & b) << 1; a = a ^ b; b = carry; } return a.
+#starter
+class Solution {
+    public int getSum(int a, int b) {
+        
+    }
+}
+#solution
+class Solution {
+    public int getSum(int a, int b) {
+        while (b != 0) {
+            int carry = (a & b) << 1;   // where both bits are 1, carry into the next bit
+            a = a ^ b;                  // add without carrying
+            b = carry;
+        }
+        return a;
+    }
+}
+#explain
+XOR adds two numbers bit by bit but ignores carries. A carry appears wherever both bits are 1 (a & b) and belongs one bit to the left. Keep adding the carry the same way until there's no carry left. Two's complement makes this work for negative numbers too.

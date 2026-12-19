@@ -1,0 +1,81 @@
+#key subtree-of-another-tree
+#num 572
+#title Subtree of Another Tree
+#cat Trees
+#diff Easy
+#pattern For every node, run a same-tree check
+#method isSubtree
+#prelude TreeNode
+#complexity O(m · n) time, O(h) space
+#desc
+You get the roots of two binary trees, `root` and `subRoot`.
+Return true if some node of `root` has a subtree that is exactly the same as `subRoot` (same shape, same values, all the way down to the leaves).
+#constraints
+1 <= nodes in root <= 2000
+1 <= nodes in subRoot <= 1000
+-10^4 <= Node.val <= 10^4
+#preview [1,2,3,4,5], [2,4,5]
+#race n = nodes in root
+Serialize every subtree and compare :: n^2
+Same-tree check at each node (usually stops fast) :: 10n
+#examples
+[3,4,5,1,2], [4,1,2] => true
+[3,4,5,1,2,null,null,null,null,0], [4,1,2] => false
+[1,1], [1] => true
+#cases
+[2], [2] => true
+[1,2,3], [1,2] => false
+#step Approach
+What's a clean way to break this down?
++ Write a same-tree helper, then try it at every node of root :: The subtree has to match exactly starting at some node.
+- Check whether every value of subRoot appears somewhere in root :: The values have to sit in the same shape, all the way down.
+- Compare only at the root :: The matching subtree can start at any node.
+- Compare the sizes of the trees :: Size alone can't confirm a match.
+#step Why example 2 is false
+In example 2, the node 4 has children 1 and 2, but 2 has an extra child 0. Why isn't that a match?
++ A subtree includes everything below its node, so the extra 0 makes it different :: The match must continue down to the leaves.
+- Because 4 isn't the root :: The match can start anywhere.
+- Because the values are in a different order :: The values are in the same order. Look below the 2.
+- It actually is a match :: Look at the extra child under 2.
+#step Recursion
+What does isSubtree(root, subRoot) return?
++ `same(root, subRoot) || isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot)` :: Either the match starts here or somewhere in one of the subtrees.
+- `same(root, subRoot) && isSubtree(root.left, subRoot)` :: One match anywhere is enough, so it's an "or".
+- `same(root.left, subRoot) || same(root.right, subRoot)` :: That only checks two nodes, not every node.
+- `same(root, subRoot)` :: That only checks the root.
+#step Big-O
+Worst-case time for sizes m and n?
++ O(m · n) :: Up to m starting points, each with a same-tree check of up to n nodes.
+- O(m + n) :: Possible with tree hashing or string matching, but not with the plain recursion.
+- O(m log n) :: There's no sorting or halving here.
+- O(n) :: You may have to try every node of root.
+#hint
+If you had a function that checks whether two trees are identical, how would you use it?
+#hint
+Try the identical-tree check with every node of root as the starting point.
+#hint
+isSubtree: if root == null return false; return same(root, subRoot) || isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot).
+#starter
+class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        if (root == null) {
+            return false;
+        }
+        return same(root, subRoot) || isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+    }
+
+    private boolean same(TreeNode a, TreeNode b) {
+        if (a == null || b == null) {
+            return a == b;                 // both null is a match
+        }
+        return a.val == b.val && same(a.left, b.left) && same(a.right, b.right);
+    }
+}
+#explain
+A match has to start at some node and continue exactly to the leaves. So try a same-tree check at every node of root: either it matches here, or somewhere in the left subtree, or somewhere in the right subtree.

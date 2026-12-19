@@ -1,0 +1,77 @@
+#key jump-game
+#num 55
+#title Jump Game
+#cat Greedy
+#diff Medium
+#pattern Track the farthest reachable index
+#method canJump
+#complexity O(n) time, O(1) space
+#desc
+You start at index 0 of `nums`. From index i you can jump forward up to `nums[i]` steps.
+Return true if you can reach the last index.
+#constraints
+1 <= nums.length <= 10^4
+0 <= nums[i] <= 10^5
+#preview [1,2,0,1,0,2]
+#race n = length of nums
+Try every jump sequence :: 2^n
+Track the farthest reach :: n
+#examples
+[2,3,1,1,4] => true
+[3,2,1,0,4] => false
+[0] => true
+#cases
+[0,1] => false
+[1,0,1] => false
+[2,0,0] => true
+#step Approach
+What one number tells you everything as you scan?
++ The farthest index you can reach so far :: Every index up to it is reachable, so just keep pushing it out.
+- The biggest single jump value :: A big jump far away doesn't help if you can't get there.
+- The number of zeros :: Zeros only matter if you can't jump past them.
+- The sum of all jumps :: Jumps don't add up like that.
+#step Stuck
+When are you stuck?
++ When the current index is beyond the farthest reachable index :: You can't even stand on this index.
+- When nums[i] is 0 :: A 0 is fine if you can jump over it.
+- When i reaches the end :: Reaching the end is the goal.
+- When the farthest index stops changing :: It may stay the same for a while and still be enough.
+#step Update
+At a reachable index i, how do you update farthest?
++ `farthest = Math.max(farthest, i + nums[i])` :: From i you can reach as far as i + nums[i].
+- `farthest = i + nums[i]` :: A short jump would lower an earlier, better reach.
+- `farthest += nums[i]` :: You only jump from one index at a time.
+- `farthest = nums[i]` :: The jump is measured from i, not from 0.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: One scan and one variable.
+- O(n²) time :: That's checking every jump from every index.
+- O(2^n) time :: That's trying every jump sequence.
+- O(n) time, O(n) space :: No table is needed.
+#hint
+Instead of simulating every jump, what if you tracked how far you could possibly get?
+#hint
+Walk left to right. If you're standing past the farthest reachable index, you're stuck.
+#hint
+farthest = 0; for each i: if i > farthest return false; farthest = max(farthest, i + nums[i]). Return true.
+#starter
+class Solution {
+    public boolean canJump(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean canJump(int[] nums) {
+        int farthest = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (i > farthest) {
+                return false;                         // can't even get here
+            }
+            farthest = Math.max(farthest, i + nums[i]);
+        }
+        return true;
+    }
+}
+#explain
+Keep the farthest index you can reach. Walk forward: if the current index is beyond it, you're stuck. Otherwise this index is reachable, so extend the reach with i + nums[i]. Making it through the loop means the last index is reachable.

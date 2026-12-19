@@ -1,0 +1,99 @@
+#key encode-and-decode-strings
+#num 271
+#title Encode and Decode Strings
+#cat Arrays & Hashing
+#diff Medium
+#pattern Length-prefix each string
+#class Codec
+#compare roundtrip
+#method encode,decode
+#complexity O(total characters) time and space
+#desc
+Write a `Codec` with two methods:
+- `encode(strs)` turns a list of strings into one String.
+- `decode(s)` turns that String back into the original list.
+The strings can contain any characters, including commas, `#`, digits and spaces, and some can be empty.
+The tests use two separate Codec objects, so the String must carry everything.
+#constraints
+0 <= strs.length <= 200
+0 <= strs[i].length <= 200
+#preview ["hi","a#b","","42"]
+#race n = total characters
+Build the string with repeated += :: n^2
+StringBuilder with length#word :: n
+#examples
+["lint","code","love","you"]
+["we","say",":","yes","#5"]
+[""]
+#cases
+[]
+["",""]
+["a,b","3#x","  "]
+#step Approach
+Why does joining with a separator like "," fail?
++ A string could contain the separator itself :: ["a,b"] and ["a","b"] would encode the same way.
+- Because Java can't split on commas :: It can. The problem is ambiguity.
+- Because it's too slow :: Speed is fine. What breaks when a word contains a comma?
+- It works fine :: Encode ["a,b"] and ["a","b"] with commas and compare.
+#step Format
+Which format works for any content?
++ Each string as its length, a '#', then the string itself: "4#lint4#code" :: The reader knows exactly how many characters to take after each '#', so the content never confuses it.
+- The strings with '#' between them :: A string can contain '#'.
+- Each string wrapped in quotes :: A string can contain quotes too.
+- Each string's length only :: Without the characters, you can't rebuild the words.
+#step Decoding
+In "11#hello#world", how does the decoder know the length is 11 and not 1?
++ It reads digits up to the first '#' after the current position :: Lengths can have several digits, and the '#' ends the number.
+- It reads exactly one digit :: Lengths can be 10 or more.
+- It reads two digits :: Then 4#lint would misread.
+- It searches for the last '#' :: The last '#' could be inside a word.
+#step Big-O
+Time for encode plus decode, with N total characters?
++ O(N) :: Each character is copied once each way, using a StringBuilder.
+- O(N²) :: That happens if you build the string with + in a loop. A StringBuilder avoids it.
+- O(N log N) :: Nothing gets sorted.
+- O(1) :: Every character has to be copied.
+#hint
+The problem with separators is that the content might contain them. What if the reader knew in advance how long each string is?
+#hint
+Write each string as length + '#' + string.
+#hint
+Decode with an index i: find the next '#' from i, parse the number before it, take that many characters after it, then move i past them.
+#starter
+public class Codec {
+
+    // Encodes a list of strings to a single string.
+    public String encode(List<String> strs) {
+        
+    }
+
+    // Decodes a single string to a list of strings.
+    public List<String> decode(String s) {
+        
+    }
+}
+#solution
+public class Codec {
+
+    public String encode(List<String> strs) {
+        StringBuilder sb = new StringBuilder();
+        for (String w : strs) {
+            sb.append(w.length()).append('#').append(w);   // length#word
+        }
+        return sb.toString();
+    }
+
+    public List<String> decode(String s) {
+        List<String> out = new ArrayList<>();
+        int i = 0;
+        while (i < s.length()) {
+            int hash = s.indexOf('#', i);
+            int len = Integer.parseInt(s.substring(i, hash));
+            out.add(s.substring(hash + 1, hash + 1 + len));
+            i = hash + 1 + len;
+        }
+        return out;
+    }
+}
+#explain
+Prefix every string with its length and a '#'. While decoding, the digits up to the next '#' give the length, so the decoder takes exactly that many characters, whatever they are. A '#' or comma inside a word never confuses it, because the reader never looks inside the word for a separator.

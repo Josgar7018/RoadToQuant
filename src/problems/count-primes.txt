@@ -1,0 +1,48 @@
+#key count-primes
+#num 0
+#title Count Primes
+#cat Number Theory
+#diff Medium
+#pattern Sieve of Eratosthenes
+#method countPrimes
+#complexity O(n log log n) time, O(n) space
+#random 0
+#desc
+Return how many primes are strictly less than `n`.
+#constraints
+0 <= n <= 5 * 10^6
+#examples
+10 => 4
+2 => 0
+30 => 10
+#cases
+0 => 0
+3 => 1
+100 => 25
+5000000 => 348513
+#hint
+Make a boolean array of 'crossed out'. For each p that isn't crossed out, cross out p², p² + p, ….
+#hint
+You can stop at p * p >= n: any composite below n has a factor at most √n.
+#starter
+class Solution {
+    public int countPrimes(int n) {
+
+    }
+}
+#solution
+class Solution {
+    public int countPrimes(int n) {
+        if (n < 3) return 0;
+        boolean[] composite = new boolean[n];
+        int count = 0;
+        for (int p = 2; p < n; p++) {
+            if (composite[p]) continue;
+            count++;
+            for (long q = (long) p * p; q < n; q += p) composite[(int) q] = true;
+        }
+        return count;
+    }
+}
+#explain
+Every composite number has a prime factor at most its square root, and it gets crossed out when the sieve reaches that prime. Starting at p² skips multiples already crossed out by smaller primes.

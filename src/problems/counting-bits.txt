@@ -1,0 +1,73 @@
+#key counting-bits
+#num 338
+#title Counting Bits
+#cat Bit Manipulation
+#diff Easy
+#pattern bits[i] = bits[i >> 1] + (i & 1)
+#method countBits
+#complexity O(n) time, O(n) space for the output
+#desc
+You get an integer `n`.
+Return an array `ans` of length n + 1 where `ans[i]` is the number of 1 bits in i, for every i from 0 to n.
+Aim for one pass, without counting each number's bits from scratch.
+#constraints
+0 <= n <= 10^5
+#preview 7
+#race n = the input number
+Count each number's bits with a loop :: nlogn
+Reuse ans[i >> 1] :: n
+#examples
+2 => [0,1,1]
+5 => [0,1,1,2,1,2]
+0 => [0]
+#cases
+1 => [0,1]
+8 => [0,1,1,2,1,2,2,3,1]
+#step Approach
+How can each answer reuse an earlier one?
++ bits[i] = bits[i >> 1] + (i & 1) :: Shifting right drops the last bit; add it back if it was 1.
+- bits[i] = bits[i - 1] + 1 :: Going from 3 (11) to 4 (100) loses bits.
+- bits[i] = i / 2 :: For 3 that gives 1, but 3 has two 1 bits.
+- Count each number's bits from scratch :: That works but isn't one pass of O(1) work per number.
+#step Why it works
+Why is bits[i >> 1] already known when you reach i?
++ i >> 1 is smaller than i, so it was filled earlier :: The loop goes from small to large.
+- Because of memoization in Java :: The array itself is the memory.
+- It isn't known :: For i >= 1, i >> 1 < i.
+- Because i >> 1 is always 0 :: Only for i = 0 or 1.
+#step Last bit
+What does (i & 1) give you?
++ 1 if i is odd, 0 if even: the bit that i >> 1 dropped :: That's the one bit you need to add back.
+- The number of 1 bits in i :: It only looks at the lowest bit.
+- i divided by 2 :: That's i >> 1.
+- Always 1 :: Even numbers give 0.
+#step Big-O
+Time and space?
++ O(n) time, O(n) space for the answer :: O(1) work per number.
+- O(n log n) time :: That's counting bits one number at a time.
+- O(n²) time :: Each number is handled once.
+- O(log n) time :: The answer alone has n + 1 entries.
+#hint
+How does the binary form of i relate to the binary form of i / 2?
+#hint
+i >> 1 is i without its last bit.
+#hint
+ans[0] = 0; for i from 1 to n: ans[i] = ans[i >> 1] + (i & 1).
+#starter
+class Solution {
+    public int[] countBits(int n) {
+        
+    }
+}
+#solution
+class Solution {
+    public int[] countBits(int n) {
+        int[] ans = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            ans[i] = ans[i >> 1] + (i & 1);   // i without its last bit, plus that bit
+        }
+        return ans;
+    }
+}
+#explain
+Dropping the last bit of i gives i >> 1, a smaller number whose answer is already in the array. Add 1 back if the dropped bit was 1 (i & 1). That's O(1) work per number.

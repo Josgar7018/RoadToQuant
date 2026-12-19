@@ -1,0 +1,82 @@
+#key merge-intervals
+#num 56
+#title Merge Intervals
+#cat Intervals
+#diff Medium
+#pattern Sort by start, then extend or start a new interval
+#method merge
+#compare sorted
+#complexity O(n log n) time, O(n) space
+#desc
+You get an array of `intervals`, each [start, end].
+Merge every set of overlapping intervals and return the non-overlapping result (in any order).
+Intervals that only touch (like [1,4] and [4,5]) count as overlapping.
+#constraints
+1 <= intervals.length <= 10^4
+0 <= start <= end <= 10^4
+#preview [[5,7],[1,3],[2,4],[8,9]]
+#race n = number of intervals
+Merge any overlapping pair until none are left :: n^2
+Sort by start, then one pass :: nlogn
+#examples
+[[1,3],[2,6],[8,10],[15,18]] => [[1,6],[8,10],[15,18]]
+[[1,4],[4,5]] => [[1,5]]
+[[4,7],[1,4]] => [[1,7]]
+#cases
+[[1,4],[2,3]] => [[1,4]]
+[[5,5]] => [[5,5]]
+[[1,4],[0,0]] => [[0,0],[1,4]]
+#step Approach
+What makes merging a single pass?
++ Sort by start; then each interval either overlaps the last merged one or starts a new one :: After sorting, overlaps can only happen with the most recent interval.
+- Compare every pair and merge repeatedly :: That's O(n²) or worse.
+- Sort by end :: Sorting by start is what makes "compare only with the last one" work.
+- Merge in the given order without sorting :: [[4,7],[1,4]] needs the later interval first.
+#step Overlap
+The last merged interval is [a, b]. When does the next one [c, d] overlap it?
++ c <= b :: It starts before the last one ends (touching counts).
+- c < a :: After sorting, c is always at least a.
+- d <= b :: That's when it's fully inside, but partial overlaps count too.
+- c == b + 1 :: [1,4] and [5,6] don't overlap.
+#step Extending
+When they overlap, what's the new end?
++ max(b, d) :: The next interval might sit entirely inside the last one.
+- d :: [1,10] then [2,3] would shrink to [1,3].
+- b + d :: Ends aren't added.
+- b :: The next interval might reach further.
+#step Big-O
+Time?
++ O(n log n) :: Sorting costs O(n log n), and the merge pass is O(n).
+- O(n) :: Sorting is needed first.
+- O(n²) :: That's the pairwise approach.
+- O(log n) :: Every interval has to be read.
+#hint
+If the intervals were sorted by start, which interval could the next one possibly overlap?
+#hint
+Sort with Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0])).
+#hint
+Keep a list. For each interval: if it starts after the last one's end, add it; otherwise extend the last one's end to max(end, its end).
+#starter
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        
+    }
+}
+#solution
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        List<int[]> out = new ArrayList<>();
+        for (int[] iv : intervals) {
+            if (out.isEmpty() || iv[0] > out.get(out.size() - 1)[1]) {
+                out.add(new int[] { iv[0], iv[1] });          // starts a new interval
+            } else {
+                int[] last = out.get(out.size() - 1);
+                last[1] = Math.max(last[1], iv[1]);          // overlaps: extend it
+            }
+        }
+        return out.toArray(new int[0][]);
+    }
+}
+#explain
+Sort by start. Then go through the intervals: if one starts after the last merged interval ends, it begins a new interval; otherwise it overlaps, so extend the last interval's end with max. Sorting is the O(n log n) part; the merge itself is one pass.

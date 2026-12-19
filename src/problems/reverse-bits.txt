@@ -1,0 +1,76 @@
+#key reverse-bits
+#num 190
+#title Reverse Bits
+#cat Bit Manipulation
+#diff Easy
+#pattern Shift out of n, shift into the result, 32 times
+#method reverseBits
+#complexity O(32) time, O(1) space
+#desc
+You get a 32-bit integer `n`.
+Reverse the order of all 32 bits (bit 0 becomes bit 31, and so on) and return the result as an int.
+Results with the top bit set come back as negative ints in Java.
+#constraints
+n is any 32-bit integer.
+#preview 6
+#race n = 32 bits
+Bit string, reverse it, parse it :: 96
+Shift bits across :: 32
+sizes 32
+#examples
+43261596 => 964176192
+1 => -2147483648
+-3 => -1073741825
+#cases
+0 => 0
+-1 => -1
+2 => 1073741824
+#step Approach
+How do you build the reversed number?
++ 32 times: shift the result left, add n's lowest bit, shift n right :: The first bit you take from n ends up at the top of the result.
+- Convert to a String, reverse it, parse it :: Leading zeros vanish and the sign breaks parsing. Work with bits directly.
+- Return ~n :: That flips bits instead of reversing their order.
+- Return -n :: Negation isn't reversal.
+#step Taking a bit
+How do you read n's lowest bit?
++ `n & 1` :: Everything but the last bit is masked away.
+- `n % 2` :: For negative n, % gives -1.
+- `n >> 31` :: That's the top bit, smeared across.
+- `n | 1` :: That sets the last bit instead of reading it.
+#step Shifting n
+Which shift should move n to the right?
++ `n >>>= 1` :: The unsigned shift brings in zeros, which keeps the top bit from being copied.
+- `n >>= 1` :: It also works here since you loop exactly 32 times, but >>> is the clean choice for bits.
+- `n <<= 1` :: That moves bits the wrong way.
+- `n /= 2` :: Division rounds negative numbers differently.
+#step Big-O
+Time?
++ O(32), which is O(1) :: Always exactly 32 steps.
+- O(n) :: The value of n doesn't change the step count.
+- O(log n) :: It's always 32 steps.
+- O(32²) :: Each step is O(1).
+#hint
+Read bits from the right end of n and write them in from the right end of the result. What happens to the first bit you read?
+#hint
+result = (result << 1) | (n & 1); then n >>>= 1.
+#hint
+Do exactly 32 rounds, even if n becomes 0 early, so every bit lands in the right spot.
+#starter
+class Solution {
+    public int reverseBits(int n) {
+        
+    }
+}
+#solution
+class Solution {
+    public int reverseBits(int n) {
+        int result = 0;
+        for (int i = 0; i < 32; i++) {
+            result = (result << 1) | (n & 1);   // move the lowest bit of n into result
+            n >>>= 1;
+        }
+        return result;
+    }
+}
+#explain
+Take n's lowest bit and push it onto the right of the result, 32 times. The first bit taken is shifted left 31 more times, so it ends at the top: the order is reversed. Always do all 32 rounds so short numbers still end up in the right place.

@@ -1,0 +1,88 @@
+#key longest-palindromic-substring
+#num 5
+#title Longest Palindromic Substring
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern Expand around every center (odd and even)
+#method longestPalindrome
+#compare palsub
+#complexity O(n²) time, O(1) space
+#desc
+You get a string `s`.
+Return the longest substring of `s` that reads the same forward and backward. If several have the same longest length, any one is accepted.
+#constraints
+1 <= s.length <= 1000
+Letters and digits.
+#preview "forgeeksskeeg"
+#race n = length of s
+Check every substring :: n^3
+Expand around 2n centers :: n^2
+#examples
+"babad" => "bab"
+"cbbd" => "bb"
+"a" => "a"
+#cases
+"forgeeksskeegfor" => "geeksskeeg"
+"abacdfgdcaba" => "aba"
+"aaaa" => "aaaa"
+#step Approach
+Checking every substring is O(n³). What gets O(n²)?
++ Expand outward from every center while the two ends match :: Each palindrome grows symmetrically from its middle.
+- Reverse s and find the longest common substring :: "abacdfgdcaba" fools that: "abacd" and "dcaba" match, but neither is a palindrome.
+- Compare s with its reverse :: That only tells you whether all of s is a palindrome.
+- Sort the characters :: Order matters for palindromes.
+#step Centers
+How many centers do you have to try?
++ 2n - 1: each character, and each gap between neighbors :: Odd-length palindromes center on a character; even-length ones center between two.
+- n :: That misses even-length palindromes like "bb".
+- n / 2 :: Palindromes can be centered anywhere.
+- 1, the middle of s :: The best palindrome can be anywhere.
+#step Expanding
+expand(lo, hi) starts with lo and hi at the center. When does it stop?
++ When an index goes out of bounds or s[lo] != s[hi] :: The palindrome is then lo + 1 .. hi - 1.
+- When hi - lo reaches 3 :: Palindromes can be much longer.
+- After one step :: Keep going while the ends match.
+- When it finds a vowel :: Letters don't matter, only matches do.
+#step Big-O
+Time and space for expanding around centers?
++ O(n²) time, O(1) space :: 2n - 1 centers, and each expansion is at most O(n).
+- O(n³) time :: That's checking every substring.
+- O(n) time :: Manacher's algorithm reaches O(n), but expanding around centers is O(n²).
+- O(n²) time, O(n²) space :: The dynamic programming table uses that much space; expanding doesn't.
+#hint
+Every palindrome has a middle. What does it look like as you move outward from it?
+#hint
+Try each index as the center of an odd palindrome, and each gap as the center of an even one.
+#hint
+expand(lo, hi): while in bounds and s[lo] == s[hi], lo--, hi++. The palindrome is s.substring(lo + 1, hi). Keep the longest.
+#starter
+class Solution {
+    public String longestPalindrome(String s) {
+        
+    }
+}
+#solution
+class Solution {
+    public String longestPalindrome(String s) {
+        int bestLo = 0;
+        int bestLen = 1;
+        for (int c = 0; c < s.length(); c++) {
+            for (int[] start : new int[][] { { c, c }, { c, c + 1 } }) {   // odd and even centers
+                int lo = start[0];
+                int hi = start[1];
+                while (lo >= 0 && hi < s.length() && s.charAt(lo) == s.charAt(hi)) {
+                    lo--;
+                    hi++;
+                }
+                int len = hi - lo - 1;
+                if (len > bestLen) {
+                    bestLen = len;
+                    bestLo = lo + 1;
+                }
+            }
+        }
+        return s.substring(bestLo, bestLo + bestLen);
+    }
+}
+#explain
+Every palindrome is symmetric around a center: a character (odd length) or a gap between two characters (even length). From each of the 2n - 1 centers, expand outward while the ends match, and keep the longest palindrome found.

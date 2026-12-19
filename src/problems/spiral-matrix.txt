@@ -1,0 +1,97 @@
+#key spiral-matrix
+#num 54
+#title Spiral Matrix
+#cat Math & Geometry
+#diff Medium
+#pattern Shrinking boundaries: top, bottom, left, right
+#method spiralOrder
+#complexity O(m · n) time, O(1) extra space
+#desc
+You get an m x n `matrix`.
+Return all of its elements in spiral order: across the top, down the right side, back along the bottom, up the left side, and so on inward.
+#constraints
+1 <= m, n <= 10
+-100 <= matrix[i][j] <= 100
+#preview [[1,2],[3,4],[5,6]]
+#race n = number of cells
+Walk with a visited grid and turn checks :: 2n
+Shrinking borders :: n
+#examples
+[[1,2,3],[4,5,6],[7,8,9]] => [1,2,3,6,9,8,7,4,5]
+[[1,2,3,4],[5,6,7,8],[9,10,11,12]] => [1,2,3,4,8,12,11,10,9,5,6,7]
+[[7]] => [7]
+#cases
+[[1],[2],[3]] => [1,2,3]
+[[1,2,3]] => [1,2,3]
+[[1,2],[3,4],[5,6]] => [1,2,4,6,5,3]
+#step Approach
+What's a clean way to walk the spiral?
++ Keep four boundaries (top, bottom, left, right) and shrink one after each side is walked :: Each loop walks the outer ring of what's left.
+- Rotate the matrix after reading each row :: That works but costs much more.
+- Walk diagonally :: A spiral moves along the edges.
+- Read row by row, reversing every other row :: That's a zigzag, not a spiral.
+#step After the top row
+You just walked the top row from left to right. What changes?
++ top++ :: That row is used up.
+- left++ :: The left column still has unread cells below the top.
+- right-- :: The right column comes next.
+- Nothing :: Without shrinking, you'd read the top row again.
+#step Single row or column
+Why check top <= bottom and left <= right again before the bottom row and left column?
++ With one row or column left, you'd read it a second time going backward :: [[1,2,3]] would come out as 1,2,3,2,1.
+- To avoid an infinite loop :: The real problem is reading the same cells twice.
+- Because Java needs it :: It's about the walk, not the language.
+- It isn't needed :: Try [[1,2,3]].
+#step Big-O
+Time and extra space?
++ O(m · n) time, O(1) extra space :: Each cell is read exactly once, using four indexes.
+- O((m · n)²) time :: Each cell is read once.
+- O(m + n) time :: All m · n cells go into the output.
+- O(m · n) extra space for a visited grid :: Boundaries make a visited grid unnecessary.
+#hint
+After you read the top row, which boundary moves?
+#hint
+Track top, bottom, left and right. Each pass walks right, down, left, then up, shrinking a boundary after each.
+#hint
+Before walking the bottom row and the left column, check top <= bottom and left <= right, or a single row or column gets read twice.
+#starter
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+        
+    }
+}
+#solution
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+        List<Integer> out = new ArrayList<>();
+        int top = 0;
+        int bottom = matrix.length - 1;
+        int left = 0;
+        int right = matrix[0].length - 1;
+        while (top <= bottom && left <= right) {
+            for (int c = left; c <= right; c++) {
+                out.add(matrix[top][c]);
+            }
+            top++;
+            for (int r = top; r <= bottom; r++) {
+                out.add(matrix[r][right]);
+            }
+            right--;
+            if (top <= bottom) {                         // a row is still left
+                for (int c = right; c >= left; c--) {
+                    out.add(matrix[bottom][c]);
+                }
+                bottom--;
+            }
+            if (left <= right) {                         // a column is still left
+                for (int r = bottom; r >= top; r--) {
+                    out.add(matrix[r][left]);
+                }
+                left++;
+            }
+        }
+        return out;
+    }
+}
+#explain
+Keep four boundaries around the unread part of the matrix. Walk the top row, the right column, the bottom row backward, and the left column upward, shrinking each boundary after you walk it. The two extra checks stop a single remaining row or column from being read twice.

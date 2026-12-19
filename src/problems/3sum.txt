@@ -1,0 +1,98 @@
+#key 3sum
+#num 15
+#title 3Sum
+#cat Two Pointers
+#diff Medium
+#pattern Sort, fix one number, two pointers for the other two
+#method threeSum
+#compare sortedDeep
+#complexity O(n²) time, O(1) extra space besides sorting
+#desc
+You get an integer array `nums`.
+Return every unique triplet [a, b, c] of values at three different indexes with a + b + c = 0.
+No triplet may repeat. Return them in any order.
+#constraints
+3 <= nums.length <= 3000
+-10^5 <= nums[i] <= 10^5
+#preview [-2,0,1,1,2]
+#race n = length of nums
+Try every triple :: n^3
+Sort + two pointers :: n^2
+#examples
+[-1,0,1,2,-1,-4] => [[-1,-1,2],[-1,0,1]]
+[0,1,1] => []
+[0,0,0,0] => [[0,0,0]]
+#cases
+[-2,0,1,1,2] => [[-2,0,2],[-2,1,1]]
+[3,-2,1,0] => []
+#step Approach
+Trying every triple is O(n³). What gets you to O(n²)?
++ Sort, then for each i run two pointers on the rest to find pairs that sum to -nums[i] :: Sorting lets the pointers move toward the target sum.
+- Three nested loops with a HashSet to remove duplicates :: Still O(n³). Can sorting turn the inner two loops into one sweep?
+- Sort, then binary search for the third number :: That's O(n² log n), and duplicates are still messy. Two pointers do better.
+- A HashMap from value to index :: That's the Two Sum idea. It handles pairs, but duplicates get tricky without sorting.
+#step Moving the pointers
+With lo and hi on a sorted array, the sum is too small. What do you do?
++ lo++ :: Moving lo right picks a bigger number and raises the sum.
+- hi-- :: That makes the sum even smaller.
+- Both lo++ and hi-- :: That can skip over the answer.
+- Restart lo at i + 1 :: That throws away progress.
+#step Duplicates
+How do you avoid repeated triplets?
++ Skip i when nums[i] == nums[i - 1], and after a match skip equal values at lo and hi :: Equal neighbors would produce the same triplet again.
+- Put each triplet in a Set at the end :: That works but hides the real fix and costs extra. The sorted order lets you skip duplicates directly.
+- Only skip duplicates of nums[i] :: [-2,0,0,2,2] would still give [-2,0,2] twice.
+- Duplicates can't happen once the array is sorted :: Sorting puts duplicates next to each other. It doesn't remove them.
+#step Big-O
+Time after sorting?
++ O(n²) :: n choices of i, and each two-pointer sweep is O(n).
+- O(n³) :: That's the brute force.
+- O(n log n) :: Sorting is O(n log n), but the sweeps add O(n²).
+- O(n) :: Each i needs its own sweep.
+#hint
+If you fix nums[i], what do the other two numbers need to add up to?
+#hint
+Sort first. Then for each i, put lo = i + 1 and hi = n - 1 and move them based on the sum.
+#hint
+Skip i if nums[i] equals nums[i-1]. After finding a triplet, move lo and hi past any equal values.
+#starter
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> out = new ArrayList<>();
+        for (int i = 0; i < nums.length - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;                            // same first number, same triplets
+            }
+            int lo = i + 1;
+            int hi = nums.length - 1;
+            while (lo < hi) {
+                int sum = nums[i] + nums[lo] + nums[hi];
+                if (sum < 0) {
+                    lo++;
+                } else if (sum > 0) {
+                    hi--;
+                } else {
+                    out.add(Arrays.asList(nums[i], nums[lo], nums[hi]));
+                    while (lo < hi && nums[lo] == nums[lo + 1]) {
+                        lo++;
+                    }
+                    while (lo < hi && nums[hi] == nums[hi - 1]) {
+                        hi--;
+                    }
+                    lo++;
+                    hi--;
+                }
+            }
+        }
+        return out;
+    }
+}
+#explain
+Sort the array. For each i, look for two numbers after it that sum to -nums[i] with two pointers: if the sum is too small move lo right, if too big move hi left. Skipping equal values (for i, and for lo and hi after a match) keeps every triplet unique without a Set.

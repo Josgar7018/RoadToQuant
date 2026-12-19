@@ -1,0 +1,91 @@
+#key binary-tree-level-order-traversal
+#num 102
+#title Binary Tree Level Order Traversal
+#cat Trees
+#diff Medium
+#pattern Breadth-first search with a queue, one level at a time
+#method levelOrder
+#prelude TreeNode
+#complexity O(n) time, O(n) space
+#desc
+You get the `root` of a binary tree.
+Return its values level by level, from left to right inside each level.
+#constraints
+0 <= number of nodes <= 2000
+-1000 <= Node.val <= 1000
+#preview [1,2,3,null,4,5]
+#race n = number of nodes
+Walk the whole tree once per level :: n^2
+BFS with a queue :: n
+#examples
+[3,9,20,null,null,15,7] => [[3],[9,20],[15,7]]
+[1] => [[1]]
+[] => []
+#cases
+[1,2,3,4,null,null,5] => [[1],[2,3],[4,5]]
+[1,null,2,null,3] => [[1],[2],[3]]
+#step Approach
+Which traversal visits nodes level by level?
++ Breadth-first search with a queue :: A queue hands nodes back in the order they were added, which is level by level.
+- Depth-first search with a stack :: A stack dives deep first, not level by level.
+- Inorder traversal :: Inorder goes left subtree, root, right subtree. That mixes the levels.
+- Sorting the values :: Values don't tell you the level.
+#step Level boundaries
+How do you know where one level ends inside the queue?
++ Read queue.size() at the start of each round and poll exactly that many nodes :: At that moment the queue holds exactly one level.
+- Check whether a node is a leaf :: Leaves can show up on any level.
+- Poll until the queue is empty :: That mixes the next level into the current one.
+- Count nodes and use powers of 2 :: Levels are rarely full.
+#step Adding children
+When do you add a node's children to the queue?
++ Right after polling it, and only the non-null ones :: They belong to the next level, after everything in this level.
+- Before polling the node :: You only get the node by polling it.
+- At the end of the whole traversal :: Then the next level would never be processed.
+- Add nulls too :: ArrayDeque can't hold null, and nulls aren't values.
+#step Big-O
+Time and space?
++ O(n) time, O(n) space :: Each node is queued once, and a level can hold up to about n/2 nodes.
+- O(n log n) time :: There's no sorting.
+- O(n) time, O(1) space :: The queue grows with the widest level.
+- O(h) time :: Every node is visited.
+#hint
+Which structure gives back items in the order you put them in?
+#hint
+At the start of each round, the queue holds exactly one level. How many nodes should you take out?
+#hint
+while (!queue.isEmpty()): int size = queue.size(); poll size nodes into one list, offering their children; add the list to the answer.
+#starter
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        
+    }
+}
+#solution
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> out = new ArrayList<>();
+        if (root == null) {
+            return out;
+        }
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        while (!queue.isEmpty()) {
+            int size = queue.size();               // exactly one level is in the queue
+            List<Integer> level = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                TreeNode n = queue.poll();
+                level.add(n.val);
+                if (n.left != null) {
+                    queue.offer(n.left);
+                }
+                if (n.right != null) {
+                    queue.offer(n.right);
+                }
+            }
+            out.add(level);
+        }
+        return out;
+    }
+}
+#explain
+A queue visits nodes in the order they were added, which is level by level. At the start of each round the queue holds exactly one level, so remember its size, take that many nodes into one list, and queue their children for the next round.

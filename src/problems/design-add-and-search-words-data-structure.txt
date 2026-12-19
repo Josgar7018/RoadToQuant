@@ -1,0 +1,122 @@
+#key design-add-and-search-words-data-structure
+#num 211
+#title Design Add and Search Words Data Structure
+#cat Tries
+#diff Medium
+#pattern Trie plus depth-first search for the '.' wildcard
+#class WordDictionary
+#compare ops
+#method addWord,search
+#complexity addWord O(L); search O(L) without dots, up to O(26^dots · L) with them
+#desc
+Build a `WordDictionary`:
+- `WordDictionary()` starts empty.
+- `addWord(word)` stores a word.
+- `search(word)` returns true if any stored word matches. In the search word, a '.' matches any single letter.
+Words use lowercase letters; search words can also contain '.'.
+#constraints
+1 <= word.length <= 25
+At most 2 dots in each search word.
+At most 10^4 calls in total.
+#preview ["WordDictionary","addWord","addWord","search","search"], [[],["cat"],["cut"],["c.t"],["ca."]]
+#race n = words stored (about 10 letters each)
+Compare the pattern with every word :: 10n
+Trie walk (a dot branches) :: 30
+#examples
+["WordDictionary","addWord","addWord","addWord","search","search","search","search"], [[],["bad"],["dad"],["mad"],["pad"],["bad"],[".ad"],["b.."]] => [null,null,null,null,false,true,true,true]
+["WordDictionary","addWord","search","search","search"], [[],["a"],["."],["a."],[".."]] => [null,null,true,false,false]
+#cases
+["WordDictionary","search"], [[],["a"]] => [null,false]
+["WordDictionary","addWord","addWord","search","search"], [[],["ab"],["abc"],["ab."],["a.c"]] => [null,null,null,true,true]
+#step Approach
+Which structure makes both add and search fast?
++ A trie, where search explores every child when it meets a '.' :: Normal letters follow one path; a dot branches into all of them.
+- A list of words, comparing each one character by character :: That works but scans every word on every search.
+- A HashSet of words :: Exact lookups are fast, but a '.' would mean trying all 26 letters at every dot.
+- A sorted list with binary search :: A leading '.' breaks the sorted order you'd search by.
+#step The dot
+At a trie node, the next search character is '.'. What happens?
++ Try every non-null child with the rest of the word; return true if any of them works :: The dot can stand for any letter that actually exists there.
+- Skip to the next character without moving down :: The dot still uses up one letter of the word.
+- Follow only the child at index 0 :: The dot could be any letter.
+- Return false :: Dots are allowed to match.
+#step Finishing
+You've used up every character of the search word. When is it a match?
++ When the current node is marked as the end of a word :: "ba" shouldn't match just because "bad" was added.
+- Always :: You may have only reached a prefix.
+- When the current node has no children :: "bad" and "bade" can both be stored, so a word end can still have children.
+- When the node is the root :: Only true for an empty word.
+#step Big-O
+Cost of searching a word of length L with no dots?
++ O(L) :: One step down per character, just like a plain trie.
+- O(n · L) for n stored words :: The trie never compares against other words.
+- O(26^L) :: That's only if every character were a dot.
+- O(1) :: You still walk down L levels.
+#hint
+Start from the Implement Trie solution. What changes when you meet a '.'?
+#hint
+Write search as a recursive helper: dfs(node, word, index).
+#hint
+In dfs: if index == length, return node.end. If the char is '.', try all non-null children with index + 1. Otherwise follow that one child (false if it's missing).
+#starter
+class WordDictionary {
+
+    public WordDictionary() {
+        
+    }
+    
+    public void addWord(String word) {
+        
+    }
+    
+    public boolean search(String word) {
+        
+    }
+}
+#solution
+class WordDictionary {
+    private static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+
+    private final Node root = new Node();
+
+    public WordDictionary() {
+    }
+
+    public void addWord(String word) {
+        Node n = root;
+        for (char c : word.toCharArray()) {
+            int i = c - 'a';
+            if (n.next[i] == null) {
+                n.next[i] = new Node();
+            }
+            n = n.next[i];
+        }
+        n.end = true;
+    }
+
+    public boolean search(String word) {
+        return dfs(root, word, 0);
+    }
+
+    private boolean dfs(Node n, String word, int i) {
+        if (i == word.length()) {
+            return n.end;
+        }
+        char c = word.charAt(i);
+        if (c == '.') {                              // try every letter that exists here
+            for (Node child : n.next) {
+                if (child != null && dfs(child, word, i + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        Node child = n.next[c - 'a'];
+        return child != null && dfs(child, word, i + 1);
+    }
+}
+#explain
+Store words in a trie. Searching walks down one letter at a time; when it meets a '.', it tries every child that exists, since the dot could be any letter. At the end of the search word, the node must be marked as a word end, so a prefix alone doesn't count.

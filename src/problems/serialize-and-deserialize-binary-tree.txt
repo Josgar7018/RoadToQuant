@@ -1,0 +1,113 @@
+#key serialize-and-deserialize-binary-tree
+#num 297
+#title Serialize and Deserialize Binary Tree
+#cat Trees
+#diff Hard
+#pattern Preorder walk with null markers
+#class Codec
+#compare roundtrip
+#method serialize,deserialize
+#prelude TreeNode
+#complexity O(n) time, O(n) space
+#desc
+Write a `Codec` with two methods:
+- `serialize(root)` turns a binary tree into a String.
+- `deserialize(data)` turns that String back into the same tree.
+Any format works, as long as deserialize(serialize(root)) rebuilds the original tree.
+The tests use two separate Codec objects (one to serialize, one to deserialize), so don't keep the tree in a field.
+#constraints
+0 <= number of nodes <= 10^4
+-1000 <= Node.val <= 1000
+#preview [4,2,6,1,3,5,7]
+#race n = number of nodes
+Build the string with repeated += :: n^2
+Preorder with # markers :: n
+#examples
+[1,2,3,null,null,4,5]
+[]
+[5,-3]
+#cases
+[0]
+[1,null,2,null,3]
+[-1000,1000,-1000]
+#step Approach
+What makes a tree rebuildable from a flat string?
++ A preorder walk that also writes a marker for every null child :: With the nulls written down, each value's position tells you exactly where it goes.
+- Writing only the preorder values :: [1,2] could be 2 as a left child or a right child. What extra information removes the doubt?
+- Writing only the inorder values :: Many different trees share the same inorder. What would mark the empty spots?
+- Writing the values sorted :: Sorting throws away the shape completely.
+#step Rebuilding
+While deserializing a preorder string, how do you know where one subtree ends?
++ Read tokens in order with a shared pointer; a null marker ends that branch :: Each call reads its own value, then builds left, then right, and the nulls stop the recursion.
+- Count the commas :: Commas separate tokens but don't tell you where a subtree stops.
+- Split the string in half for left and right :: Subtrees almost never have equal size.
+- Find the root value again later in the string :: Values can repeat, and the root appears only once in preorder.
+#step Shared state
+Why do the tests use two separate Codec objects?
++ So the string has to carry the whole tree, not a saved field :: A Codec that stashes the tree in a field and returns it would cheat on a single object.
+- Because Java needs a new object for each method :: One object can call both methods. What could a single object cheat with?
+- To test thread safety :: The calls happen one after the other.
+- It's only for speed :: It isn't faster. What would a lazy Codec keep in a field?
+#step Big-O
+Time for serialize and deserialize on n nodes?
++ O(n) each :: Each node (and each null marker) is written once and read once.
+- O(n log n) :: There's no sorting or searching per node.
+- O(n²) :: That happens if you build Strings with + in a loop. A StringBuilder keeps it O(n).
+- O(h) for height h :: You still visit every node.
+#hint
+Write the tree in preorder (node, left, right) and write "#" for every missing child.
+#hint
+To rebuild, split the string into tokens and read them in the same preorder, with an index that every recursive call shares.
+#hint
+build(): read the next token. If it's "#", return null. Otherwise make a node, then node.left = build(), node.right = build().
+#starter
+public class Codec {
+
+    // Encodes a tree to a single string.
+    public String serialize(TreeNode root) {
+
+    }
+
+    // Decodes your encoded data to tree.
+    public TreeNode deserialize(String data) {
+
+    }
+}
+#solution
+public class Codec {
+
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        write(root, sb);
+        return sb.toString();
+    }
+
+    private void write(TreeNode n, StringBuilder sb) {
+        if (n == null) {
+            sb.append("#,");
+            return;
+        }
+        sb.append(n.val).append(',');
+        write(n.left, sb);
+        write(n.right, sb);
+    }
+
+    public TreeNode deserialize(String data) {
+        String[] tokens = data.split(",");
+        int[] at = { 0 };                 // shared position in tokens
+        return build(tokens, at);
+    }
+
+    private TreeNode build(String[] tokens, int[] at) {
+        String t = tokens[at[0]++];
+        if (t.equals("#")) {
+            return null;
+        }
+        TreeNode n = new TreeNode(Integer.parseInt(t));
+        n.left = build(tokens, at);
+        n.right = build(tokens, at);
+        return n;
+    }
+}
+#explain
+Serialize with a preorder walk that writes "#" for every null child, so the string fully describes the shape. Deserialize reads the tokens back in the same order: a "#" means null, anything else becomes a node whose left and right subtrees are built by the next tokens. A shared index (here an int[1]) keeps every recursive call reading from the right spot.

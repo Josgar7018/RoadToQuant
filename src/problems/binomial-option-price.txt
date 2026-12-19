@@ -1,0 +1,50 @@
+#key binomial-option-price
+#num 0
+#title Binomial Tree Option Price
+#cat Option Pricing
+#diff Medium
+#pattern Backward induction with risk-neutral q
+#method callPrice
+#complexity O(steps²) time, O(steps) space
+#random 0
+#desc
+Price a European call with a `steps`-step binomial tree. Each step the stock moves up by factor `u` or down by `d`; the interest rate per step is `r` (simple, so a step's discount is 1 / (1 + r)).
+Use q = (1 + r − d) / (u − d), the payoff max(S − K, 0) at the end, and work backwards: V = (q·V_up + (1 − q)·V_down) / (1 + r).
+#constraints
+1 <= steps <= 500
+d < 1 + r < u
+#examples
+100.0, 100.0, 1.1, 0.9, 0.0, 1 => 5.0
+100.0, 100.0, 1.2, 0.8, 0.05, 2 => 15.58957
+50.0, 60.0, 1.25, 0.8, 0.0, 3 => 4.12894
+#cases
+100.0, 50.0, 1.1, 0.9, 0.0, 1 => 50.0
+100.0, 200.0, 1.1, 0.9, 0.0, 3 => 0.0
+100.0, 100.0, 1.01, 0.99, 0.0, 200 => 5.64434
+#hint
+At the last step, the stock is S·u^j·d^(steps−j) for j up-moves. Fill an array with the payoffs.
+#hint
+Step back one level at a time: v[j] = (q·v[j+1] + (1−q)·v[j]) / (1 + r).
+#starter
+class Solution {
+    public double callPrice(double s, double k, double u, double d, double r, int steps) {
+
+    }
+}
+#solution
+class Solution {
+    public double callPrice(double s, double k, double u, double d, double r, int steps) {
+        double q = (1 + r - d) / (u - d);
+        double[] v = new double[steps + 1];
+        for (int j = 0; j <= steps; j++) {
+            double price = s * Math.pow(u, j) * Math.pow(d, steps - j);
+            v[j] = Math.max(price - k, 0);
+        }
+        for (int t = steps - 1; t >= 0; t--)
+            for (int j = 0; j <= t; j++)
+                v[j] = (q * v[j + 1] + (1 - q) * v[j]) / (1 + r);
+        return v[0];
+    }
+}
+#explain
+In a world where every asset grows at the risk-free rate, the up move has probability q. The option's value is its discounted expected payoff under q, computed one level at a time from expiry back to today.

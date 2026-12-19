@@ -1,0 +1,77 @@
+#key house-robber
+#num 198
+#title House Robber
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern best(i) = max(best(i - 1), best(i - 2) + nums[i])
+#method rob
+#complexity O(n) time, O(1) space
+#desc
+Houses stand in a row, and `nums[i]` is the money in house i.
+You can't take money from two neighboring houses. Return the most money you can take.
+#constraints
+1 <= nums.length <= 100
+0 <= nums[i] <= 400
+#preview [6,1,2,7,3]
+#race n = number of houses
+Try every set of houses :: 2^n
+DP: rob or skip :: n
+#examples
+[1,2,3,1] => 4
+[2,7,9,3,1] => 12
+[5] => 5
+#cases
+[2,1] => 2
+[2,1,1,2] => 4
+[0,0,0] => 0
+#step Approach
+At house i, what are your two choices?
++ Skip it (keep the best up to i - 1) or take it (best up to i - 2, plus nums[i]) :: best(i) = max(best(i - 1), best(i - 2) + nums[i]).
+- Always take every other house starting at 0 :: [2,1,1,2] is best with houses 0 and 3, which aren't every other.
+- Take the biggest house, then the next biggest that isn't next to it :: Greedy can fail: [2,3,2] is best as 2 + 2.
+- Sum the even indexes and the odd indexes, take the bigger :: [2,1,1,2] breaks that too.
+#step Two variables
+Which two numbers do you carry through the loop?
++ The best up to the previous house and the best up to the one before it :: That's all the recurrence ever looks at.
+- The total of all houses and the biggest house :: Those don't follow the no-neighbors rule.
+- The best so far and the index of the last house robbed :: Indexes aren't needed; the two bests capture everything.
+- Just the best so far :: Taking house i needs the best from two houses back.
+#step Why not recursion
+Why is plain recursion too slow here?
++ It recomputes the same suffixes over and over, about 2^n calls :: With 100 houses that never finishes.
+- Recursion can't handle arrays :: It can. The issue is repeated work.
+- Because of integer overflow :: The sums are small. The issue is repeated work.
+- It isn't slow :: Try 100 houses.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: One pass with two variables.
+- O(2^n) time :: That's plain recursion.
+- O(n²) time :: Each house is looked at once.
+- O(n) time, O(n) space :: An array works, but two variables are enough.
+#hint
+For the last house, you either rob it or you don't. What does each choice leave you with?
+#hint
+best(i) = max(best(i - 1), best(i - 2) + nums[i]).
+#hint
+Keep prev2 and prev1. For each house: cur = max(prev1, prev2 + x); prev2 = prev1; prev1 = cur.
+#starter
+class Solution {
+    public int rob(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int rob(int[] nums) {
+        int prev2 = 0;   // best up to two houses back
+        int prev1 = 0;   // best up to the previous house
+        for (int x : nums) {
+            int cur = Math.max(prev1, prev2 + x);   // skip this house, or take it
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+}
+#explain
+At each house you either skip it (keeping the best so far) or take it (adding it to the best from two houses back). Walking left to right with just those two numbers gives the answer in one pass.

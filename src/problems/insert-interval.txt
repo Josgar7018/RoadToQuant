@@ -1,0 +1,89 @@
+#key insert-interval
+#num 57
+#title Insert Interval
+#cat Intervals
+#diff Medium
+#pattern Three phases: before, overlapping (merge), after
+#method insert
+#complexity O(n) time, O(n) space for the output
+#desc
+You get a list of non-overlapping `intervals`, sorted by start, and one `newInterval`.
+Insert newInterval, merging any intervals it overlaps, and return the result, still sorted and non-overlapping.
+Intervals that only touch (like [1,2] and [2,3]) count as overlapping.
+#constraints
+0 <= intervals.length <= 10^4
+intervals[i] = [start, end] with start <= end
+#preview [[1,2],[4,6],[8,9]], [5,8]
+#race n = number of intervals
+Add it, sort, then merge :: nlogn
+One pass in three phases :: n
+#examples
+[[1,3],[6,9]], [2,5] => [[1,5],[6,9]]
+[[1,2],[3,5],[6,7],[8,10],[12,16]], [4,8] => [[1,2],[3,10],[12,16]]
+[], [5,7] => [[5,7]]
+#cases
+[[1,5]], [2,3] => [[1,5]]
+[[1,5]], [6,8] => [[1,5],[6,8]]
+[[3,5]], [1,2] => [[1,2],[3,5]]
+[[1,2],[4,5]], [2,4] => [[1,5]]
+#step Approach
+The list is already sorted. What's the O(n) plan?
++ Copy intervals that end before newInterval starts, merge every one that overlaps it, then copy the rest :: One walk through the list handles all three groups.
+- Add newInterval to the list, sort, then merge everything :: Correct, but O(n log n) when the list is already sorted.
+- Binary search where it goes and insert it there :: Inserting doesn't handle the merging.
+- Replace the interval with the closest start :: newInterval can overlap several intervals.
+#step Before
+Interval [a, b] comes entirely before newInterval [s, e] when...
++ b < s :: It ends before the new one starts, so they don't touch.
+- a < s :: It can start earlier and still overlap.
+- b <= e :: That doesn't rule out overlap.
+- a > e :: That means it comes after.
+#step Merging
+While [a, b] overlaps (a <= e), how do you grow newInterval?
++ s = min(s, a); e = max(e, b) :: The merged interval covers both.
+- s = a; e = b :: That throws away the new interval's range.
+- e = b :: The start might move earlier too.
+- Skip the overlapping interval :: Its range has to be included.
+#step Big-O
+Time?
++ O(n) :: Each interval is looked at once.
+- O(n log n) :: No sorting is needed; the list is already sorted.
+- O(n²) :: One pass is enough.
+- O(log n) :: Every interval is copied to the result.
+#hint
+Since the list is sorted, the intervals fall into three groups compared with newInterval. Which groups?
+#hint
+Before: end < newStart. Overlapping: start <= newEnd. After: everything else.
+#hint
+i = 0; copy while intervals[i][1] < s; merge while intervals[i][0] <= e (s = min, e = max); add [s, e]; copy the rest.
+#starter
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        
+    }
+}
+#solution
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        List<int[]> out = new ArrayList<>();
+        int s = newInterval[0];
+        int e = newInterval[1];
+        int i = 0;
+        int n = intervals.length;
+        while (i < n && intervals[i][1] < s) {
+            out.add(intervals[i++]);                 // entirely before
+        }
+        while (i < n && intervals[i][0] <= e) {
+            s = Math.min(s, intervals[i][0]);        // overlaps: merge into the new one
+            e = Math.max(e, intervals[i][1]);
+            i++;
+        }
+        out.add(new int[] { s, e });
+        while (i < n) {
+            out.add(intervals[i++]);                 // entirely after
+        }
+        return out.toArray(new int[0][]);
+    }
+}
+#explain
+Because the list is sorted, walk it once in three phases: copy intervals that end before the new one starts, merge every interval that overlaps the new one by widening its start and end, add the merged interval, then copy everything after.

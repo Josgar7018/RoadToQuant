@@ -1,0 +1,80 @@
+#key non-overlapping-intervals
+#num 435
+#title Non-overlapping Intervals
+#cat Intervals
+#diff Medium
+#pattern Greedy: sort by end, keep the interval that ends first
+#method eraseOverlapIntervals
+#complexity O(n log n) time, O(1) extra space
+#desc
+You get an array of `intervals`.
+Return the fewest intervals you must remove so that the rest don't overlap.
+Intervals that only touch (like [1,2] and [2,3]) do NOT overlap here.
+#constraints
+1 <= intervals.length <= 10^5
+-5 * 10^4 <= start < end <= 5 * 10^4
+#preview [[1,4],[2,3],[3,6],[5,7]]
+#race n = number of intervals
+Try every subset to keep :: 2^n
+Greedy: keep the earliest end :: nlogn
+#examples
+[[1,2],[2,3],[3,4],[1,3]] => 1
+[[1,2],[1,2],[1,2]] => 2
+[[1,2],[2,3]] => 0
+#cases
+[[1,100],[11,22],[1,11],[2,12]] => 2
+[[0,2],[1,3],[2,4],[3,5],[4,6]] => 2
+#step Approach
+Which greedy choice keeps the most intervals?
++ Sort by end and always keep the interval that ends earliest :: Ending early leaves the most room for everything after it.
+- Sort by start and keep the one that starts earliest :: An early start with a very late end, like [1,100], blocks everything.
+- Keep the shortest intervals first :: A short interval can still sit across two others.
+- Remove the longest interval until nothing overlaps :: That can remove more than needed.
+#step Counting
+After sorting by end, when do you remove an interval?
++ When it starts before the end of the last interval you kept :: It overlaps, and the kept one ends sooner, so drop this one.
+- When it ends after the last kept one starts :: Compare its start with the last kept end.
+- When it's longer than the last one :: Length doesn't decide it.
+- Never, you only count kept ones :: You can count either; removals = n - kept.
+#step Touching
+How does touching ([1,2] then [2,3]) affect the comparison?
++ They're fine, so remove only when start < lastEnd (strictly) :: Equal values just touch.
+- Remove when start <= lastEnd :: That would remove intervals that only touch.
+- Touching intervals must always be removed :: This problem says touching is allowed.
+- Shift every start by 1 first :: Just use a strict comparison.
+#step Big-O
+Time?
++ O(n log n) :: Sorting dominates; the greedy pass is O(n).
+- O(n) :: Sorting is needed.
+- O(n²) :: The greedy pass compares each interval with one kept end.
+- O(2^n) :: That's trying every subset.
+#hint
+Keeping as many intervals as possible is the same as removing as few as possible. Which interval is the safest to keep first?
+#hint
+Sort by end time.
+#hint
+lastEnd = first end; for each later interval: if start < lastEnd, removed++; else lastEnd = its end.
+#starter
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        
+    }
+}
+#solution
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));   // by end
+        int removed = 0;
+        int lastEnd = intervals[0][1];
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] < lastEnd) {
+                removed++;                   // overlaps the one we kept, which ends sooner
+            } else {
+                lastEnd = intervals[i][1];   // keep it
+            }
+        }
+        return removed;
+    }
+}
+#explain
+To keep as many intervals as possible, always keep the one that ends first, since it leaves the most room for the rest. Sort by end; each interval that starts before the last kept end overlaps it and gets removed. Touching intervals are allowed, so the comparison is strict.

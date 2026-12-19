@@ -1,0 +1,46 @@
+#key matrix-multiply
+#num 0
+#title Matrix Multiply
+#cat Matrices
+#diff Easy
+#pattern Row of A · column of B
+#method multiply
+#complexity O(m·n·p) time
+#random 0
+#desc
+Return the product AB of an m × n matrix `a` and an n × p matrix `b`.
+#constraints
+1 <= m, n, p <= 100
+-100 <= entries <= 100
+#examples
+[[1,2],[3,4]], [[5,6],[7,8]] => [[19,22],[43,50]]
+[[1,2,3]], [[1],[2],[3]] => [[14]]
+[[2,0],[0,2]], [[1,-1],[3,5]] => [[2,-2],[6,10]]
+#cases
+[[1]], [[7]] => [[7]]
+[[1],[2]], [[3,4]] => [[3,4],[6,8]]
+[[1,2,3],[4,5,6]], [[7,8],[9,10],[11,12]] => [[58,64],[139,154]]
+#hint
+The answer is m × p. Entry (i, j) is row i of a dotted with column j of b.
+#hint
+Three loops: i over rows of a, j over columns of b, k over the shared dimension.
+#starter
+class Solution {
+    public int[][] multiply(int[][] a, int[][] b) {
+
+    }
+}
+#solution
+class Solution {
+    public int[][] multiply(int[][] a, int[][] b) {
+        int m = a.length, n = b.length, p = b[0].length;
+        int[][] c = new int[m][p];
+        for (int i = 0; i < m; i++)
+            for (int k = 0; k < n; k++)          // i-k-j order reads memory in a straight line
+                for (int j = 0; j < p; j++)
+                    c[i][j] += a[i][k] * b[k][j];
+        return c;
+    }
+}
+#explain
+Each entry of AB is a dot product of a row of A with a column of B. Putting k in the middle loop walks b[k] and c[i] left to right, which is friendlier to the cache.

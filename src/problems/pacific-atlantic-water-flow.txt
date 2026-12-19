@@ -1,0 +1,105 @@
+#key pacific-atlantic-water-flow
+#num 417
+#title Pacific Atlantic Water Flow
+#cat Graphs
+#diff Medium
+#pattern Search backward (uphill) from each ocean's border
+#method pacificAtlantic
+#compare sorted
+#complexity O(m · n) time and space
+#desc
+You get an m x n grid `heights`. The Pacific touches the top and left edges; the Atlantic touches the bottom and right edges.
+Rain flows from a cell to a horizontal or vertical neighbor with an equal or lower height, and from edge cells into the ocean they touch.
+Return the coordinates [r, c] of every cell that can flow to both oceans, in any order.
+#constraints
+1 <= m, n <= 200
+0 <= heights[r][c] <= 10^5
+#preview [[1,2,3],[8,9,4],[7,6,5]]
+#race n = number of cells
+Flood downhill from every cell :: n^2
+Climb uphill from both oceans once :: n
+#examples
+[[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]] => [[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]
+[[1]] => [[0,0]]
+[[2,1],[1,2]] => [[0,0],[0,1],[1,0],[1,1]]
+#cases
+[[3,3,3],[3,1,3],[3,3,3]] => [[0,0],[0,1],[0,2],[1,0],[1,2],[2,0],[2,1],[2,2]]
+#step Approach
+Checking each cell's path to the oceans separately is slow. What's faster?
++ Start from each ocean's edge cells and walk uphill, marking what each ocean can reach; answer = cells marked by both :: Two searches cover the whole grid once each.
+- Run a search downhill from every cell :: That's one full search per cell, O((m · n)²).
+- Return only the corner cells :: Many inner cells can also reach both oceans.
+- Sort the cells by height :: The height order alone doesn't show which ocean a cell drains to.
+#step Reverse direction
+Walking backward from the ocean, when can you step from cell a to neighbor b?
++ When height(b) >= height(a) :: Water could flow from b down to a, so b reaches whatever a reaches.
+- When height(b) <= height(a) :: That's the direction water flows, but you're walking backward from the ocean.
+- When height(b) == height(a) only :: Higher neighbors count too.
+- Always :: Water can't flow uphill.
+#step Starting cells
+Which cells start the Pacific search?
++ Every cell in row 0 and every cell in column 0 :: They touch the Pacific directly.
+- Only cell [0,0] :: The whole top and left edges touch the Pacific.
+- The bottom row and right column :: That's the Atlantic side.
+- The highest cell :: Height doesn't decide which cells touch the ocean.
+#step Big-O
+Time and space?
++ O(m · n) :: Each search visits every cell at most once.
+- O((m · n)²) :: That's one search per cell.
+- O(m + n) :: Every cell might be visited.
+- O(m · n · log(m · n)) :: No sorting is needed.
+#hint
+Instead of asking where water from each cell goes, ask which cells can drain into a given ocean.
+#hint
+Search from the ocean's edge cells, moving only to neighbors that are equal or higher.
+#hint
+Two boolean grids, pac and atl. Search from row 0 and column 0 for pac, from the last row and column for atl. Collect cells where both are true.
+#starter
+class Solution {
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+        
+    }
+}
+#solution
+class Solution {
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+        int m = heights.length;
+        int n = heights[0].length;
+        boolean[][] pac = new boolean[m][n];
+        boolean[][] atl = new boolean[m][n];
+        for (int r = 0; r < m; r++) {
+            climb(heights, r, 0, pac);
+            climb(heights, r, n - 1, atl);
+        }
+        for (int c = 0; c < n; c++) {
+            climb(heights, 0, c, pac);
+            climb(heights, m - 1, c, atl);
+        }
+        List<List<Integer>> out = new ArrayList<>();
+        for (int r = 0; r < m; r++) {
+            for (int c = 0; c < n; c++) {
+                if (pac[r][c] && atl[r][c]) {
+                    out.add(Arrays.asList(r, c));
+                }
+            }
+        }
+        return out;
+    }
+
+    private void climb(int[][] h, int r, int c, boolean[][] seen) {
+        if (seen[r][c]) {
+            return;
+        }
+        seen[r][c] = true;
+        int[][] dirs = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+        for (int[] d : dirs) {
+            int nr = r + d[0];
+            int nc = c + d[1];
+            if (nr >= 0 && nc >= 0 && nr < h.length && nc < h[0].length && h[nr][nc] >= h[r][c]) {
+                climb(h, nr, nc, seen);      // water could flow from (nr, nc) down to (r, c)
+            }
+        }
+    }
+}
+#explain
+Flip the question around: start at each ocean's edge and walk uphill (to equal or higher neighbors), marking every cell that can drain into that ocean. Do it once for the Pacific and once for the Atlantic. Cells marked by both searches are the answer.

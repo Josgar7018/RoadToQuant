@@ -1,0 +1,87 @@
+#key merge-k-sorted-lists
+#num 23
+#title Merge k Sorted Lists
+#cat Linked List
+#diff Hard
+#pattern Min-heap of the current heads
+#method mergeKLists
+#prelude ListNode
+#complexity O(N log k) time for N nodes total, O(k) space
+#desc
+You get an array `lists` of k sorted linked lists.
+Merge them into one sorted linked list and return its head.
+#constraints
+0 <= k <= 10^4
+0 <= each list's length <= 500
+Every list is sorted in non-decreasing order.
+#preview [[2,6],[1,4,7],[3]]
+#race n = total nodes across 100 lists
+Merge the lists one at a time :: 100n
+Min-heap of the k heads :: 7n
+#examples
+[[1,4,5],[1,3,4],[2,6]] => [1,1,2,3,4,4,5,6]
+[] => []
+[[]] => []
+#cases
+[[2],[],[1]] => [1,2]
+[[-1,5,11],[6,10]] => [-1,5,6,10,11]
+#step Approach
+Which approach handles many lists efficiently?
++ A min-heap holding the head of each list; pop the smallest, attach it, push its next :: The heap always knows which head is smallest, in O(log k).
+- Merge the lists one by one into a growing result :: The result gets merged again and again, so early nodes are copied about k times: O(N · k).
+- Scan all k heads at every step to find the smallest :: That's O(k) per node, so O(N · k).
+- Concatenate everything and bubble sort it :: Bubble sort is O(N²).
+#step Heap order
+How do you build a PriorityQueue of ListNode ordered by value?
++ `new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val))` :: ListNode has no natural order, so you pass a comparator.
+- `new PriorityQueue<ListNode>()` :: Adding ListNodes would throw, because ListNode isn't Comparable.
+- `new PriorityQueue<>(Collections.reverseOrder())` :: That's a max-heap, and it still needs a comparable type.
+- `new TreeSet<ListNode>()` :: A set drops nodes that compare equal, so duplicate values would vanish.
+#step Pushing
+What goes into the heap at the start?
++ Every non-null head :: Empty lists are null, and adding null throws.
+- Every node of every list :: That works but uses O(N) space. Only the heads need to compete.
+- Only lists[0] :: Then the other lists never get merged.
+- All heads, including nulls :: PriorityQueue can't hold null.
+#step Big-O
+Time for N total nodes in k lists?
++ O(N log k) :: Each node is pushed and popped once, and the heap holds at most k nodes.
+- O(N · k) :: That's merging one list at a time.
+- O(N log N) :: That's collecting all values and sorting them. The heap only holds k nodes.
+- O(k log N) :: Every node has to be handled.
+#hint
+At every step, the next node is the smallest of the k current heads. What structure finds a minimum fast?
+#hint
+Put each non-null head into a PriorityQueue ordered by val.
+#hint
+Use a dummy and a tail: poll the smallest, attach it, and if it has a next, offer that next node.
+#starter
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        
+    }
+}
+#solution
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));
+        for (ListNode head : lists) {
+            if (head != null) {
+                heap.offer(head);
+            }
+        }
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        while (!heap.isEmpty()) {
+            ListNode n = heap.poll();          // smallest current head
+            tail.next = n;
+            tail = n;
+            if (n.next != null) {
+                heap.offer(n.next);
+            }
+        }
+        return dummy.next;
+    }
+}
+#explain
+Keep the current head of every list in a min-heap. Pop the smallest, attach it to the result, and push the next node from the same list. The heap never holds more than k nodes, so each push and pop costs O(log k), for O(N log k) in total.

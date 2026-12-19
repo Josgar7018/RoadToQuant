@@ -1,0 +1,73 @@
+#key missing-number
+#num 268
+#title Missing Number
+#cat Bit Manipulation
+#diff Easy
+#pattern XOR every index and value (or subtract from the expected sum)
+#method missingNumber
+#complexity O(n) time, O(1) space
+#desc
+You get an array `nums` of n distinct numbers taken from 0, 1, ..., n.
+Exactly one number in that range is missing. Return it.
+#constraints
+1 <= n <= 10^4
+All values are distinct and between 0 and n.
+#preview [4,2,0,1]
+#race n = length of nums
+Sort, then look for the gap :: nlogn
+XOR everything :: n
+#examples
+[3,0,1] => 2
+[0,1] => 2
+[9,6,4,2,3,5,7,0,1] => 8
+#cases
+[0] => 1
+[1] => 0
+#step Approach
+What finds the missing number in O(n) time and O(1) space?
++ XOR all the indexes 0..n with all the values; the pairs cancel and the missing number remains :: x ^ x = 0, so everything that appears twice disappears.
+- Sort, then look for the gap :: Correct, but O(n log n).
+- A HashSet of the values :: Correct, but O(n) space.
+- The biggest value plus 1 :: [0,1] is missing 2, but [3,0,1] is missing 2, not 4.
+#step XOR facts
+Which facts make the XOR trick work?
++ x ^ x = 0, x ^ 0 = x, and order doesn't matter :: So XOR-ing a list that holds everything twice except one number leaves that number.
+- x ^ x = x :: x ^ x is 0.
+- XOR adds the numbers :: XOR works bit by bit, with no carrying.
+- XOR only works on even numbers :: It works on any ints.
+#step Another way
+What's the sum version, and what should you watch for?
++ n(n + 1)/2 minus the array's sum; fine here, but in general sums can overflow :: XOR never overflows.
+- The sum of the array :: That doesn't account for what was expected.
+- n minus the array's sum :: The expected total is n(n + 1)/2.
+- The average of the values :: That doesn't isolate the missing one.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: One pass with one running value.
+- O(n log n) time :: That's the sorting approach.
+- O(n) space :: That's the HashSet approach.
+- O(1) time :: Every value has to be read.
+#hint
+If you combined the full list 0..n with the array, which number would appear only once?
+#hint
+x ^ x = 0. What happens when you XOR everything together?
+#hint
+x = n; for i in 0..n-1: x ^= i ^ nums[i]. Return x.
+#starter
+class Solution {
+    public int missingNumber(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int missingNumber(int[] nums) {
+        int x = nums.length;                 // the index n has no slot in the loop
+        for (int i = 0; i < nums.length; i++) {
+            x ^= i ^ nums[i];                // pairs cancel out: x ^ x = 0
+        }
+        return x;
+    }
+}
+#explain
+XOR all the indexes 0..n together with all the values. Every number that's present shows up twice (once as an index, once as a value) and cancels out, because x ^ x = 0. The only one left is the missing number. Unlike a sum, XOR can't overflow.

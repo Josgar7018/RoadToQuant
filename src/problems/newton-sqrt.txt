@@ -1,0 +1,47 @@
+#key newton-sqrt
+#num 0
+#title Square Root by Newton's Method
+#cat Using Derivatives
+#diff Medium
+#pattern x ← x − f(x)/f'(x)
+#method newtonSqrt
+#complexity O(log digits) iterations
+#random 0
+#desc
+Return √c using Newton's method on f(x) = x² − c (no Math.sqrt).
+Start at x = c (or 1 if c < 1) and repeat x ← x − f(x)/f'(x) = (x + c/x) / 2 until it stops changing (within 1e-12).
+#constraints
+0 <= c <= 10^12
+#examples
+2.0 => 1.4142135623730951
+9.0 => 3.0
+0.25 => 0.5
+#cases
+0.0 => 0.0
+1.0 => 1.0
+1000000000000.0 => 1000000.0
+0.0001 => 0.01
+#hint
+f(x) = x² − c and f'(x) = 2x, so the step is x − (x² − c)/(2x) = (x + c/x)/2.
+#hint
+Stop when |new − old| < 1e-12 · max(1, x). Handle c = 0 on its own.
+#starter
+class Solution {
+    public double newtonSqrt(double c) {
+
+    }
+}
+#solution
+class Solution {
+    public double newtonSqrt(double c) {
+        if (c == 0) return 0;
+        double x = c < 1 ? 1 : c;
+        while (true) {
+            double next = (x + c / x) / 2;   // x - f(x)/f'(x) with f = x^2 - c
+            if (Math.abs(next - x) < 1e-12 * Math.max(1, x)) return next;
+            x = next;
+        }
+    }
+}
+#explain
+The tangent line at x hits zero at x − f(x)/f'(x). For f(x) = x² − c that's the average of x and c/x. Each step roughly doubles the number of correct digits, so it takes only a handful of steps.

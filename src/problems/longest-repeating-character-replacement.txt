@@ -1,0 +1,83 @@
+#key longest-repeating-character-replacement
+#num 424
+#title Longest Repeating Character Replacement
+#cat Sliding Window
+#diff Medium
+#pattern Sliding window: window length minus top count must be at most k
+#method characterReplacement
+#complexity O(n) time, O(1) space
+#desc
+You get a string `s` of uppercase letters and an integer `k`.
+You may change at most `k` characters to any other uppercase letter.
+Return the length of the longest substring that can be made of one repeated letter.
+#constraints
+1 <= s.length <= 10^5
+0 <= k <= s.length
+#preview "AABCABB", 1
+#race n = length of s
+Check every substring :: 26n^2
+Sliding window with letter counts :: n
+#examples
+"ABAB", 2 => 4
+"AABABBA", 1 => 4
+"ABCD", 0 => 1
+#cases
+"A", 0 => 1
+"AAAA", 2 => 4
+"BAAAB", 1 => 4
+#step Approach
+What makes a window fixable with at most k changes?
++ window length - (count of its most common letter) <= k :: Keep the most common letter and change everything else.
+- The window has at most k different letters :: "ABAB" has 2 letters but needs 2 changes. Count the letters you'd change, not the kinds.
+- The window has no repeats :: Repeats are what you want here.
+- The window length is at most k :: Then you'd change the whole window, which throws away free matches.
+#step Shrinking
+When the window becomes unfixable, what do you do?
++ Move left forward by one and decrease the count of the letter that leaves :: That's enough to restore the rule, so the window never shrinks below the best size seen.
+- Reset the window to start at right :: That throws away good letters.
+- Move left all the way to right :: Same problem: you lose letters that still fit.
+- Decrease k :: k is your budget. It doesn't change.
+#step Top count
+Do you have to recompute the top count exactly after left moves?
++ No: a stale, too-high top count only stops the window from growing, so the best answer stays right :: The answer only improves when a real new top count appears.
+- Yes, or the answer will be too big :: The window only grows when the current letter's count passes the old top, so the answer never overcounts.
+- Yes, and rescan the whole string :: That would be O(n²).
+- No, because the top count never changes :: It does change as letters enter.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: Each index enters and leaves once, and there are only 26 counters.
+- O(26 · n²) time :: That's checking every substring.
+- O(n log n) time :: There's no sorting.
+- O(n) time, O(n) space :: The counter array has 26 slots no matter how long s is.
+#hint
+In a window, which letters would you change to make them all the same?
+#hint
+A window is fixable when its length minus the count of its most frequent letter is at most k.
+#hint
+Grow right, count s[right], update the top count. If the window breaks the rule, move left forward one step. Track the biggest window.
+#starter
+class Solution {
+    public int characterReplacement(String s, int k) {
+        
+    }
+}
+#solution
+class Solution {
+    public int characterReplacement(String s, int k) {
+        int[] count = new int[26];
+        int left = 0;
+        int top = 0;    // highest count of one letter seen in a window
+        int best = 0;
+        for (int right = 0; right < s.length(); right++) {
+            top = Math.max(top, ++count[s.charAt(right) - 'A']);
+            if (right - left + 1 - top > k) {        // too many letters to change
+                count[s.charAt(left) - 'A']--;
+                left++;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+#explain
+In any window you keep the most common letter and change the rest, so a window works when length - top <= k. Grow the window one letter at a time. When it breaks the rule, slide left forward one step, so the window keeps its size instead of growing. The largest size it ever reaches is the answer.

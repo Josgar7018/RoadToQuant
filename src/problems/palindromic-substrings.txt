@@ -1,0 +1,84 @@
+#key palindromic-substrings
+#num 647
+#title Palindromic Substrings
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern Expand around every center and count each step
+#method countSubstrings
+#complexity O(n²) time, O(1) space
+#desc
+You get a string `s`.
+Return how many of its substrings are palindromes. Substrings at different positions count separately, even if they look the same.
+#constraints
+1 <= s.length <= 1000
+Lowercase letters.
+#preview "abcba"
+#race n = length of s
+Check every substring :: n^3
+Expand around 2n centers :: n^2
+#examples
+"abc" => 3
+"aaa" => 6
+"abba" => 6
+#cases
+"a" => 1
+"aba" => 4
+#step Approach
+How do you count without checking every substring separately?
++ Expand around each of the 2n - 1 centers and count one palindrome for every successful step :: Each expansion step finds a new, longer palindrome.
+- Check every substring with a palindrome test :: That's O(n³).
+- Count the distinct characters :: Longer palindromes count too.
+- Count the pairs of equal letters :: "aba" has a palindrome made of three letters.
+#step Counting
+When does a single expansion step add to the count?
++ Every time s[lo] == s[hi], before moving outward :: Each match is one more palindrome centered here.
+- Only when the expansion stops :: You'd then count one per center and miss the shorter ones.
+- When lo == hi :: That's just the single-character palindrome.
+- When the length is even :: Odd palindromes count too.
+#step Single letters
+How many palindromes does "abc" have, and why?
++ 3: each single letter is a palindrome :: Single characters always count.
+- 0: no word reads the same backward :: Single letters do.
+- 1 :: Each letter counts separately.
+- 6 :: That's the number of substrings, but "ab", "bc" and "abc" aren't palindromes.
+#step Big-O
+Time and space?
++ O(n²) time, O(1) space :: 2n - 1 centers, each expanding at most O(n).
+- O(n³) time :: That's checking every substring.
+- O(n) time :: Even the output count can be about n²/2, like for "aaaa...".
+- O(n²) space :: Expanding uses no table.
+#hint
+Every palindrome has a center. If "aba" is a palindrome, what does that say about "b"?
+#hint
+Grow outward from each center, counting one each time the ends match.
+#hint
+For each center (i, i) and (i, i + 1): while in bounds and s[lo] == s[hi], count++, lo--, hi++.
+#starter
+class Solution {
+    public int countSubstrings(String s) {
+        
+    }
+}
+#solution
+class Solution {
+    public int countSubstrings(String s) {
+        int count = 0;
+        for (int c = 0; c < s.length(); c++) {
+            count += expand(s, c, c);        // odd lengths
+            count += expand(s, c, c + 1);    // even lengths
+        }
+        return count;
+    }
+
+    private int expand(String s, int lo, int hi) {
+        int found = 0;
+        while (lo >= 0 && hi < s.length() && s.charAt(lo) == s.charAt(hi)) {
+            found++;                         // s[lo..hi] is a palindrome
+            lo--;
+            hi++;
+        }
+        return found;
+    }
+}
+#explain
+Each palindrome has a center (a character or a gap). Expand outward from every center; each time the ends match, you've found one more palindrome, so count it. Summing over all 2n - 1 centers counts every palindromic substring once.

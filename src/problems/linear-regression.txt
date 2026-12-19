@@ -1,0 +1,51 @@
+#key linear-regression
+#num 0
+#title Least-Squares Line
+#cat Regression
+#diff Medium
+#pattern slope = Sxy / Sxx, intercept = ȳ − slope · x̄
+#method fitLine
+#complexity O(n) time, O(1) space
+#random 0
+#desc
+Fit y = a + b·x by least squares. Return `{b, a}` (slope first, then intercept).
+#constraints
+2 <= xs.length == ys.length <= 10^5
+the xs are not all equal
+#examples
+[1,2,3,4], [2,4,6,8] => [2.0,0.0]
+[1,2,3,4,5], [3,5,4,6,8] => [1.1,1.9]
+[0,10], [5,-5] => [-1.0,5.0]
+#cases
+[1,2,3], [1,1,1] => [0.0,1.0]
+[-2,-1,0,1,2], [4,1,0,1,4] => [0.0,2.0]
+[1,3,5,7], [2,3,7,8] => [1.1,0.6]
+#hint
+x̄ and ȳ first. Then Sxy = Σ (x − x̄)(y − ȳ) and Sxx = Σ (x − x̄)².
+#hint
+slope = Sxy / Sxx, intercept = ȳ − slope · x̄.
+#starter
+class Solution {
+    public double[] fitLine(int[] xs, int[] ys) {
+
+    }
+}
+#solution
+class Solution {
+    public double[] fitLine(int[] xs, int[] ys) {
+        int n = xs.length;
+        double mx = 0, my = 0;
+        for (int i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+        mx /= n;
+        my /= n;
+        double sxy = 0, sxx = 0;
+        for (int i = 0; i < n; i++) {
+            sxy += (xs[i] - mx) * (ys[i] - my);
+            sxx += (xs[i] - mx) * (xs[i] - mx);
+        }
+        double b = sxy / sxx;
+        return new double[] { b, my - b * mx };
+    }
+}
+#explain
+Least squares minimizes the sum of squared vertical errors. Setting the derivatives to zero gives slope = Sxy / Sxx, and the line always passes through (x̄, ȳ), which gives the intercept.

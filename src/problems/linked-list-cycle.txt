@@ -1,0 +1,81 @@
+#key linked-list-cycle
+#num 141
+#title Linked List Cycle
+#cat Linked List
+#diff Easy
+#pattern Floyd's tortoise and hare (slow and fast pointers)
+#method hasCycle
+#prelude ListNode
+#complexity O(n) time, O(1) space
+#desc
+You get the `head` of a linked list.
+Return true if following next pointers ever loops back to an earlier node (a cycle), and false if the list ends.
+In the tests, `pos` is the index the tail links back to (-1 means no cycle). pos isn't passed to your method.
+#constraints
+0 <= number of nodes <= 10^4
+-10^5 <= Node.val <= 10^5
+#preview [5,6,7,8,9], 2
+#race n = number of nodes
+For each node, re-walk from the head to look for it :: n^2
+Slow and fast pointers :: n
+#examples
+[3,2,0,-4], 1 => true
+[1,2], 0 => true
+[1], -1 => false
+#cases
+[], -1 => false
+[1,2,3], -1 => false
+[5], 0 => true
+#step Approach
+How do you detect a cycle with O(1) extra memory?
++ Move a slow pointer one step and a fast pointer two steps; if they ever meet, there's a cycle :: Inside a loop, the fast pointer gains one node per step, so it has to catch up.
+- Store every visited node in a HashSet :: That works, but it's O(n) memory. Can two pointers do it?
+- Loop until you see a node value twice :: Different nodes can have the same value.
+- Count steps and stop after 10,000 :: A limit guesses, and it's wrong for long lists.
+#step Loop condition
+Which loop condition is safe for the fast pointer?
++ `while (fast != null && fast.next != null)` :: fast.next.next is only touched when both of those exist.
+- `while (fast != null)` :: fast.next.next could throw when fast.next is null.
+- `while (slow != fast)` :: Both start at head, so this loop wouldn't even start.
+- `while (true)` :: Without a null check, a normal list crashes.
+#step When to compare
+When do you check slow == fast?
++ After moving both pointers :: They start equal at head, so checking first would say "cycle" right away.
+- Before moving them :: Both start at head, so the very first check would be true.
+- Only once, at the end :: They need to be compared on every step.
+- Compare their values :: Compare the nodes themselves (==), since values can repeat.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: Fast catches slow within one lap of the cycle, and there are only two pointers.
+- O(n) time, O(n) space :: That's the HashSet version.
+- O(n²) time :: Fast gains one node per step.
+- O(log n) time :: Every node might be visited.
+#hint
+Picture two runners on a track, one twice as fast as the other. What happens if the track is a loop?
+#hint
+slow = slow.next, fast = fast.next.next. On a list with no cycle, fast reaches null.
+#hint
+Loop while fast and fast.next aren't null. Move both, then return true if slow == fast. After the loop, return false.
+#starter
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) {        // same node, not just the same value
+                return true;
+            }
+        }
+        return false;                  // fast reached the end
+    }
+}
+#explain
+Send two pointers down the list, one twice as fast. Without a cycle, the fast one reaches null. With a cycle, both end up looping, and the fast one gains a node every step until it lands on the slow one. Only two pointers, so O(1) extra space.

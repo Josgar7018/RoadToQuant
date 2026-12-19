@@ -1,0 +1,82 @@
+#key product-of-array-except-self
+#num 238
+#title Product of Array Except Self
+#cat Arrays & Hashing
+#diff Medium
+#pattern Prefix products times suffix products
+#method productExceptSelf
+#complexity O(n) time, O(1) extra space (the output doesn't count)
+#desc
+You get an integer array `nums`.
+Return an array `answer` where `answer[i]` is the product of every element except `nums[i]`.
+Don't use division, and run in O(n) time.
+Every product fits in a 32-bit int.
+#constraints
+2 <= nums.length <= 10^5
+-30 <= nums[i] <= 30
+#preview [3,1,2,4]
+#race n = length of nums
+Multiply everything else for each index :: n^2
+Left and right running products :: n
+#examples
+[2,3,4,5] => [60,40,30,24]
+[1,-2,0,3] => [0,0,-6,0]
+[3,3] => [3,3]
+#cases
+[0,0,5] => [0,0,0]
+[-1,-1,-1,-1] => [-1,-1,-1,-1]
+#step Approach
+Without division, how can you build each answer[i] in O(n) total?
++ Multiply the product of everything to the left of i by the product of everything to the right :: Both of those can be built in one sweep each.
+- Multiply all the numbers, then divide by nums[i] :: Division isn't allowed, and a 0 in the array breaks it anyway.
+- For each i, loop over all the other elements :: That's O(n²).
+- Sort the array first :: Sorting moves elements away from their indexes.
+#step Left pass
+In the left-to-right pass, what does answer[i] hold right after you set it?
++ The product of nums[0] through nums[i - 1] :: A running product that hasn't included nums[i] yet.
+- The product of nums[0] through nums[i] :: Including nums[i] would put it in its own answer.
+- nums[i] times nums[i - 1] :: That's only two numbers. What about everything before them?
+- The product of everything to the right :: That comes from the second pass.
+#step Right pass
+How do you fold in the right side without a second array?
++ Keep one running variable from the right: answer[i] *= right, then right *= nums[i] :: Multiplying before updating keeps nums[i] out of its own answer.
+- Store the right products in a second array :: That works, but it uses O(n) extra space. One variable is enough.
+- Walk left to right again :: The right side has to be built from the end.
+- Divide answer[i] by nums[i] :: Division isn't allowed.
+#step Big-O
+Time and extra space (not counting the output array)?
++ O(n) time, O(1) space :: Two passes and one running variable.
+- O(n) time, O(n) space :: That's with separate prefix and suffix arrays.
+- O(n²) time, O(1) space :: That's the double loop.
+- O(n log n) time, O(1) space :: No sorting is involved.
+#hint
+answer[i] = (everything left of i) × (everything right of i).
+#hint
+One pass from the left can fill answer[i] with the left product. Could a single variable carry the right product?
+#hint
+Pass 1: answer[0] = 1, answer[i] = answer[i-1] * nums[i-1]. Pass 2 from the end: answer[i] *= right; right *= nums[i].
+#starter
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] answer = new int[n];
+        answer[0] = 1;
+        for (int i = 1; i < n; i++) {
+            answer[i] = answer[i - 1] * nums[i - 1];   // product of everything left of i
+        }
+        int right = 1;                                  // product of everything right of i
+        for (int i = n - 1; i >= 0; i--) {
+            answer[i] *= right;
+            right *= nums[i];
+        }
+        return answer;
+    }
+}
+#explain
+Each answer is the product of the left part times the product of the right part. The first pass writes left products into answer. The second pass walks from the end with one running variable for the right product, multiplying it in before including nums[i]. No division, O(n) time, and no extra array.

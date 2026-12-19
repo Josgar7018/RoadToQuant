@@ -1,0 +1,58 @@
+#key black-scholes-call
+#num 0
+#title Black-Scholes Call
+#cat Option Pricing
+#diff Medium
+#pattern S·Φ(d1) − K·e^(−rT)·Φ(d2)
+#method call
+#complexity O(1)
+#random 0
+#desc
+Return the Black-Scholes price of a European call: stock `s`, strike `k`, rate `r` (continuous), volatility `sigma`, years to expiry `t`.
+`phi(z)`, the standard normal CDF, is written for you below.
+#constraints
+s, k, sigma, t > 0
+#examples
+100.0, 100.0, 0.05, 0.2, 1.0 => 10.450583572185565
+100.0, 110.0, 0.0, 0.25, 0.5 => 3.44122
+50.0, 40.0, 0.03, 0.3, 2.0 => 15.07413
+#cases
+100.0, 100.0, 0.0, 0.2, 1.0 => 7.965567455405804
+200.0, 100.0, 0.05, 0.1, 0.25 => 101.24222
+100.0, 300.0, 0.01, 0.2, 0.5 => 0.0
+#hint
+d1 = (ln(s/k) + (r + σ²/2)t) / (σ√t), and d2 = d1 − σ√t.
+#hint
+price = s·phi(d1) − k·e^(−rt)·phi(d2).
+#starter
+class Solution {
+    public double call(double s, double k, double r, double sigma, double t) {
+
+    }
+
+    // standard normal CDF (written for you)
+    static double phi(double z) {
+        double x = Math.abs(z) / Math.sqrt(2), u = 1 / (1 + 0.5 * x);
+        double e = u * Math.exp(-x * x - 1.26551223 + u * (1.00002368 + u * (0.37409196 + u * (0.09678418 + u * (-0.18628806
+                + u * (0.27886807 + u * (-1.13520398 + u * (1.48851587 + u * (-0.82215223 + u * 0.17087277)))))))));
+        return z >= 0 ? 1 - e / 2 : e / 2;
+    }
+}
+#solution
+class Solution {
+    public double call(double s, double k, double r, double sigma, double t) {
+        double vol = sigma * Math.sqrt(t);
+        double d1 = (Math.log(s / k) + (r + sigma * sigma / 2) * t) / vol;
+        double d2 = d1 - vol;
+        return s * phi(d1) - k * Math.exp(-r * t) * phi(d2);
+    }
+
+    static double phi(double z) {
+        double x = Math.abs(z) / Math.sqrt(2), u = 1 / (1 + 0.5 * x);
+        double e = u * Math.exp(-x * x - 1.26551223 + u * (1.00002368 + u * (0.37409196 + u * (0.09678418 + u * (-0.18628806
+                + u * (0.27886807 + u * (-1.13520398 + u * (1.48851587 + u * (-0.82215223 + u * 0.17087277)))))))));
+        return z >= 0 ? 1 - e / 2 : e / 2;
+    }
+}
+#explain
+Φ(d2) is the (risk-neutral) chance the call ends in the money, so K·e^(−rT)·Φ(d2) is the discounted strike you expect to pay. S·Φ(d1) is the expected stock you receive in those cases. The difference is the price.

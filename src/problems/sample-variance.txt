@@ -1,0 +1,45 @@
+#key sample-variance
+#num 0
+#title Sample Variance
+#cat Regression
+#diff Easy
+#pattern Mean first, then squared deviations / (n − 1)
+#method sampleVariance
+#complexity O(n) time, O(1) space
+#random 0
+#desc
+Return the sample variance of `xs`: the sum of (x − mean)² divided by n − 1.
+#constraints
+2 <= xs.length <= 10^5
+-10^4 <= xs[i] <= 10^4
+#examples
+[2,4,4,4,5,5,7,9] => 4.571428571428571
+[1,2] => 0.5
+[5,5,5] => 0.0
+#cases
+[-3,3] => 18.0
+[10000,-10000,10000,-10000] => 133333333.33333333
+[1,2,3,4,5,6,7,8,9,10] => 9.166666666666666
+#hint
+First pass: the mean. Second pass: add up (x − mean)².
+#hint
+Divide by n − 1 (not n): that's what makes it the sample variance.
+#starter
+class Solution {
+    public double sampleVariance(int[] xs) {
+
+    }
+}
+#solution
+class Solution {
+    public double sampleVariance(int[] xs) {
+        double mean = 0;
+        for (int x : xs) mean += x;
+        mean /= xs.length;
+        double ss = 0;
+        for (int x : xs) ss += (x - mean) * (x - mean);
+        return ss / (xs.length - 1);
+    }
+}
+#explain
+Two passes: the mean, then the squared distances from it. Dividing by n − 1 corrects for using the sample's own mean (Bessel's correction).

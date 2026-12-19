@@ -1,0 +1,88 @@
+#key meeting-rooms-ii
+#num 253
+#title Meeting Rooms II
+#cat Intervals
+#diff Medium
+#pattern Sort starts and ends separately, sweep with two pointers
+#method minMeetingRooms
+#complexity O(n log n) time, O(n) space
+#desc
+You get meeting times `intervals`, each [start, end].
+Return the fewest meeting rooms needed so every meeting has a room.
+A meeting ending at 10 frees its room for a meeting starting at 10.
+#constraints
+1 <= intervals.length <= 10^4
+0 <= start < end <= 10^6
+#preview [[1,5],[2,6],[8,9],[5,8]]
+#race n = number of meetings
+Count overlaps at every meeting start :: n^2
+Sort starts and ends, then sweep :: nlogn
+#examples
+[[0,30],[5,10],[15,20]] => 2
+[[7,10],[2,4]] => 1
+[[1,5],[2,6],[3,7]] => 3
+#cases
+[[1,5],[5,8]] => 1
+[[9,10],[4,9],[4,17]] => 2
+#step Approach
+What does the number of rooms really measure?
++ The most meetings happening at the same moment :: Sweep through time counting starts and ends.
+- The number of meetings :: Meetings at different times can share a room.
+- The longest meeting :: Length doesn't decide overlap.
+- The number of distinct start times :: Many starts can be far apart.
+#step Two sorted arrays
+You sort all starts and all ends separately. While sweeping the starts, when do you free a room?
++ When the next start is at or after the earliest unfinished end: move the end pointer forward instead of adding a room :: A meeting has ended, so its room can be reused.
+- Never, every start needs a new room :: Rooms free up when meetings end.
+- When the start equals the previous start :: Equal starts both need rooms.
+- After every two starts :: Rooms free up based on ends, not a fixed pattern.
+#step Another way
+What else gives O(n log n)?
++ Sort by start and keep a min-heap of end times; reuse the top room if it has ended :: The heap's size at the end is the answer.
+- A max-heap of start times :: You need to know which room frees up first, which means ends.
+- A stack of meetings :: A stack can't find the earliest end.
+- Binary search on the answer :: Possible, but much more complicated.
+#step Big-O
+Time?
++ O(n log n) :: Sorting both arrays dominates.
+- O(n²) :: That's checking every pair.
+- O(n) :: Sorting is needed.
+- O(n · max time) :: That's marking every minute on a timeline.
+#hint
+Picture a timeline. At which moment are the most meetings going on?
+#hint
+Sort the starts and the ends separately. Sweep the starts with an index into the ends.
+#hint
+rooms = 0, e = 0; for each start s (sorted): if s >= ends[e], e++ (reuse a room) else rooms++. Return rooms.
+#starter
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        
+    }
+}
+#solution
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int n = intervals.length;
+        int[] starts = new int[n];
+        int[] ends = new int[n];
+        for (int i = 0; i < n; i++) {
+            starts[i] = intervals[i][0];
+            ends[i] = intervals[i][1];
+        }
+        Arrays.sort(starts);
+        Arrays.sort(ends);
+        int rooms = 0;
+        int e = 0;
+        for (int s : starts) {
+            if (s >= ends[e]) {
+                e++;                 // a meeting ended: reuse its room
+            } else {
+                rooms++;             // everyone is still busy: open a room
+            }
+        }
+        return rooms;
+    }
+}
+#explain
+The answer is the largest number of meetings happening at once. Sort the start times and end times separately and sweep the starts. If the next start comes at or after the earliest end not yet used, a room has just freed up, so reuse it; otherwise open a new room.

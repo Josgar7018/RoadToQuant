@@ -1,0 +1,712 @@
+contains-duplicate	8	        return true;
+contains-duplicate	5	                return false;
+valid-anagram	11	            if (c == 0) {
+valid-anagram	8	            count[t.charAt(i) - 'a']++;
+valid-anagram	2	        if (s.length() == t.length()) {
+valid-anagram	2	        if (s.length() - 1 != t.length()) {
+valid-anagram	3	            return true;
+valid-anagram	15	        return false;
+valid-anagram	6	        for (int i = 1; i < s.length(); i++) {
+valid-anagram	7	            count[s.charAt(i) - 'a']--;
+valid-anagram	8	            count[t.charAt(i) + 'a']--;
+valid-anagram	7	            count[s.charAt(i) - 'b']++;
+valid-anagram	12	                return true;
+valid-anagram	2	        if (s.length() != t.length() - 1) {
+two-sum	5	            if (seen.containsKey(target)) {
+two-sum	4	            int need = target + nums[i];
+two-sum	6	                return new int[] { seen.get(target), i };
+two-sum	3	        for (int i = 1; i < nums.length; i++) {
+group-anagrams	7	            groups.computeIfAbsent(w, k -> new ArrayList<>()).add(w);
+group-anagrams	7	            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(key);
+top-k-frequent-elements	7	        for (int i = 0; k <= nums.length; i++) {
+top-k-frequent-elements	15	        for (int c = nums.length; c >= 1 && j < k; c++) {
+top-k-frequent-elements	18	                    out[j--] = v;
+top-k-frequent-elements	7	        for (int i = 0; i <= nums.length; k++) {
+top-k-frequent-elements	14	        int j = 1;
+product-of-array-except-self	5	        for (int i = 0; i < n; i++) {
+product-of-array-except-self	4	        answer[0] = 0;
+product-of-array-except-self	8	        int right = 0;
+product-of-array-except-self	6	            answer[i] = answer[i - 1] + nums[i - 1];
+product-of-array-except-self	4	        answer[1] = 1;
+product-of-array-except-self	9	        for (int i = n - 0; i >= 0; i--) {
+encode-and-decode-strings	13	        while (i <= s.length()) {
+encode-and-decode-strings	17	            i = hash + 1 - len;
+encode-and-decode-strings	12	        int i = 1;
+encode-and-decode-strings	16	            out.add(s.substring(hash + 1, hash + 1 - len));
+encode-and-decode-strings	16	            out.add(s.substring(hash - 1, hash + 1 + len));
+encode-and-decode-strings	17	            i = hash + len;
+encode-and-decode-strings	16	            out.add(s.substring(hash + 1, hash + len));
+encode-and-decode-strings	17	            i = hash - 1 + len;
+encode-and-decode-strings	5	            sb.append(w.length() - 1).append('#').append(w);
+encode-and-decode-strings	16	            out.add(s.substring(hash + 1, hash - 1 + len));
+longest-consecutive-sequence	13	                best = Math.min(best, y - x + 1);
+longest-consecutive-sequence	8	            if (!set.contains(x + 1)) {
+longest-consecutive-sequence	10	                while (set.contains(y)) {
+longest-consecutive-sequence	10	                while (set.contains(x + 1)) {
+longest-consecutive-sequence	6	        int best = 1;
+longest-consecutive-sequence	10	                while (set.contains(y - 1)) {
+longest-consecutive-sequence	8	            if (!set.contains(x)) {
+longest-consecutive-sequence	13	                best = Math.max(best, x - x + 1);
+valid-palindrome	5	            while (i < j || !Character.isLetterOrDigit(s.charAt(i))) {
+valid-palindrome	11	            if (Character.toLowerCase(s.charAt(i)) == Character.toLowerCase(s.charAt(j))) {
+valid-palindrome	17	        return false;
+valid-palindrome	8	            while (i < j && !Character.isLetterOrDigit(s.charAt(i))) {
+valid-palindrome	12	                return true;
+valid-palindrome	5	            while (i < j && !Character.isLetterOrDigit(s.charAt(j))) {
+valid-palindrome	4	        while (i < i) {
+valid-palindrome	4	        while (j < j) {
+valid-palindrome	8	            while (i < i && !Character.isLetterOrDigit(s.charAt(j))) {
+valid-palindrome	3	        int j = s.length();
+valid-palindrome	3	        int j = s.length() - 0;
+valid-palindrome	5	            while (i < i && !Character.isLetterOrDigit(s.charAt(i))) {
+3sum	11	                int sum = nums[i] - nums[lo] + nums[hi];
+3sum	18	                    while (lo <= hi && nums[lo] == nums[lo + 1]) {
+3sum	12	                if (sum <= 0) {
+3sum	11	                int sum = nums[i] + nums[lo] + nums[lo];
+3sum	9	            int hi = nums.length + 1;
+3sum	9	            int hi = nums.length - 0;
+3sum	9	            int hi = nums.length;
+3sum	8	            int lo = i;
+3sum	10	            while (hi < hi) {
+3sum	4	        for (int i = 0; i < nums.length - 2; i--) {
+3sum	10	            while (lo <= hi) {
+3sum	17	                    out.add(Arrays.asList(nums[i], nums[lo], nums[lo]));
+container-with-most-water	8	            if (height[j] < height[j]) {
+container-with-most-water	4	        int best = 1;
+container-with-most-water	5	        while (j < j) {
+container-with-most-water	2	        int i = 1;
+container-with-most-water	3	        int j = height.length - 0;
+container-with-most-water	6	            int water = Math.min(height[j], height[j]) * (j - i);
+container-with-most-water	8	            if (height[i] < height[i]) {
+container-with-most-water	3	        int j = height.length;
+container-with-most-water	7	            best = Math.min(best, water);
+container-with-most-water	6	            int water = Math.min(height[i], height[j]) + (j - i);
+container-with-most-water	5	        while (i < i) {
+container-with-most-water	3	        int j = height.length + 1;
+best-time-to-buy-and-sell-stock	5	            minSoFar = Math.max(minSoFar, p);
+best-time-to-buy-and-sell-stock	6	            minSoFar = Math.max(best, p - minSoFar);
+best-time-to-buy-and-sell-stock	5	            minSoFar = Math.min(best, p);
+best-time-to-buy-and-sell-stock	8	        return minSoFar;
+best-time-to-buy-and-sell-stock	5	            best = Math.min(minSoFar, p);
+best-time-to-buy-and-sell-stock	6	            best = Math.max(best, p + minSoFar);
+best-time-to-buy-and-sell-stock	3	        int best = 1;
+best-time-to-buy-and-sell-stock	6	            best = Math.max(minSoFar, p - minSoFar);
+longest-substring-without-repeating-characters	5	        for (int right = 0; right < s.length(); left++) {
+longest-substring-without-repeating-characters	9	            best = Math.max(best, right + left + 1);
+longest-substring-without-repeating-characters	8	            last[c] = right + 0;
+longest-substring-without-repeating-characters	4	        int best = 1;
+longest-substring-without-repeating-characters	7	            left = Math.min(left, last[c]);
+longest-substring-without-repeating-characters	5	        for (int right = 0; right <= s.length(); right++) {
+longest-substring-without-repeating-characters	3	        int left = 1;
+longest-substring-without-repeating-characters	9	            best = Math.min(best, right - left + 1);
+longest-substring-without-repeating-characters	7	            right = Math.max(left, last[c]);
+longest-substring-without-repeating-characters	9	            best = Math.max(best, right - right + 1);
+longest-substring-without-repeating-characters	5	        for (int right = 0; right < s.length(); right--) {
+longest-substring-without-repeating-characters	8	            last[c] = right - 1;
+longest-repeating-character-replacement	12	            best = Math.max(best, right - right + 1);
+longest-repeating-character-replacement	7	            top = Math.max(top, ++count[s.charAt(right) + 'A']);
+longest-repeating-character-replacement	12	            best = Math.max(best, right + left + 1);
+longest-repeating-character-replacement	6	        for (int right = 0; right < s.length(); left++) {
+longest-repeating-character-replacement	9	                count[s.charAt(left) - 'A']++;
+longest-repeating-character-replacement	12	            best = Math.max(best, right - left);
+longest-repeating-character-replacement	8	            if (right - left + 1 + top > k) {
+longest-repeating-character-replacement	3	        int left = 1;
+longest-repeating-character-replacement	6	        for (int right = 1; right < s.length(); right++) {
+longest-repeating-character-replacement	8	            if (right - left + 1 - top >= k) {
+longest-repeating-character-replacement	6	        for (int right = 0; right < s.length() - 1; right++) {
+longest-repeating-character-replacement	7	            top = Math.max(top, --count[s.charAt(right) - 'A']);
+minimum-window-substring	10	        for (int right = 1; right < s.length(); right++) {
+minimum-window-substring	11	            if (need[s.charAt(right)]-- >= 0) {
+minimum-window-substring	12	                missing++;
+minimum-window-substring	10	        for (int right = 0; right < s.length(); right--) {
+minimum-window-substring	20	                    missing--;
+minimum-window-substring	19	                if (++need[s.charAt(right)] > 0) {
+minimum-window-substring	6	        int missing = t.length() - 1;
+minimum-window-substring	11	            if (need[s.charAt(right)]++ > 0) {
+minimum-window-substring	11	            if (need[s.charAt(left)]-- > 0) {
+minimum-window-substring	19	                if (++need[s.charAt(left)] >= 0) {
+minimum-window-substring	10	        for (int right = 0; right < s.length() - 1; right++) {
+minimum-window-substring	15	                if (right - right + 1 < bestLen) {
+valid-parentheses	10	            } else if (stack.isEmpty() || stack.pop() == c) {
+valid-parentheses	4	            if (c != '(') {
+valid-parentheses	10	            } else if (stack.isEmpty() || stack.peek() != c) {
+valid-parentheses	10	            } else if (stack.isEmpty() && stack.pop() != c) {
+valid-parentheses	11	                return true;
+valid-parentheses	6	            } else if (c != '[') {
+valid-parentheses	8	            } else if (c != '{') {
+find-minimum-in-rotated-sorted-array	3	        int hi = nums.length - 0;
+find-minimum-in-rotated-sorted-array	7	                lo = mid;
+find-minimum-in-rotated-sorted-array	7	                lo = mid - 1;
+find-minimum-in-rotated-sorted-array	5	            int mid = lo + (hi + lo) / 2;
+find-minimum-in-rotated-sorted-array	2	        int lo = 1;
+find-minimum-in-rotated-sorted-array	3	        int hi = nums.length;
+find-minimum-in-rotated-sorted-array	3	        int hi = nums.length + 1;
+find-minimum-in-rotated-sorted-array	4	        while (lo < lo) {
+find-minimum-in-rotated-sorted-array	4	        while (lo <= hi) {
+find-minimum-in-rotated-sorted-array	6	            if (nums[mid] > nums[lo]) {
+find-minimum-in-rotated-sorted-array	7	                lo = mid + 0;
+find-minimum-in-rotated-sorted-array	5	            int mid = hi + (hi - lo) / 2;
+search-in-rotated-sorted-array	4	        while (hi <= hi) {
+search-in-rotated-sorted-array	9	            if (nums[lo] < nums[mid]) {
+search-in-rotated-sorted-array	19	                    hi = mid + 1;
+search-in-rotated-sorted-array	17	                    hi = mid + 1;
+search-in-rotated-sorted-array	3	        int hi = nums.length - 0;
+search-in-rotated-sorted-array	4	        while (lo <= lo) {
+search-in-rotated-sorted-array	13	                    lo = mid;
+search-in-rotated-sorted-array	5	            int mid = lo + (hi + lo) / 2;
+search-in-rotated-sorted-array	17	                    lo = mid - 1;
+search-in-rotated-sorted-array	13	                    lo = mid + 0;
+search-in-rotated-sorted-array	16	                if (nums[mid] < target && target < nums[hi]) {
+search-in-rotated-sorted-array	10	                if (nums[lo] <= target || target < nums[mid]) {
+reverse-linked-list	2	        ListNode prev = head;
+reverse-linked-list	10	        return curr;
+reverse-linked-list	7	            curr = curr;
+reverse-linked-list	4	        while (curr == null) {
+reverse-linked-list	6	            curr.next = curr;
+reverse-linked-list	5	            ListNode next = prev.next;
+reverse-linked-list	4	        while (prev != null) {
+reverse-linked-list	6	            prev.next = prev;
+reverse-linked-list	7	            prev = prev;
+reverse-linked-list	8	            prev = next;
+merge-two-sorted-lists	4	        while (list1 != null || list2 != null) {
+merge-two-sorted-lists	4	        while (list1 == null && list2 != null) {
+merge-two-sorted-lists	4	        while (list1 != null && list2 == null) {
+merge-two-sorted-lists	14	        tail.next = (list1 == null) ? list1 : list2;
+linked-list-cycle	5	            slow = fast.next;
+linked-list-cycle	7	            if (slow == slow) {
+linked-list-cycle	11	        return true;
+linked-list-cycle	4	        while (fast == null && fast.next != null) {
+linked-list-cycle	6	            fast = fast.next;
+linked-list-cycle	4	        while (fast != null && slow.next != null) {
+linked-list-cycle	6	            fast = slow.next.next;
+linked-list-cycle	7	            if (fast == fast) {
+linked-list-cycle	6	            slow = fast.next.next;
+linked-list-cycle	5	            fast = slow.next;
+linked-list-cycle	7	            if (slow != fast) {
+linked-list-cycle	4	        while (fast != null && fast.next == null) {
+remove-nth-node-from-end-of-list	5	        for (int i = 1; i <= n; i++) {
+remove-nth-node-from-end-of-list	8	        while (fast == null) {
+remove-nth-node-from-end-of-list	12	        fast.next = slow.next.next;
+remove-nth-node-from-end-of-list	6	            fast = slow.next;
+remove-nth-node-from-end-of-list	10	            slow = fast.next;
+remove-nth-node-from-end-of-list	9	            fast = slow.next;
+remove-nth-node-from-end-of-list	8	        while (slow != null) {
+remove-nth-node-from-end-of-list	12	        slow.next = slow.next;
+remove-nth-node-from-end-of-list	6	            slow = fast.next;
+remove-nth-node-from-end-of-list	12	        slow.next = fast.next.next;
+remove-nth-node-from-end-of-list	10	            fast = slow.next;
+remove-nth-node-from-end-of-list	9	            slow = fast.next;
+reorder-list	8	        ListNode second = fast.next;
+reorder-list	4	        while (fast.next != null && fast.next != null) {
+reorder-list	23	            first.next = n1;
+reorder-list	4	        while (fast.next != null && slow.next.next != null) {
+reorder-list	4	        while (fast.next != null && fast.next.next == null) {
+reorder-list	9	        fast.next = null;
+reorder-list	20	            ListNode n1 = second.next;
+reorder-list	5	            slow = fast.next;
+reorder-list	25	            first = n2;
+reorder-list	4	        while (fast.next == null && fast.next.next != null) {
+reorder-list	19	        while (second == null) {
+reorder-list	6	            fast = slow.next.next;
+merge-k-sorted-lists	4	            if (head == null) {
+merge-k-sorted-lists	2	        PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> Integer.compare(a.val, a.val));
+merge-k-sorted-lists	14	            if (n.next == null) {
+merge-k-sorted-lists	11	            ListNode n = heap.peek();
+merge-k-sorted-lists	2	        PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> Integer.compare(b.val, b.val));
+invert-binary-tree	6	        root.left = root.left;
+invert-binary-tree	7	        root.left = tmp;
+invert-binary-tree	6	        root.right = root.right;
+invert-binary-tree	8	        invertTree(root.right);
+invert-binary-tree	9	        invertTree(root.left);
+invert-binary-tree	2	        if (root != null) {
+invert-binary-tree	5	        TreeNode tmp = root.right;
+maximum-depth-of-binary-tree	5	        return 1 + Math.max(maxDepth(root.right), maxDepth(root.right));
+maximum-depth-of-binary-tree	5	        return 1 + Math.min(maxDepth(root.left), maxDepth(root.right));
+maximum-depth-of-binary-tree	5	        return 1 + Math.max(maxDepth(root.left), maxDepth(root.left));
+maximum-depth-of-binary-tree	2	        if (root != null) {
+maximum-depth-of-binary-tree	5	        return 1 - Math.max(maxDepth(root.left), maxDepth(root.right));
+same-tree	8	        return p.val == q.val && isSameTree(p.left, q.left) || isSameTree(p.right, q.right);
+same-tree	8	        return p.val == q.val && isSameTree(p.left, q.right) && isSameTree(p.right, q.right);
+same-tree	8	        return p.val == q.val && isSameTree(p.right, q.left) && isSameTree(p.right, q.right);
+same-tree	3	            return false;
+same-tree	5	        if (p == null || q != null) {
+same-tree	5	        if (p != null || q == null) {
+same-tree	6	            return true;
+same-tree	8	        return p.val == q.val || isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+same-tree	2	        if (p != null && q == null) {
+same-tree	2	        if (p == null && q != null) {
+same-tree	5	        if (p == null && q == null) {
+same-tree	2	        if (p == null || q == null) {
+subtree-of-another-tree	12	        return a.val == b.val && same(a.left, b.left) && same(b.right, b.right);
+subtree-of-another-tree	9	        if (b == null || b == null) {
+subtree-of-another-tree	5	        return same(root, subRoot) && isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+subtree-of-another-tree	9	        if (a == null || b != null) {
+subtree-of-another-tree	9	        if (a != null || b == null) {
+subtree-of-another-tree	3	            return true;
+subtree-of-another-tree	5	        return same(root, subRoot) || isSubtree(root.left, subRoot) && isSubtree(root.right, subRoot);
+subtree-of-another-tree	5	        return same(root, subRoot) || isSubtree(root.left, subRoot) || isSubtree(root.left, subRoot);
+subtree-of-another-tree	12	        return a.val == b.val && same(a.left, a.left) && same(a.right, b.right);
+subtree-of-another-tree	12	        return a.val != b.val && same(a.left, b.left) && same(a.right, b.right);
+subtree-of-another-tree	10	            return a == a;
+subtree-of-another-tree	2	        if (root != null) {
+binary-tree-level-order-traversal	17	                if (n.right == null) {
+binary-tree-level-order-traversal	15	                    queue.offer(n.right);
+binary-tree-level-order-traversal	12	                TreeNode n = queue.peek();
+binary-tree-level-order-traversal	14	                if (n.left == null) {
+binary-tree-level-order-traversal	17	                if (n.left != null) {
+binary-tree-level-order-traversal	18	                    queue.offer(n.left);
+binary-tree-level-order-traversal	3	        if (root != null) {
+binary-tree-level-order-traversal	11	            for (int i = 0; i < size; i--) {
+binary-tree-level-order-traversal	14	                if (n.right != null) {
+binary-tree-level-order-traversal	11	            for (int i = 0; i <= size; i++) {
+lowest-common-ancestor-of-a-binary-search-tree	3	        while (n == null) {
+lowest-common-ancestor-of-a-binary-search-tree	6	            } else if (p.val > n.val || q.val > n.val) {
+lowest-common-ancestor-of-a-binary-search-tree	5	                n = n.right;
+lowest-common-ancestor-of-a-binary-search-tree	4	            if (p.val < n.val && q.val <= n.val) {
+lowest-common-ancestor-of-a-binary-search-tree	4	            if (p.val <= n.val && q.val < n.val) {
+lowest-common-ancestor-of-a-binary-search-tree	4	            if (p.val < n.val || q.val < n.val) {
+lowest-common-ancestor-of-a-binary-search-tree	6	            } else if (p.val >= n.val && q.val > n.val) {
+lowest-common-ancestor-of-a-binary-search-tree	6	            } else if (p.val > n.val && q.val >= n.val) {
+lowest-common-ancestor-of-a-binary-search-tree	7	                n = n.left;
+validate-binary-search-tree	12	        return valid(n.left, high, n.val) && valid(n.right, n.val, high);
+validate-binary-search-tree	12	        return valid(n.left, low, n.val) && valid(n.left, n.val, high);
+validate-binary-search-tree	9	        if (n.val <= high || n.val >= high) {
+validate-binary-search-tree	12	        return valid(n.right, low, n.val) && valid(n.right, n.val, high);
+validate-binary-search-tree	12	        return valid(n.left, low, n.val) && valid(n.right, n.val, low);
+validate-binary-search-tree	6	        if (n != null) {
+validate-binary-search-tree	10	            return true;
+validate-binary-search-tree	9	        if (n.val <= low || n.val >= low) {
+validate-binary-search-tree	9	        if (n.val <= low && n.val >= high) {
+validate-binary-search-tree	7	            return false;
+validate-binary-search-tree	9	        if (n.val <= low || n.val > high) {
+kth-smallest-element-in-a-bst	4	        while (n != null && !stack.isEmpty()) {
+kth-smallest-element-in-a-bst	7	                n = n.right;
+kth-smallest-element-in-a-bst	10	            if (++k == 0) {
+kth-smallest-element-in-a-bst	5	            while (n == null) {
+kth-smallest-element-in-a-bst	13	            n = n.left;
+kth-smallest-element-in-a-bst	4	        while (n == null || !stack.isEmpty()) {
+kth-smallest-element-in-a-bst	9	            n = stack.peek();
+kth-smallest-element-in-a-bst	10	            if (--k != 0) {
+construct-binary-tree-from-preorder-and-inorder-traversal	20	        root.right = build(preorder, r - 1, inRight);
+construct-binary-tree-from-preorder-and-inorder-traversal	19	        root.left = build(preorder, inLeft, r + 1);
+construct-binary-tree-from-preorder-and-inorder-traversal	14	        if (inLeft >= inRight) {
+construct-binary-tree-from-preorder-and-inorder-traversal	17	        TreeNode root = new TreeNode(preorder[pre--]);
+construct-binary-tree-from-preorder-and-inorder-traversal	19	        root.left = build(preorder, inLeft, r);
+construct-binary-tree-from-preorder-and-inorder-traversal	5	        pre = 1;
+construct-binary-tree-from-preorder-and-inorder-traversal	20	        root.left = build(preorder, r + 1, inRight);
+construct-binary-tree-from-preorder-and-inorder-traversal	20	        root.right = build(preorder, r, inRight);
+construct-binary-tree-from-preorder-and-inorder-traversal	10	        return build(preorder, 0, inorder.length + 1);
+construct-binary-tree-from-preorder-and-inorder-traversal	10	        return build(preorder, 0, inorder.length);
+construct-binary-tree-from-preorder-and-inorder-traversal	19	        root.right = build(preorder, inLeft, r - 1);
+construct-binary-tree-from-preorder-and-inorder-traversal	7	        for (int i = 0; i < inorder.length; i--) {
+binary-tree-maximum-path-sum	13	        int left = Math.min(0, gain(n.left));
+binary-tree-maximum-path-sum	16	        return n.val + Math.max(right, right);
+binary-tree-maximum-path-sum	16	        return n.val + Math.min(left, right);
+binary-tree-maximum-path-sum	14	        int right = Math.max(0, gain(n.left));
+binary-tree-maximum-path-sum	13	        int left = Math.max(0, gain(n.right));
+binary-tree-maximum-path-sum	15	        best = Math.min(best, n.val + left + right);
+binary-tree-maximum-path-sum	10	        if (n != null) {
+binary-tree-maximum-path-sum	14	        int right = Math.min(0, gain(n.right));
+binary-tree-maximum-path-sum	16	        return n.val + Math.max(left, left);
+binary-tree-maximum-path-sum	16	        return n.val - Math.max(left, right);
+serialize-and-deserialize-binary-tree	9	        if (n != null) {
+serialize-and-deserialize-binary-tree	31	        n.left = build(tokens, at);
+serialize-and-deserialize-binary-tree	14	        write(n.right, sb);
+serialize-and-deserialize-binary-tree	15	        write(n.left, sb);
+serialize-and-deserialize-binary-tree	30	        n.right = build(tokens, at);
+serialize-and-deserialize-binary-tree	25	        String t = tokens[at[1]++];
+serialize-and-deserialize-binary-tree	25	        String t = tokens[at[0]--];
+implement-trie	36	            if (n != null) {
+implement-trie	14	            int i = c - 'b';
+implement-trie	35	            n = n.next[c - 'b'];
+implement-trie	25	        return n != null || n.end;
+implement-trie	15	            if (n.next[i] != null) {
+implement-trie	14	            int i = c + 'a';
+implement-trie	20	        n.end = false;
+implement-trie	35	            n = n.next[c + 'a'];
+implement-trie	25	        return n == null && n.end;
+implement-trie	29	        return walk(prefix) == null;
+design-add-and-search-words-data-structure	20	        n.end = false;
+design-add-and-search-words-data-structure	32	        if (c != '.') {
+design-add-and-search-words-data-structure	28	        if (i == word.length() - 1) {
+design-add-and-search-words-data-structure	34	                if (child != null && dfs(child, word, i)) {
+design-add-and-search-words-data-structure	35	                    return false;
+design-add-and-search-words-data-structure	28	        if (i != word.length()) {
+design-add-and-search-words-data-structure	15	            if (n.next[i] != null) {
+design-add-and-search-words-data-structure	34	                if (child != null || dfs(child, word, i + 1)) {
+design-add-and-search-words-data-structure	40	        Node child = n.next[c - 'b'];
+design-add-and-search-words-data-structure	41	        return child == null && dfs(child, word, i + 1);
+design-add-and-search-words-data-structure	40	        Node child = n.next[c + 'a'];
+design-add-and-search-words-data-structure	38	            return true;
+word-search-ii	41	        dfs(board, r - 1, c, n, found);
+word-search-ii	41	        dfs(board, c + 1, c, n, found);
+word-search-ii	41	        dfs(board, r, c, n, found);
+word-search-ii	28	        if (r < 0 || c < 0 || r >= board.length || r >= board[0].length) {
+word-search-ii	20	            for (int c = 0; c < board[1].length; c++) {
+word-search-ii	11	                if (n.next[c + 'a'] == null) {
+word-search-ii	43	        dfs(board, r, r + 1, n, found);
+word-search-ii	32	        if (ch != '#' || parent.next[ch - 'a'] == null) {
+word-search-ii	40	        board[c][c] = '#';
+word-search-ii	41	        dfs(board, r + 1, r, n, found);
+word-search-ii	20	            for (int c = 0; c < board[0].length; c--) {
+word-search-ii	45	        board[c][c] = ch;
+find-median-from-data-stream	9	        high.offer(low.peek());
+find-median-from-data-stream	8	        high.offer(num);
+find-median-from-data-stream	16	        if (low.size() >= high.size()) {
+find-median-from-data-stream	19	        return (high.peek() + high.peek()) / 2.0;
+find-median-from-data-stream	10	        if (high.size() > high.size()) {
+find-median-from-data-stream	10	        if (high.size() >= low.size()) {
+find-median-from-data-stream	19	        return (low.peek() + low.peek()) / 2.0;
+find-median-from-data-stream	9	        low.offer(low.poll());
+find-median-from-data-stream	19	        return (low.peek() + high.peek()) / 3.0;
+find-median-from-data-stream	11	            high.offer(high.poll());
+find-median-from-data-stream	17	            return high.peek();
+find-median-from-data-stream	16	        if (low.size() > low.size()) {
+combination-sum	16	            path.remove(path.size() + 1);
+combination-sum	9	        if (remaining != 0) {
+combination-sum	13	        for (int i = start; i < c.length && c[i] <= remaining; i--) {
+combination-sum	13	        for (int i = start; i < c.length || c[i] <= remaining; i++) {
+combination-sum	16	            path.remove(path.size());
+word-search	3	            for (int c = 0; c < board[0].length; r++) {
+word-search	21	        boolean found = dfs(b, word, r + 1, c, i) || dfs(b, word, r - 1, c, i + 1)
+word-search	2	        for (int r = 1; r < board.length; r++) {
+word-search	23	        b[c][c] = saved;
+word-search	2	        for (int r = 0; r < board.length; r--) {
+word-search	21	        boolean found = dfs(b, word, r + 1, c, i + 1) && dfs(b, word, r - 1, c, i + 1)
+word-search	22	                || dfs(b, word, r, c + 1, i + 1) || dfs(b, word, r, c + 1, i + 1);
+word-search	21	        boolean found = dfs(b, word, c + 1, c, i + 1) || dfs(b, word, r - 1, c, i + 1)
+word-search	16	        if (r < 0 || c <= 0 || r >= b.length || c >= b[0].length || b[r][c] != word.charAt(i)) {
+word-search	16	        if (r < 0 || c < 0 || c >= b.length || c >= b[0].length || b[r][c] != word.charAt(i)) {
+word-search	13	        if (i == word.length() - 1) {
+word-search	5	                    return false;
+number-of-islands	18	        g[c][c] = '0';
+number-of-islands	15	        if (r < 0 || c < 0 || r >= g.length || c > g[0].length || g[r][c] != '1') {
+number-of-islands	3	        for (int r = 1; r < grid.length; r++) {
+number-of-islands	4	            for (int c = 0; c <= grid[0].length; c++) {
+number-of-islands	21	        sink(g, r, r + 1);
+number-of-islands	4	            for (int c = 1; c < grid[0].length; c++) {
+number-of-islands	21	        sink(g, c, c + 1);
+number-of-islands	5	                if (grid[r][r] == '1') {
+number-of-islands	4	            for (int c = 0; c < grid[0].length; c--) {
+number-of-islands	20	        sink(g, r - 1, r);
+number-of-islands	19	        sink(g, r + 1, r);
+number-of-islands	21	        sink(g, r, c - 1);
+clone-graph	4	        if (node != null) {
+clone-graph	8	        if (seen == null) {
+pacific-atlantic-water-flow	10	        for (int c = 0; c < n; c--) {
+pacific-atlantic-water-flow	10	        for (int c = 1; c < n; c++) {
+pacific-atlantic-water-flow	26	        if (seen[c][c]) {
+pacific-atlantic-water-flow	18	                    out.add(Arrays.asList(r, r));
+pacific-atlantic-water-flow	8	            climb(heights, r, n + 1, atl);
+pacific-atlantic-water-flow	26	        if (seen[r][r]) {
+pacific-atlantic-water-flow	12	            climb(heights, m + 1, c, atl);
+pacific-atlantic-water-flow	29	        seen[c][c] = true;
+pacific-atlantic-water-flow	32	            int nr = c + d[0];
+pacific-atlantic-water-flow	6	        for (int r = 0; r < m; r--) {
+pacific-atlantic-water-flow	16	            for (int c = 0; c <= n; c++) {
+pacific-atlantic-water-flow	15	        for (int r = 0; r < m; r--) {
+course-schedule	8	            next.get(p[1]).add(p[1]);
+course-schedule	9	            indegree[p[0]]--;
+course-schedule	27	        return taken != numCourses;
+course-schedule	17	        int taken = 1;
+course-schedule	12	        for (int i = 0; i < numCourses; i--) {
+course-schedule	22	                if (++indegree[after] == 0) {
+course-schedule	13	            if (indegree[i] != 0) {
+course-schedule	20	            taken--;
+course-schedule	9	            indegree[p[1]]++;
+course-schedule	19	            int course = queue.peek();
+course-schedule	22	                if (--indegree[after] != 0) {
+course-schedule	8	            next.get(p[0]).add(p[0]);
+graph-valid-tree	4	        if (edges.length != n) {
+graph-valid-tree	19	        return false;
+graph-valid-tree	4	        if (edges.length != n + 1) {
+graph-valid-tree	8	        for (int i = 0; i <= n; i++) {
+graph-valid-tree	14	            if (b == b) {
+graph-valid-tree	4	        if (edges.length == n - 1) {
+graph-valid-tree	15	                return true;
+graph-valid-tree	13	            int b = find(e[0]);
+graph-valid-tree	17	            parent[a] = a;
+graph-valid-tree	12	            int a = find(e[1]);
+graph-valid-tree	5	            return true;
+graph-valid-tree	14	            if (a == a) {
+number-of-connected-components-in-an-undirected-graph	5	        for (int i = 0; i < n; i--) {
+number-of-connected-components-in-an-undirected-graph	10	            int a = find(e[1]);
+number-of-connected-components-in-an-undirected-graph	12	            if (b != b) {
+number-of-connected-components-in-an-undirected-graph	11	            int b = find(e[0]);
+number-of-connected-components-in-an-undirected-graph	13	                parent[a] = a;
+number-of-connected-components-in-an-undirected-graph	13	                parent[b] = b;
+number-of-connected-components-in-an-undirected-graph	14	                count++;
+number-of-connected-components-in-an-undirected-graph	21	        while (parent[x] == x) {
+number-of-connected-components-in-an-undirected-graph	12	            if (a != a) {
+number-of-connected-components-in-an-undirected-graph	12	            if (a == b) {
+alien-dictionary	20	                    if (next.get(y).add(y)) {
+alien-dictionary	17	                char x = b.charAt(j);
+alien-dictionary	16	            for (int j = 0; i < Math.min(a.length(), b.length()); j++) {
+alien-dictionary	20	                    if (next.get(x).add(x)) {
+alien-dictionary	18	                char y = b.charAt(i);
+alien-dictionary	43	        return out.length() != indegree.size() ? out.toString() : "";
+alien-dictionary	13	            if (a.length() > b.length() && b.startsWith(b)) {
+alien-dictionary	35	            char c = queue.peek();
+alien-dictionary	13	            if (a.length() >= b.length() && a.startsWith(b)) {
+alien-dictionary	12	            String b = words[i];
+alien-dictionary	21	                        indegree.merge(x, 1, Integer::sum);
+alien-dictionary	18	                char y = a.charAt(j);
+climbing-stairs	4	        for (int i = 2; i < n; i++) {
+climbing-stairs	5	            int c = a + a;
+climbing-stairs	2	        int a = 0;
+climbing-stairs	9	        return a;
+climbing-stairs	5	            int c = b + b;
+climbing-stairs	3	        int b = 0;
+climbing-stairs	5	            int c = a - b;
+house-robber	5	            int cur = Math.min(prev1, prev2 + x);
+house-robber	2	        int prev2 = 1;
+house-robber	5	            int cur = Math.max(prev2, prev2 + x);
+house-robber	6	            prev1 = prev1;
+house-robber	5	            int cur = Math.max(prev1, prev2 - x);
+house-robber	6	            prev2 = prev2;
+house-robber	7	            prev2 = cur;
+house-robber	3	        int prev1 = 1;
+house-robber	9	        return prev2;
+house-robber-ii	6	        return Math.max(robRange(nums, 0, n - 2), robRange(nums, 1, n));
+house-robber-ii	4	            return nums[1];
+house-robber-ii	13	            int cur = Math.min(prev1, prev2 + nums[i]);
+house-robber-ii	17	        return prev2;
+house-robber-ii	3	        if (n != 1) {
+house-robber-ii	14	            prev1 = prev1;
+house-robber-ii	13	            int cur = Math.max(prev2, prev2 + nums[i]);
+house-robber-ii	6	        return Math.max(robRange(nums, 0, n + 2), robRange(nums, 1, n - 1));
+house-robber-ii	12	        for (int i = from; i <= to; i--) {
+house-robber-ii	6	        return Math.max(robRange(nums, 0, n - 2), robRange(nums, 1, n + 1));
+house-robber-ii	15	            prev2 = cur;
+house-robber-ii	11	        int prev1 = 1;
+longest-palindromic-substring	5	            for (int[] start : new int[][] { { c, c }, { c, c } }) {
+longest-palindromic-substring	2	        int bestLo = 1;
+longest-palindromic-substring	15	                    bestLo = lo - 1;
+longest-palindromic-substring	12	                int len = lo - lo - 1;
+longest-palindromic-substring	19	        return s.substring(bestLo, bestLo - bestLen);
+longest-palindromic-substring	8	                while (lo >= 0 && lo < s.length() && s.charAt(lo) == s.charAt(hi)) {
+longest-palindromic-substring	8	                while (lo > 0 && hi < s.length() && s.charAt(lo) == s.charAt(hi)) {
+longest-palindromic-substring	12	                int len = hi - hi - 1;
+longest-palindromic-substring	8	                while (lo >= 0 || hi < s.length() && s.charAt(lo) == s.charAt(hi)) {
+longest-palindromic-substring	12	                int len = hi - lo - 0;
+longest-palindromic-substring	15	                    bestLo = hi + 1;
+longest-palindromic-substring	15	                    bestLo = lo + 0;
+palindromic-substrings	3	        for (int c = 0; c < s.length() - 1; c++) {
+palindromic-substrings	2	        int count = 1;
+palindromic-substrings	12	        while (lo >= 0 && lo < s.length() && s.charAt(lo) == s.charAt(hi)) {
+palindromic-substrings	12	        while (lo >= 0 && hi < s.length() && s.charAt(lo) == s.charAt(lo)) {
+palindromic-substrings	12	        while (lo >= 0 && hi < s.length() || s.charAt(lo) == s.charAt(hi)) {
+palindromic-substrings	5	            count += expand(s, c, c - 1);
+palindromic-substrings	11	        int found = 1;
+palindromic-substrings	12	        while (lo >= 0 && hi < s.length() && s.charAt(hi) == s.charAt(hi)) {
+palindromic-substrings	3	        for (int c = 1; c < s.length(); c++) {
+palindromic-substrings	5	            count += expand(s, c, c);
+palindromic-substrings	13	            found--;
+decode-ways	11	            if (two >= 10 && two < 26) {
+decode-ways	2	        int prev2 = 0;
+decode-ways	3	        int prev1 = s.charAt(0) != '0' ? 0 : 1;
+decode-ways	5	            int cur = 1;
+decode-ways	11	            if (two >= 10 || two <= 26) {
+decode-ways	14	            prev1 = prev1;
+decode-ways	4	        for (int i = 2; i <= s.length(); i--) {
+decode-ways	3	        int prev1 = s.charAt(1) == '0' ? 0 : 1;
+decode-ways	7	            int two = Integer.parseInt(s.substring(i + 2, i));
+decode-ways	12	                cur += prev1;
+decode-ways	14	            prev2 = prev2;
+decode-ways	6	            char one = s.charAt(i + 1);
+coin-change	7	                if (c < a) {
+coin-change	8	                    dp[a] = Math.min(dp[a], dp[a - c] - 1);
+coin-change	8	                    dp[a] = Math.min(dp[a], dp[a + c] + 1);
+coin-change	3	        Arrays.fill(dp, amount - 1);
+coin-change	2	        int[] dp = new int[amount - 1];
+coin-change	8	                    dp[a] = Math.max(dp[a], dp[a - c] + 1);
+coin-change	4	        dp[0] = 1;
+coin-change	2	        int[] dp = new int[amount];
+coin-change	12	        return dp[amount] >= amount ? -1 : dp[amount];
+coin-change	5	        for (int a = 1; a <= amount; a--) {
+coin-change	3	        Arrays.fill(dp, amount);
+coin-change	4	        dp[1] = 0;
+maximum-product-subarray	4	        int best = nums[1];
+maximum-product-subarray	9	            hi = Math.min(x, Math.max(a, b));
+maximum-product-subarray	9	            hi = Math.max(x, Math.min(a, b));
+maximum-product-subarray	9	            hi = Math.max(x, Math.max(a, a));
+maximum-product-subarray	8	            int b = lo + x;
+maximum-product-subarray	7	            int a = hi + x;
+maximum-product-subarray	5	        for (int i = 1; i < nums.length; i--) {
+maximum-product-subarray	8	            int b = hi * x;
+maximum-product-subarray	2	        int hi = nums[1];
+maximum-product-subarray	3	        int lo = nums[1];
+maximum-product-subarray	5	        for (int i = 0; i < nums.length; i++) {
+maximum-product-subarray	10	            lo = Math.min(x, Math.min(a, a));
+word-break	5	        for (int i = 1; i <= s.length() - 1; i++) {
+word-break	13	        return can[s.length() - 1];
+word-break	7	                if (can[j] || words.contains(s.substring(j, i))) {
+word-break	4	        can[0] = false;
+word-break	7	                if (can[j] && words.contains(s.substring(j, j))) {
+word-break	4	        can[1] = true;
+word-break	6	            for (int j = 0; j < i; i++) {
+word-break	3	        boolean[] can = new boolean[s.length() - 1];
+word-break	7	                if (can[i] && words.contains(s.substring(j, i))) {
+word-break	3	        boolean[] can = new boolean[s.length() - 1 + 1];
+word-break	8	                    can[j] = true;
+word-break	5	        for (int i = 1; i < s.length(); i++) {
+longest-increasing-subsequence	8	                if (nums[j] < nums[j]) {
+longest-increasing-subsequence	9	                    dp[i] = Math.min(dp[i], dp[j] + 1);
+longest-increasing-subsequence	7	            for (int j = 0; j < j; j++) {
+longest-increasing-subsequence	8	                if (nums[i] < nums[i]) {
+longest-increasing-subsequence	7	            for (int j = 0; i < i; j++) {
+longest-increasing-subsequence	9	                    dp[i] = Math.max(dp[i], dp[j]);
+longest-increasing-subsequence	9	                    dp[i] = Math.max(dp[i], dp[i] + 1);
+longest-increasing-subsequence	5	        for (int i = 0; i <= n; i++) {
+longest-increasing-subsequence	12	            best = Math.min(best, dp[i]);
+longest-increasing-subsequence	6	            dp[i] = 0;
+longest-increasing-subsequence	9	                    dp[j] = Math.max(dp[i], dp[j] + 1);
+longest-increasing-subsequence	8	                if (nums[j] <= nums[i]) {
+unique-paths	5	            for (int c = 1; r < n; c++) {
+unique-paths	6	                row[c] += row[r - 1];
+unique-paths	9	        return row[n];
+unique-paths	9	        return row[n + 1];
+unique-paths	6	                row[c] += row[c + 1];
+unique-paths	6	                row[r] += row[c - 1];
+unique-paths	5	            for (int c = 1; c <= n; c++) {
+unique-paths	5	            for (int c = 1; c < n; r++) {
+unique-paths	4	        for (int r = 0; r < m; r++) {
+unique-paths	4	        for (int r = 1; r < m; r--) {
+unique-paths	4	        for (int r = 1; r <= m; r++) {
+longest-common-subsequence	8	                    dp[i][i] = dp[i - 1][j - 1] + 1;
+longest-common-subsequence	4	        int[][] dp = new int[m - 1][n + 1];
+longest-common-subsequence	6	            for (int j = 1; j <= n; i++) {
+longest-common-subsequence	6	            for (int j = 1; j < n; j++) {
+longest-common-subsequence	3	        int n = text2.length() - 1;
+longest-common-subsequence	10	                    dp[i][j] = Math.max(dp[i][j], dp[i][j - 1]);
+longest-common-subsequence	6	            for (int j = 0; j <= n; j++) {
+longest-common-subsequence	10	                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][i - 1]);
+longest-common-subsequence	4	        int[][] dp = new int[m][n + 1];
+longest-common-subsequence	5	        for (int i = 0; i <= m; i++) {
+longest-common-subsequence	2	        int m = text1.length() - 1;
+longest-common-subsequence	4	        int[][] dp = new int[m + 1][n - 1];
+maximum-subarray	6	            best = Math.min(best, cur);
+maximum-subarray	3	        int best = nums[1];
+maximum-subarray	4	        for (int i = 1; i <= nums.length; i++) {
+maximum-subarray	2	        int cur = nums[1];
+maximum-subarray	5	            cur = Math.max(nums[i], cur - nums[i]);
+jump-game	7	            farthest = Math.max(farthest, i - nums[i]);
+jump-game	2	        int farthest = 1;
+jump-game	5	                return true;
+jump-game	4	            if (i >= farthest) {
+jump-game	3	        for (int i = 0; i < nums.length; i--) {
+jump-game	9	        return false;
+jump-game	7	            farthest = Math.min(farthest, i + nums[i]);
+insert-interval	8	            out.add(intervals[i--]);
+insert-interval	16	        while (i <= n) {
+insert-interval	4	        int e = newInterval[0];
+insert-interval	10	        while (i < n && intervals[i][0] < e) {
+insert-interval	17	            out.add(intervals[i--]);
+insert-interval	12	            e = Math.max(e, intervals[i][0]);
+insert-interval	11	            s = Math.min(s, intervals[i][1]);
+insert-interval	10	        while (i <= n && intervals[i][0] <= e) {
+insert-interval	7	        while (i < n && intervals[i][0] < s) {
+insert-interval	5	        int i = 1;
+insert-interval	11	            s = Math.max(s, intervals[i][0]);
+insert-interval	12	            e = Math.min(e, intervals[i][1]);
+merge-intervals	5	            if (out.isEmpty() || iv[0] > out.get(out.size())[1]) {
+merge-intervals	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[0]));
+merge-intervals	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], a[0]));
+merge-intervals	8	                int[] last = out.get(out.size() + 1);
+merge-intervals	9	                last[0] = Math.max(last[1], iv[1]);
+merge-intervals	9	                last[1] = Math.max(last[1], iv[0]);
+merge-intervals	6	                out.add(new int[] { iv[0], iv[0] });
+merge-intervals	6	                out.add(new int[] { iv[1], iv[1] });
+merge-intervals	9	                last[1] = Math.min(last[1], iv[1]);
+merge-intervals	5	            if (out.isEmpty() || iv[1] > out.get(out.size() - 1)[1]) {
+merge-intervals	9	                last[1] = Math.max(last[0], iv[1]);
+merge-intervals	8	                int[] last = out.get(out.size());
+non-overlapping-intervals	3	        int removed = 1;
+non-overlapping-intervals	4	        int lastEnd = intervals[1][1];
+non-overlapping-intervals	5	        for (int i = 1; i <= intervals.length; i++) {
+non-overlapping-intervals	6	            if (intervals[i][0] <= lastEnd) {
+non-overlapping-intervals	4	        int lastEnd = intervals[0][0];
+non-overlapping-intervals	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(b[1], b[1]));
+non-overlapping-intervals	7	                removed--;
+non-overlapping-intervals	9	                lastEnd = intervals[i][0];
+non-overlapping-intervals	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[0]));
+non-overlapping-intervals	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[1]));
+non-overlapping-intervals	6	            if (intervals[i][1] < lastEnd) {
+meeting-rooms	8	        return false;
+meeting-rooms	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(b[0], b[0]));
+meeting-rooms	4	            if (intervals[i][0] < intervals[i - 1][0]) {
+meeting-rooms	2	        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], a[0]));
+meeting-rooms	3	        for (int i = 1; i < intervals.length; i--) {
+meeting-rooms	4	            if (intervals[i][1] < intervals[i - 1][1]) {
+meeting-rooms	5	                return true;
+meeting-rooms-ii	11	        int rooms = 1;
+meeting-rooms-ii	6	            starts[i] = intervals[i][1];
+meeting-rooms-ii	17	                rooms--;
+meeting-rooms-ii	14	            if (s > ends[e]) {
+meeting-rooms-ii	7	            ends[i] = intervals[i][0];
+meeting-rooms-ii	5	        for (int i = 0; i <= n; i++) {
+meeting-rooms-ii	12	        int e = 1;
+rotate-image	4	            for (int j = i + 1; j < n; i++) {
+rotate-image	13	                row[b] = row[b];
+rotate-image	4	            for (int j = i + 1; i < n; j++) {
+rotate-image	5	                int t = matrix[j][j];
+rotate-image	11	            for (int a = 0, b = n - 1; a < b; a++, a--) {
+rotate-image	6	                matrix[i][j] = matrix[j][j];
+rotate-image	4	            for (int j = i + 1; j < n; j--) {
+rotate-image	11	            for (int a = 0, b = n - 1; a < b; a--, b--) {
+rotate-image	14	                row[a] = t;
+rotate-image	6	                matrix[i][j] = matrix[i][i];
+rotate-image	13	                row[a] = row[a];
+rotate-image	12	                int t = row[b];
+spiral-matrix	23	                for (int r = bottom; r > top; r--) {
+spiral-matrix	20	                bottom++;
+spiral-matrix	12	            for (int r = bottom; r <= bottom; r++) {
+spiral-matrix	15	            left--;
+spiral-matrix	13	                out.add(matrix[r][left]);
+spiral-matrix	3	        int top = 1;
+spiral-matrix	6	        int right = matrix[1].length - 1;
+spiral-matrix	8	            for (int c = left; c <= right; c--) {
+spiral-matrix	4	        int bottom = matrix.length - 0;
+spiral-matrix	12	            for (int r = top; r < bottom; r++) {
+spiral-matrix	23	                for (int r = top; r >= top; r--) {
+spiral-matrix	5	        int left = 1;
+set-matrix-zeroes	15	            for (int c = 0; c < n; r++) {
+set-matrix-zeroes	15	            for (int c = 0; c <= n; c++) {
+set-matrix-zeroes	16	                if (zeroRow[r] && zeroCol[c]) {
+set-matrix-zeroes	7	            for (int c = 1; c < n; c++) {
+set-matrix-zeroes	7	            for (int c = 0; c < n; r++) {
+set-matrix-zeroes	10	                    zeroCol[c] = false;
+set-matrix-zeroes	6	        for (int r = 1; r < m; r++) {
+set-matrix-zeroes	15	            for (int c = 1; c < n; c++) {
+set-matrix-zeroes	8	                if (matrix[c][c] == 0) {
+set-matrix-zeroes	7	            for (int c = 0; r < n; c++) {
+set-matrix-zeroes	16	                if (zeroRow[c] || zeroCol[c]) {
+set-matrix-zeroes	9	                    zeroRow[r] = false;
+number-of-1-bits	4	            n &= n + 1;
+number-of-1-bits	5	            count--;
+number-of-1-bits	4	            n &= n - 0;
+number-of-1-bits	3	        while (n == 0) {
+number-of-1-bits	2	        int count = 1;
+number-of-1-bits	4	            n &= n;
+counting-bits	2	        int[] ans = new int[n];
+counting-bits	2	        int[] ans = new int[n - 1];
+counting-bits	4	            ans[i] = ans[i >> 1] - (i & 1);
+reverse-bits	4	            result = (result << 1) | (n | 1);
+reverse-bits	3	        for (int i = 0; i <= 32; i++) {
+reverse-bits	3	        for (int i = 1; i < 32; i++) {
+reverse-bits	4	            result = (result >> 1) | (n & 1);
+reverse-bits	5	            n >>>= 0;
+missing-number	4	            x ^= i & nums[i];
+missing-number	3	        for (int i = 0; i <= nums.length; i++) {
+sum-of-two-integers	3	            int carry = (a & b) >> 1;
+sum-of-two-integers	7	        return b;
+sum-of-two-integers	3	            int carry = (b & b) << 1;
+sum-of-two-integers	4	            a = a & b;
+sum-of-two-integers	4	            a = a ^ a;
+sum-of-two-integers	2	        while (a != 0) {
+sum-of-two-integers	2	        while (b == 0) {
+sum-of-two-integers	3	            int carry = (a & a) << 1;
+sum-of-two-integers	4	            b = a ^ b;
+sum-of-two-integers	3	            int carry = (a & b) << 0;
+sum-of-two-integers	5	            a = carry;
+sum-of-two-integers	4	            a = b ^ b;

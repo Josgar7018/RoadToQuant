@@ -1,0 +1,91 @@
+#key top-k-frequent-elements
+#num 347
+#title Top K Frequent Elements
+#cat Arrays & Hashing
+#diff Medium
+#pattern Count with a hash map, then bucket by frequency
+#method topKFrequent
+#compare sorted
+#complexity O(n) time with buckets, O(n) space
+#desc
+You get an integer array `nums` and an integer `k`.
+Return the `k` values that appear most often, in any order.
+The answer is guaranteed to be unique.
+#constraints
+1 <= nums.length <= 10^5
+1 <= k <= number of distinct values
+#preview [5,1,5,3,1,5,2], 2
+#race n = length of nums
+Re-count each value by scanning the array :: n^2
+Count, then bucket by count :: n
+#examples
+[4,4,4,2,2,9], 2 => [4,2]
+[7], 1 => [7]
+[5,3,5,3,5,8], 1 => [5]
+#cases
+[1,2,2,3,3,3], 3 => [3,2,1]
+[-1,-1,0], 1 => [-1]
+#step Approach
+After counting each value, how do you pick the k most frequent?
++ Count with a HashMap, then put values into buckets indexed by count and read from the top :: A value can appear at most n times, so an array of n + 1 buckets covers every possible count.
+- Sort the array and return its first k values :: Sorting orders by value, not by how often a value appears.
+- Return the k largest values :: Big values aren't necessarily frequent ones.
+- Count, then scan the map k times for the current maximum :: That works but costs O(n · k). Can counts themselves be indexes?
+#step Bucket index
+Bucket i holds the values that appear exactly i times. How many buckets do you need?
++ nums.length + 1 :: Counts go from 1 up to n, and index n has to exist.
+- 26 :: That's for letters. These are integers with counts up to n.
+- k :: Counts can be far bigger than k.
+- The number of distinct values :: The bucket index is a count, which can reach n even when there are few distinct values.
+#step Another way
+Which other approach is O(n log k)?
++ A min-heap of size k ordered by count :: Push each value; when the heap grows past k, pop the least frequent.
+- A max-heap of size 1 :: That only keeps a single value.
+- Binary search on the counts :: The counts aren't in any sorted order.
+- A stack of counts :: A stack can't keep the top k by count.
+#step Big-O
+Time for counting plus buckets?
++ O(n) :: One pass to count, one pass to bucket, one pass down the buckets.
+- O(n log n) :: That's sorting by count. Buckets avoid the sort.
+- O(n²) :: Each value is touched a constant number of times.
+- O(k) :: You still have to count all n numbers.
+#hint
+First answer a simpler question: how many times does each value appear?
+#hint
+A value can't appear more than nums.length times. Could each count be an array index?
+#hint
+Make List<Integer>[] buckets of size n + 1, put each value in buckets[count], then walk from the end until you have k values.
+#starter
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        
+    }
+}
+#solution
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int x : nums) {
+            count.merge(x, 1, Integer::sum);
+        }
+        List<List<Integer>> buckets = new ArrayList<>();
+        for (int i = 0; i <= nums.length; i++) {
+            buckets.add(new ArrayList<>());
+        }
+        for (Map.Entry<Integer, Integer> e : count.entrySet()) {
+            buckets.get(e.getValue()).add(e.getKey());   // bucket index = how often
+        }
+        int[] out = new int[k];
+        int j = 0;
+        for (int c = nums.length; c >= 1 && j < k; c--) {
+            for (int v : buckets.get(c)) {
+                if (j < k) {
+                    out[j++] = v;
+                }
+            }
+        }
+        return out;
+    }
+}
+#explain
+Count every value in a HashMap. A count is never larger than n, so use it as an index into buckets 0 to n. Then walk the buckets from the highest count down, collecting values until you have k. No sorting needed, so it's O(n).

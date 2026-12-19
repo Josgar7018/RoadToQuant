@@ -1,0 +1,47 @@
+#key riemann-sum
+#num 0
+#title Right Riemann Sum
+#cat Riemann Sums
+#diff Easy
+#pattern Add up f(x_i), multiply by Δx at the end
+#method rightRiemann
+#complexity O(n) time, O(1) space
+#random 0
+#desc
+Estimate the integral of f(x) = x² from `a` to `b` with a right Riemann sum of `n` rectangles.
+Use x_i = a + i·Δx for i = 1 … n. Add up f(x_i) first, then multiply by Δx at the end.
+#constraints
+-100 <= a < b <= 100
+1 <= n <= 10^6
+#examples
+0.0, 1.0, 4 => 0.46875
+0.0, 2.0, 2 => 5.0
+1.0, 3.0, 4 => 10.75
+#cases
+-1.0, 1.0, 2 => 1.0
+0.0, 1.0, 1000000 => 0.3333338333335
+2.0, 2.5, 5 => 2.655
+#hint
+Δx = (b - a) / n. Then loop i from 1 to n.
+#hint
+Keep a running sum of x_i * x_i, and multiply by Δx once after the loop.
+#starter
+class Solution {
+    public double rightRiemann(double a, double b, int n) {
+
+    }
+}
+#solution
+class Solution {
+    public double rightRiemann(double a, double b, int n) {
+        double dx = (b - a) / n;
+        double sum = 0;
+        for (int i = 1; i <= n; i++) {
+            double x = a + i * dx;      // right edge of rectangle i
+            sum += x * x;               // add up f(x_i) first
+        }
+        return sum * dx;                // multiply by Δx at the end
+    }
+}
+#explain
+Δx is the width of each rectangle. The right sum uses each rectangle's right edge, x_i = a + iΔx for i = 1 to n. Adding the heights first and multiplying by Δx once at the end is the same as adding the areas, with fewer multiplications.

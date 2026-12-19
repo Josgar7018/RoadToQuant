@@ -1,0 +1,76 @@
+#key maximum-subarray
+#num 53
+#title Maximum Subarray
+#cat Greedy
+#diff Medium
+#pattern Kadane: extend the current run or start over
+#method maxSubArray
+#complexity O(n) time, O(1) space
+#desc
+You get an integer array `nums`.
+Return the largest sum of any non-empty contiguous subarray.
+#constraints
+1 <= nums.length <= 10^5
+-10^4 <= nums[i] <= 10^4
+#preview [3,-4,5,-1,2,-6,4]
+#race n = length of nums
+Every subarray's sum :: n^2
+Kadane: extend or restart :: n
+#examples
+[-2,1,-3,4,-1,2,1,-5,4] => 6
+[1] => 1
+[5,4,-1,7,8] => 23
+#cases
+[-3,-1,-2] => -1
+[2,-1,2] => 3
+[-1,0] => 0
+#step Approach
+What's the one-pass idea?
++ At each element, either extend the current run or start a new run here, whichever gives the bigger sum :: A run with a negative total only drags down whatever comes next.
+- Add up only the positive numbers :: They aren't contiguous. Gaps aren't allowed.
+- Take the whole array :: Negative stretches can lower the total.
+- Sort the array :: A subarray must keep the original order.
+#step Update
+Which line updates the best sum ending at x?
++ `cur = Math.max(x, cur + x)` :: Start fresh at x when the old run would only hurt.
+- `cur = cur + x` :: That never starts over after a bad stretch.
+- `cur = Math.max(cur, x)` :: The run has to include x and stay contiguous.
+- `cur = Math.max(0, cur + x)` :: That works only if you're careful with all-negative arrays. Starting at x avoids the problem.
+#step All negative
+For [-3,-1,-2], what should come out, and how do you make sure?
++ -1: start best and cur at nums[0], not 0 :: The subarray can't be empty, so 0 isn't allowed.
+- 0: the empty subarray :: The subarray must have at least one element.
+- -6: the whole array :: A single -1 is better.
+- -3: the first element :: -1 is bigger.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: One pass with two variables.
+- O(n²) time :: That's trying every subarray.
+- O(n log n) time :: The divide-and-conquer approach costs that; Kadane is faster.
+- O(n) time, O(n) space :: Only the running sums are kept.
+#hint
+If the best run ending at the previous index has a negative sum, should the next run include it?
+#hint
+Track cur = the best sum of a run ending at the current index.
+#hint
+cur = max(x, cur + x); best = max(best, cur). Start both at nums[0].
+#starter
+class Solution {
+    public int maxSubArray(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int cur = nums[0];     // best sum of a run ending here
+        int best = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            cur = Math.max(nums[i], cur + nums[i]);   // extend, or start over
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+}
+#explain
+Kadane's algorithm: keep the best sum of a run that ends at the current index. Extending a run with a negative total only makes things worse, so at each element either extend or start over, whichever is bigger. The best of those running values is the answer.

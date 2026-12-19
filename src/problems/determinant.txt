@@ -1,0 +1,56 @@
+#key determinant
+#num 0
+#title Determinant
+#cat Determinants & Inverses
+#diff Medium
+#pattern Gaussian elimination: det = product of pivots (× −1 per row swap)
+#method determinant
+#complexity O(n³) time
+#random 0
+#desc
+Return the determinant of a square matrix `m`.
+#constraints
+1 <= n <= 50
+-10 <= entries <= 10
+#examples
+[[1,2],[3,4]] => -2.0
+[[2,0,1],[1,3,2],[1,1,2]] => 6.0
+[[5]] => 5.0
+#cases
+[[0,1],[1,0]] => -1.0
+[[1,2],[2,4]] => 0.0
+[[0,2,1],[1,0,0],[3,1,2]] => -3.0
+[[1,2,3],[4,5,6],[7,8,10]] => -3.0
+#hint
+Row-reduce to an upper-triangular matrix; the determinant is the product of the diagonal.
+#hint
+Swapping two rows flips the sign. Pick the biggest pivot in the column (partial pivoting) for accuracy; if it's 0, the determinant is 0.
+#starter
+class Solution {
+    public double determinant(double[][] m) {
+
+    }
+}
+#solution
+class Solution {
+    public double determinant(double[][] m) {
+        int n = m.length;
+        double[][] a = new double[n][];
+        for (int i = 0; i < n; i++) a[i] = m[i].clone();
+        double det = 1;
+        for (int c = 0; c < n; c++) {
+            int p = c;
+            for (int r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+            if (Math.abs(a[p][c]) < 1e-12) return 0;
+            if (p != c) { double[] t = a[p]; a[p] = a[c]; a[c] = t; det = -det; }
+            det *= a[c][c];
+            for (int r = c + 1; r < n; r++) {
+                double f = a[r][c] / a[c][c];
+                for (int k = c; k < n; k++) a[r][k] -= f * a[c][k];
+            }
+        }
+        return det;
+    }
+}
+#explain
+Adding a multiple of one row to another doesn't change the determinant, so eliminate below each pivot. What's left is triangular, and its determinant is the product of the diagonal. Each row swap flips the sign.

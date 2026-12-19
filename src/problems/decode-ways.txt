@@ -1,0 +1,88 @@
+#key decode-ways
+#num 91
+#title Decode Ways
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern ways(i) from one digit (1-9) plus two digits (10-26)
+#method numDecodings
+#complexity O(n) time, O(1) space
+#desc
+A message of letters was encoded as numbers: A = 1, B = 2, ..., Z = 26.
+You get the string of digits `s`. Return how many different ways it can be decoded.
+"06" is not a valid code for F: a code can't start with 0. The answer fits in a 32-bit int.
+#constraints
+1 <= s.length <= 100
+s has only digits.
+#preview "11106"
+#race n = number of digits
+Try every way to split the digits :: 2^n
+DP over prefixes :: n
+#examples
+"12" => 2
+"226" => 3
+"06" => 0
+#cases
+"10" => 1
+"27" => 1
+"2101" => 1
+"1111" => 5
+"0" => 0
+#step Approach
+How do the ways for a prefix build on shorter prefixes?
++ ways(i) = (ways(i - 1) if the last digit is 1-9) + (ways(i - 2) if the last two digits are 10-26) :: The last letter came from either one digit or two.
+- ways(i) = ways(i - 1) + ways(i - 2) always :: "10" only decodes as J. Zeros and big pairs like 27 break the rule.
+- Count the digits :: "226" has 3 digits and 3 ways, but "06" has 2 digits and 0 ways.
+- Try every split with recursion and no memory :: It's correct but exponential.
+#step Zeros
+When does the single last digit count on its own?
++ When it isn't '0' :: No letter is coded as 0.
+- Always :: '0' alone isn't a letter.
+- When it's at most '6' :: Any digit from 1 to 9 works alone.
+- Only for the first digit :: Every position follows the same rule.
+#step Pairs
+When do the last two digits count as one letter?
++ When they form a number from 10 to 26 :: A leading 0 (like "06") or anything above 26 isn't a code.
+- When they form a number from 1 to 26 :: "06" would wrongly count.
+- When neither digit is 0 :: "10" and "20" are valid pairs.
+- When both digits are 1 or 2 :: "17" and "26" work too.
+#step Big-O
+Time and space with two rolling variables?
++ O(n) time, O(1) space :: One pass that only looks back two positions.
+- O(2^n) time :: That's recursion without memory.
+- O(n²) time :: Each position is handled once.
+- O(n) time, O(n) space :: A full array works, but two variables suffice.
+#hint
+The last letter came from either the last digit alone or the last two digits together.
+#hint
+A single digit works if it's not '0'. A pair works if it's between 10 and 26.
+#hint
+Keep prev2 = ways(i - 2) and prev1 = ways(i - 1), starting with ways(0) = 1 for the empty prefix.
+#starter
+class Solution {
+    public int numDecodings(String s) {
+        
+    }
+}
+#solution
+class Solution {
+    public int numDecodings(String s) {
+        int prev2 = 1;                               // ways to decode the empty prefix
+        int prev1 = s.charAt(0) == '0' ? 0 : 1;      // ways for the first digit
+        for (int i = 2; i <= s.length(); i++) {
+            int cur = 0;
+            char one = s.charAt(i - 1);
+            int two = Integer.parseInt(s.substring(i - 2, i));
+            if (one != '0') {
+                cur += prev1;                        // last letter from one digit
+            }
+            if (two >= 10 && two <= 26) {
+                cur += prev2;                        // last letter from two digits
+            }
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+}
+#explain
+The last letter of any decoding came from the last digit alone (if it's 1-9) or from the last two digits (if they're 10-26). Add up those two possibilities as you walk the string, keeping only the counts for the previous two prefixes.

@@ -1,0 +1,78 @@
+#key reverse-linked-list
+#num 206
+#title Reverse Linked List
+#cat Linked List
+#diff Easy
+#pattern Pointer reversal with prev, curr and next
+#method reverseList
+#prelude ListNode
+#complexity O(n) time, O(1) space
+#desc
+You get the `head` of a singly linked list.
+Reverse the list and return the new head.
+#constraints
+0 <= number of nodes <= 5000
+-5000 <= Node.val <= 5000
+#preview [4,8,15,16]
+#race n = number of nodes
+Copy values out, write them back reversed :: 2n
+Flip pointers in one pass :: n
+#examples
+[1,2,3,4,5] => [5,4,3,2,1]
+[7,9] => [9,7]
+[] => []
+#cases
+[42] => [42]
+[3,3,1] => [1,3,3]
+#step Approach
+How do you reverse the list without building a new one?
++ Walk it once and point each node's next back at the node before it :: Every arrow just needs to flip direction, and one pass can flip them all.
+- Copy the values into an array, then write them back in reverse :: That works, but it costs O(n) extra space. Can you flip the arrows themselves instead?
+- Swap the first and last values, then move inward :: In a singly linked list you can't step backward from the end. How would you reach the second-to-last node cheaply?
+- Sort the nodes from largest to smallest :: Reversing isn't sorting. Try it on [1,3,2].
+#step Key line
+Inside the loop, right before `curr.next = prev;`, what must you save?
++ `ListNode next = curr.next;` :: Once curr.next points backward, the rest of the list is lost unless you saved it.
+- `prev = curr;` :: You'll need that move, but after the flip. What gets lost the moment curr.next changes?
+- `head = curr;` :: Moving head doesn't protect anything. What does curr.next point to right now?
+- Nothing, the flip is safe :: Draw it: after curr.next = prev, how do you reach the node that used to come after curr?
+#step Finish
+The loop stops when curr is null. What do you return?
++ `prev` :: prev is the last node you flipped, which is the old tail and the new head.
+- `head` :: head still points at the old first node, which is now the tail.
+- `curr` :: curr is null at that point.
+- `prev.next` :: prev.next points backward now, at the second node of the reversed list.
+#step Big-O
+Time and extra space for the pointer flip?
++ O(n) time, O(1) space :: One pass, and only three pointers no matter how long the list is.
+- O(n) time, O(n) space :: No array or stack is needed, just a few pointers.
+- O(n²) time, O(1) space :: Each node is visited once.
+- O(log n) time, O(1) space :: You have to touch every node at least once.
+#hint
+Draw 1 → 2 → 3. After reversing, what should node 2 point to?
+#hint
+You need three pointers: the node behind you, the node you're on, and the node ahead of you.
+#hint
+Each loop: save the next node, flip curr.next to prev, then move prev and curr forward one step.
+#starter
+class Solution {
+    public ListNode reverseList(ListNode head) {
+
+    }
+}
+#solution
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null;
+        ListNode curr = head;
+        while (curr != null) {
+            ListNode next = curr.next;   // save the rest of the list
+            curr.next = prev;            // flip the arrow
+            prev = curr;                 // step forward
+            curr = next;
+        }
+        return prev;                     // the old tail is the new head
+    }
+}
+#explain
+Keep three pointers. prev starts at null (the new tail points to nothing). Each step saves curr.next, flips curr.next to prev, then slides prev and curr forward. When curr falls off the end, prev is the new head.

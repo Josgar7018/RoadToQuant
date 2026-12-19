@@ -1,0 +1,61 @@
+#key solve-linear-system
+#num 0
+#title Solve a Linear System
+#cat Linear Systems
+#diff Medium
+#pattern Gaussian elimination with back-substitution
+#method solve
+#complexity O(n³) time
+#random 0
+#desc
+Solve A x = b for a square, invertible matrix `a`. Return x.
+#constraints
+1 <= n <= 50
+A is invertible
+#examples
+[[2,1],[1,3]], [3,5] => [0.8,1.4]
+[[1,0],[0,1]], [4,-2] => [4.0,-2.0]
+[[1,1,1],[0,2,5],[2,5,-1]], [6,-4,27] => [5.0,3.0,-2.0]
+#cases
+[[3]], [12] => [4.0]
+[[0,1],[1,0]], [7,9] => [9.0,7.0]
+[[4,-2,1],[-2,4,-2],[1,-2,4]], [11,-16,17] => [1.0,-2.0,3.0]
+#hint
+Put b next to A, then clear everything below each pivot (swap in a nonzero pivot when needed).
+#hint
+Back-substitute from the last row up: x_i = (b_i − Σ a_ij x_j) / a_ii.
+#starter
+class Solution {
+    public double[] solve(double[][] a, double[] b) {
+
+    }
+}
+#solution
+class Solution {
+    public double[] solve(double[][] a0, double[] b0) {
+        int n = a0.length;
+        double[][] a = new double[n][];
+        for (int i = 0; i < n; i++) a[i] = a0[i].clone();
+        double[] b = b0.clone();
+        for (int c = 0; c < n; c++) {
+            int p = c;
+            for (int r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+            double[] t = a[p]; a[p] = a[c]; a[c] = t;
+            double tb = b[p]; b[p] = b[c]; b[c] = tb;
+            for (int r = c + 1; r < n; r++) {
+                double f = a[r][c] / a[c][c];
+                for (int k = c; k < n; k++) a[r][k] -= f * a[c][k];
+                b[r] -= f * b[c];
+            }
+        }
+        double[] x = new double[n];
+        for (int i = n - 1; i >= 0; i--) {
+            double s = b[i];
+            for (int j = i + 1; j < n; j++) s -= a[i][j] * x[j];
+            x[i] = s / a[i][i];
+        }
+        return x;
+    }
+}
+#explain
+Elimination turns the system into a triangular one without changing its solution. Then the last equation has one unknown, the one above it two, and so on: solve from the bottom up.

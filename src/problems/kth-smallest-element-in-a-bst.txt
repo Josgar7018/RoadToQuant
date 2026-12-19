@@ -1,0 +1,83 @@
+#key kth-smallest-element-in-a-bst
+#num 230
+#title Kth Smallest Element in a BST
+#cat Trees
+#diff Medium
+#pattern Inorder traversal visits a binary search tree in sorted order
+#method kthSmallest
+#prelude TreeNode
+#complexity O(h + k) time, O(h) space
+#desc
+You get the `root` of a binary search tree and an integer `k`.
+Return the k-th smallest value in the tree (k starts at 1).
+#constraints
+1 <= k <= number of nodes <= 10^4
+0 <= Node.val <= 10^4
+#preview [6,3,8,2,4,7,9], 4
+#race n = number of nodes (small k, balanced tree)
+Collect every value and sort :: nlogn
+In-order walk that stops at k :: logn
+#examples
+[3,1,4,null,2], 1 => 1
+[5,3,6,2,4,null,null,1], 3 => 3
+[2,1,3], 3 => 3
+#cases
+[1], 1 => 1
+[4,2,6,1,3,5,7], 5 => 5
+#step Approach
+What order visits a binary search tree from smallest to largest?
++ Inorder: left subtree, node, right subtree :: In a binary search tree that's exactly sorted order, so stop at the k-th node.
+- Preorder: node, left, right :: The root comes first, but it's rarely the smallest.
+- Level order :: Levels mix small and big values.
+- Postorder: left, right, node :: The root comes last, but it's rarely the biggest.
+#step Stopping early
+How do you avoid visiting the whole tree?
++ Count nodes as you visit them in order and stop when the count reaches k :: An iterative inorder with a stack makes stopping easy.
+- Collect all values into a list, then take index k - 1 :: That works, but it visits all n nodes. Can you stop at k?
+- Sort the values :: Inorder already gives sorted order.
+- Go right k times :: Going right gives bigger values, not the k-th smallest.
+#step Iterative inorder
+In an iterative inorder, what do you do before visiting a node?
++ Push it and keep going left until null :: The leftmost unvisited node is the smallest one left.
+- Visit the right child first :: Right holds bigger values.
+- Pop twice :: One pop gives the next node in order.
+- Push the right child first :: That's how preorder with a stack works.
+#step Big-O
+Time with early stopping?
++ O(h + k) :: You walk down about h nodes, then visit k nodes in order.
+- O(n log n) :: There's no sorting.
+- O(n) always :: Only if you collect everything first.
+- O(k) :: You first have to walk down to the smallest node.
+#hint
+In a binary search tree, which traversal order gives you values from smallest to biggest?
+#hint
+Do an inorder traversal and count visited nodes.
+#hint
+Iterative: push nodes while going left; pop one, count it (return it if the count is k), then move to its right child.
+#starter
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        
+    }
+}
+#solution
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        TreeNode n = root;
+        while (n != null || !stack.isEmpty()) {
+            while (n != null) {              // go as far left as possible
+                stack.push(n);
+                n = n.left;
+            }
+            n = stack.pop();                 // the next smallest value
+            if (--k == 0) {
+                return n.val;
+            }
+            n = n.right;
+        }
+        return -1;
+    }
+}
+#explain
+An inorder traversal of a binary search tree visits values in sorted order. Doing it with a stack lets you stop as soon as you've visited k nodes: push nodes while going left, pop the next smallest, count it, then continue from its right child.

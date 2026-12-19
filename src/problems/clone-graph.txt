@@ -1,0 +1,85 @@
+#key clone-graph
+#num 133
+#title Clone Graph
+#cat Graphs
+#diff Medium
+#pattern Depth-first search with a map from original node to its copy
+#method cloneGraph
+#prelude Node
+#complexity O(V + E) time, O(V) space
+#desc
+You get a reference to one node of a connected undirected graph. Each `Node` has a `val` and a list of `neighbors`.
+Return a deep copy: brand-new Node objects with the same values and the same connections.
+In the tests the graph is written as adjacency lists: entry i lists the neighbors of the node with value i + 1, and you get node 1.
+#constraints
+0 <= number of nodes <= 100
+Node values are 1 to n, all different.
+#preview [[2,3],[1,3],[1,2,4],[3]]
+#race n = nodes + edges
+Search the copies list for each node :: n^2
+Hash map from original to copy :: n
+#examples
+[[2,4],[1,3],[2,4],[1,3]] => [[2,4],[1,3],[2,4],[1,3]]
+[[]] => [[]]
+[] => []
+#cases
+[[2],[1]] => [[2],[1]]
+[[2,3],[1,3],[1,2]] => [[2,3],[1,3],[1,2]]
+#step Approach
+What do you need so each node is copied exactly once, even with cycles?
++ A HashMap from each original node to its copy, filled as you explore :: Before copying a node, check the map. That also stops cycles from looping forever.
+- Copy each node every time you reach it :: Cycles would make that run forever, and shared neighbors would be copied twice.
+- Return the same node :: That isn't a copy. The tests check for new objects.
+- Copy only the values into a list :: The connections have to be copied too.
+#step Order
+When do you put a node's copy into the map?
++ Right after creating the copy, before visiting its neighbors :: A neighbor that points back will find the copy instead of starting over.
+- After copying all of its neighbors :: In a cycle, the neighbor would come back to this node and copy it again.
+- At the very end :: Until then, every revisit would make a new copy.
+- Never, a visited set is enough :: You also need to find the copy itself to link neighbors to it.
+#step Neighbors
+How do you fill copy.neighbors?
++ For each original neighbor, add clone(neighbor) :: clone either returns the existing copy or makes a new one.
+- `copy.neighbors = node.neighbors` :: That points the copy at the original nodes.
+- Add new Node(neighbor.val) :: That makes a fresh node every time, even for nodes already copied.
+- Leave it empty :: The connections are part of the copy.
+#step Big-O
+Time and space for V nodes and E edges?
++ O(V + E) time, O(V) space :: Each node is copied once and each edge is followed once.
+- O(V²) time :: Only the real edges are followed.
+- O(E log V) time :: There's no sorting or heap.
+- O(1) space :: The map holds one entry per node.
+#hint
+What goes wrong if you just copy each node whenever you reach it, in a graph with a cycle?
+#hint
+Keep a Map<Node, Node> from original to copy.
+#hint
+clone(n): if n is null return null; if the map has n, return its copy; else make the copy, put it in the map, then add clone(neighbor) for each neighbor.
+#starter
+class Solution {
+    public Node cloneGraph(Node node) {
+        
+    }
+}
+#solution
+class Solution {
+    private final Map<Node, Node> copies = new HashMap<>();   // original -> copy
+
+    public Node cloneGraph(Node node) {
+        if (node == null) {
+            return null;
+        }
+        Node seen = copies.get(node);
+        if (seen != null) {
+            return seen;
+        }
+        Node copy = new Node(node.val);
+        copies.put(node, copy);              // register before visiting neighbors
+        for (Node nb : node.neighbors) {
+            copy.neighbors.add(cloneGraph(nb));
+        }
+        return copy;
+    }
+}
+#explain
+Explore the graph with depth-first search, keeping a map from each original node to its copy. Register a copy as soon as you create it, so cycles find it instead of copying forever. Each copy's neighbors are the copies of the original neighbors.

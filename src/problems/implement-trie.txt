@@ -1,0 +1,125 @@
+#key implement-trie
+#num 208
+#title Implement Trie (Prefix Tree)
+#cat Tries
+#diff Medium
+#pattern Trie: a tree with one child slot per letter
+#class Trie
+#compare ops
+#method insert,search,startsWith
+#complexity O(L) per call (L = word length), O(total letters) space
+#desc
+Build a `Trie` class that stores words:
+- `Trie()` starts empty.
+- `insert(word)` adds a word.
+- `search(word)` returns true if that exact word was inserted.
+- `startsWith(prefix)` returns true if any inserted word begins with `prefix`.
+Words use lowercase letters a to z.
+#constraints
+1 <= word.length, prefix.length <= 2000
+At most 3 * 10^4 calls in total.
+#preview ["Trie","insert","insert","search","startsWith","search"], [[],["cat"],["car"],["ca"],["ca"],["car"]]
+#race n = words stored (about 10 letters each)
+Scan a list of every word per query :: 10n
+Walk the trie letter by letter :: 10
+#examples
+["Trie","insert","search","search","startsWith","insert","search"], [[],["apple"],["apple"],["app"],["app"],["app"],["app"]] => [null,null,true,false,true,null,true]
+["Trie","insert","insert","search","startsWith","search"], [[],["go"],["gone"],["gon"],["gon"],["gone"]] => [null,null,null,false,true,true]
+#cases
+["Trie","search","startsWith"], [[],["a"],["a"]] => [null,false,false]
+["Trie","insert","search","startsWith","startsWith"], [[],["a"],["a"],["a"],["ab"]] => [null,null,true,true,false]
+#step Approach
+What should each node hold?
++ An array of 26 children plus a flag that marks "a word ends here" :: Each letter picks a child, and the flag separates "app" from a prefix of "apple".
+- The whole word as a String :: Then words that share a prefix share nothing. What if each node only stood for one letter?
+- A list of every inserted word, scanned on each call :: That works but each call scans everything. Can shared prefixes share nodes?
+- One HashSet of all words :: Exact search is fast, but how would startsWith work without checking every word?
+#step Search vs startsWith
+search and startsWith both walk down letter by letter. What's the only difference?
++ search also needs the end-of-word flag on the last node :: After "apple" is inserted, the path for "app" exists, but no word ends there.
+- startsWith must also check the last node's children :: Reaching the last node of the prefix is already enough. What does search need that startsWith doesn't?
+- search walks from the end of the word :: Both walk from the root, first letter first.
+- There is no difference :: Insert "apple", then compare search("app") and startsWith("app").
+#step Child index
+For a lowercase letter c, which child slot do you use?
++ `c - 'a'` :: That maps 'a' to 0 through 'z' to 25.
+- `(int) c` :: That's 97 for 'a', past the end of a 26-slot array.
+- `c % 26` :: 'a' is 97, and 97 % 26 is 19, so the letters land in the wrong slots. Subtract instead.
+- `c - 'z'` :: That gives negative numbers for every letter except 'z'.
+#step Big-O
+Cost of insert or search for a word of length L?
++ O(L) :: One step down per letter, no matter how many words are stored.
+- O(n) for n stored words :: The trie never scans other words, only one path.
+- O(L log n) :: There's no searching among siblings: the slot is c - 'a' directly.
+- O(1) :: You still touch each letter of the word once.
+#hint
+Picture inserting "app" and "apple". Which nodes can they share?
+#hint
+Give each node a TrieNode[26] for children and a boolean that says whether a word ends here.
+#hint
+Write one helper that walks to the node for a string (or returns null). Then search checks the flag and startsWith just checks for non-null.
+#starter
+class Trie {
+
+    public Trie() {
+
+    }
+
+    public void insert(String word) {
+
+    }
+
+    public boolean search(String word) {
+
+    }
+
+    public boolean startsWith(String prefix) {
+
+    }
+}
+#solution
+class Trie {
+    private static class TrieNode {
+        TrieNode[] next = new TrieNode[26];
+        boolean end;   // a word ends here
+    }
+
+    private final TrieNode root = new TrieNode();
+
+    public Trie() {
+    }
+
+    public void insert(String word) {
+        TrieNode n = root;
+        for (char c : word.toCharArray()) {
+            int i = c - 'a';
+            if (n.next[i] == null) {
+                n.next[i] = new TrieNode();
+            }
+            n = n.next[i];
+        }
+        n.end = true;
+    }
+
+    public boolean search(String word) {
+        TrieNode n = walk(word);
+        return n != null && n.end;
+    }
+
+    public boolean startsWith(String prefix) {
+        return walk(prefix) != null;
+    }
+
+    private TrieNode walk(String s) {
+        TrieNode n = root;
+        for (char c : s.toCharArray()) {
+            n = n.next[c - 'a'];
+            if (n == null) {
+                return null;
+            }
+        }
+        return n;
+    }
+}
+#explain
+Every node stands for one letter and has 26 child slots. Insert walks down, creating missing children, and marks the last node as a word end. A shared walk helper finds the node for a string: search needs that node to be a word end, and startsWith only needs it to exist.

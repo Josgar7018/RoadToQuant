@@ -1,0 +1,76 @@
+#key best-time-to-buy-and-sell-stock
+#num 121
+#title Best Time to Buy and Sell Stock
+#cat Sliding Window
+#diff Easy
+#pattern Track the lowest price so far
+#method maxProfit
+#complexity O(n) time, O(1) space
+#desc
+You get an array `prices` where `prices[i]` is a stock's price on day i.
+Buy on one day and sell on a later day. Return the biggest profit you can make, or 0 if no trade makes money.
+#constraints
+1 <= prices.length <= 10^5
+0 <= prices[i] <= 10^4
+#preview [3,8,2,5,9,1]
+#race n = number of days
+Try every buy/sell pair :: n^2
+Track the cheapest day so far :: n
+#examples
+[7,1,5,3,6,4] => 5
+[7,6,4,3,1] => 0
+[2,4,1,7] => 6
+#cases
+[5] => 0
+[1,2] => 1
+[3,3,3] => 0
+#step Approach
+Checking every buy and sell pair is O(n²). What one-pass idea works?
++ Walk the days, keeping the cheapest price seen so far and the best profit from selling today :: The best buy for today is always the minimum before today.
+- Buy at the lowest price overall and sell at the highest overall :: The lowest price might come after the highest. You must buy first.
+- Sort the prices :: Sorting loses the order of days.
+- Only compare neighboring days :: The best trade can span many days.
+#step Update order
+On each day, what do you do?
++ Update best = max(best, price - minSoFar), then minSoFar = min(minSoFar, price) :: Either order works here, because selling on the day you buy only gives 0.
+- Only update minSoFar :: You also need to try selling today.
+- Reset best to 0 when the price drops :: A drop doesn't erase an earlier good trade.
+- Update best only when the price goes up from yesterday :: The best trade compares with the cheapest day, not yesterday.
+#step Starting value
+What should minSoFar start at?
++ prices[0], or Integer.MAX_VALUE :: Either way, the first day becomes the cheapest so far.
+- 0 :: Then the profit would be the full price, as if you bought for free.
+- prices[prices.length - 1] :: You can't buy on the last day and sell before it.
+- -1 :: A negative minimum makes every profit too big.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: One pass and two variables.
+- O(n²) time, O(1) space :: That's every pair.
+- O(n log n) time, O(1) space :: No sorting is needed.
+- O(n) time, O(n) space :: No extra array is needed.
+#hint
+If you had to sell today, which day would you have wanted to buy?
+#hint
+Keep the lowest price seen so far as you walk forward.
+#hint
+For each price: best = max(best, price - minSoFar), then minSoFar = min(minSoFar, price).
+#starter
+class Solution {
+    public int maxProfit(int[] prices) {
+        
+    }
+}
+#solution
+class Solution {
+    public int maxProfit(int[] prices) {
+        int minSoFar = Integer.MAX_VALUE;
+        int best = 0;
+        for (int p : prices) {
+            minSoFar = Math.min(minSoFar, p);     // cheapest day to have bought
+            best = Math.max(best, p - minSoFar);  // sell today
+        }
+        return best;
+    }
+}
+#explain
+Walk the days once. Keep the cheapest price seen so far: if you sold today, that's the day you'd have wanted to buy. Today's profit is price - minSoFar, and the answer is the best of those. If prices only fall, the best stays 0.

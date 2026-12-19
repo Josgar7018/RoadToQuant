@@ -1,0 +1,45 @@
+#key catalan-number
+#num 0
+#title Catalan Numbers
+#cat Combinatorics
+#diff Medium
+#pattern C(n) = Σ C(i)·C(n−1−i)
+#method catalan
+#complexity O(n²) time, O(n) space
+#random 0
+#desc
+Return the n-th Catalan number: the number of valid strings of n pairs of parentheses (and of binary search trees with n keys).
+#constraints
+0 <= n <= 35
+#examples
+3 => 5
+0 => 1
+5 => 42
+#cases
+1 => 1
+10 => 16796
+19 => 1767263190
+35 => 3116285494907301262
+#hint
+Pick the root (or the partner of the first open bracket): i items go left, n − 1 − i go right.
+#hint
+C[0] = 1 and C[n] = Σ C[i]·C[n−1−i] for i = 0 … n − 1. Use long.
+#starter
+class Solution {
+    public long catalan(int n) {
+
+    }
+}
+#solution
+class Solution {
+    public long catalan(int n) {
+        long[] c = new long[n + 1];
+        c[0] = 1;
+        for (int k = 1; k <= n; k++)
+            for (int i = 0; i < k; i++)
+                c[k] += c[i] * c[k - 1 - i];   // i keys on the left, the rest on the right
+        return c[n];
+    }
+}
+#explain
+Choose the root of the tree: if i keys go to its left, the left side can be built C(i) ways and the right side C(n − 1 − i) ways. Adding over i gives the recurrence; it's the same DP as Unique Binary Search Trees.

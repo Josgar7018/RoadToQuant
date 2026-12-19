@@ -1,0 +1,50 @@
+#key mod-pow
+#num 0
+#title Fast Modular Power
+#cat Number Theory
+#diff Medium
+#pattern Square and multiply
+#method modPow
+#complexity O(log e) time, O(1) space
+#random 0
+#desc
+Return `base`^`e` mod `m` without computing the huge power. (Pow(x, n) on LeetCode uses the same idea.)
+#constraints
+0 <= base <= 10^9
+0 <= e <= 10^18
+1 <= m <= 10^9
+#examples
+2, 10, 1000 => 24
+3, 200, 13 => 9
+7, 0, 5 => 1
+#cases
+5, 1000000000000000000, 1000000007 => 921116510
+10, 18, 7 => 1
+123456789, 987654321, 1000000000 => 974933589
+0, 0, 1 => 0
+2, 62, 1000000007 => 145586002
+#hint
+If e is even, base^e = (base^(e/2))². If odd, multiply by one more base.
+#hint
+Loop over the bits of e: square the base each step, and multiply it into the result when the bit is 1. Reduce mod m every time (use long; values stay below 10^18).
+#starter
+class Solution {
+    public long modPow(long base, long e, long m) {
+
+    }
+}
+#solution
+class Solution {
+    public long modPow(long base, long e, long m) {
+        long result = 1 % m;
+        base %= m;
+        while (e > 0) {
+            if ((e & 1) == 1) result = result * base % m;   // this bit is set
+            base = base * base % m;                           // next power of two
+            e >>= 1;
+        }
+        return result;
+    }
+}
+#explain
+Write e in binary. base^e is the product of base^(2^k) for each 1 bit, and each base^(2^k) is the square of the one before. That's about log2(e) squarings instead of e multiplications.

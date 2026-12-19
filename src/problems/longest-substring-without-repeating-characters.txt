@@ -1,0 +1,80 @@
+#key longest-substring-without-repeating-characters
+#num 3
+#title Longest Substring Without Repeating Characters
+#cat Sliding Window
+#diff Medium
+#pattern Sliding window with last-seen positions
+#method lengthOfLongestSubstring
+#complexity O(n) time, O(alphabet) space
+#desc
+You get a string `s`.
+Return the length of the longest substring (a contiguous piece) that has no repeated characters.
+#constraints
+0 <= s.length <= 5 * 10^4
+s has letters, digits, symbols and spaces.
+#preview "dvdfabd"
+#race n = length of s
+Check every substring for repeats :: n^3
+Sliding window with last-seen index :: n
+#examples
+"abcabcbb" => 3
+"bbbb" => 1
+"pwwkew" => 3
+#cases
+"" => 0
+" " => 1
+"abba" => 2
+"dvdf" => 3
+#step Approach
+What's the O(n) way to look at substrings?
++ A sliding window: grow the right end, and when a character repeats, jump the left end past its last position :: Each index enters and leaves the window at most once.
+- Check every substring for repeats :: That's O(n²) substrings with O(n) checks each.
+- Count every character in the whole string :: The counts don't tell you where the repeats are.
+- Sort the string :: A substring has to keep the original order.
+#step Jumping left
+s[right] was last seen at index j. Where does left go?
++ `left = Math.max(left, j + 1)` :: The max matters: an old position from before the window must not pull left backward.
+- `left = j + 1` :: With "abba", the second 'a' was last seen at index 0, which would move left back from 2 to 1.
+- `left = right` :: That throws away characters that could still be in the window.
+- `left++` :: One step may not get past the repeat.
+#step Window length
+With inclusive ends left and right, how long is the window?
++ `right - left + 1` :: Both ends count, so add 1.
+- `right - left` :: That misses one character.
+- `right + left` :: Lengths come from differences, not sums.
+- `left - right` :: That's negative or zero.
+#step Big-O
+Time and space?
++ O(n) time, O(alphabet) space :: Each step is O(1), and the position table only needs one slot per possible character.
+- O(n²) time, O(1) space :: That's checking every substring.
+- O(n log n) time, O(n) space :: No sorting happens.
+- O(n) time, O(n²) space :: The table never holds more than one entry per character.
+#hint
+Keep a window [left, right] that never contains a repeat. How do you grow it?
+#hint
+Remember the last index where each character appeared, in a HashMap or an int[128].
+#hint
+For each right: if s[right] was seen at j, set left = max(left, j + 1). Record the position, then update best with right - left + 1.
+#starter
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        
+    }
+}
+#solution
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int[] last = new int[128];          // last index + 1 where each char appeared (0 = never)
+        int left = 0;
+        int best = 0;
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+            left = Math.max(left, last[c]); // jump past the previous copy, never backward
+            last[c] = right + 1;
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+#explain
+Keep a window with no repeats. The right end moves forward one character at a time. If that character was already seen at or after left, jump left to just past its last position (with max, so left never moves back). The longest window you see is the answer.

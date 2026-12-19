@@ -1,0 +1,77 @@
+#key number-of-1-bits
+#num 191
+#title Number of 1 Bits
+#cat Bit Manipulation
+#diff Easy
+#pattern n & (n - 1) clears the lowest 1 bit
+#method hammingWeight
+#complexity O(number of 1 bits) time, O(1) space
+#desc
+You get an integer `n`. Treat its 32 bits as unsigned.
+Return how many of those bits are 1 (also called the Hamming weight).
+Negative inputs have their top bit set: -1 has all 32 bits set.
+#constraints
+n is any 32-bit integer.
+#preview 37
+#race n = number of 1 bits
+Check all 32 bits :: 32
+n & (n - 1) once per 1 bit :: n
+sizes 1,4,8,16,32
+#examples
+11 => 3
+128 => 1
+-3 => 31
+#cases
+0 => 0
+-1 => 32
+2147483647 => 31
+-2147483648 => 1
+#step Approach
+What does n & (n - 1) do?
++ It turns off the lowest 1 bit of n :: Subtracting 1 flips the lowest 1 and every 0 below it, so the AND clears exactly that bit.
+- It halves n :: That's n >> 1.
+- It always gives 0 :: Only for powers of two (and 0).
+- It flips every bit :: That's ~n.
+#step Loop
+With n &= n - 1, when does the loop stop?
++ When n becomes 0 :: Each step removes one 1 bit, so the number of steps is the answer.
+- After 32 steps :: It stops as soon as no 1 bits are left.
+- When n becomes negative :: Clearing bits can pass through negative values on the way.
+- When n is odd :: Odd numbers still have bits to clear.
+#step Shifting
+If you instead check bits with n & 1 and shift, which shift is safe for negative n?
++ `n >>>= 1` :: The unsigned shift fills with 0, so the loop ends.
+- `n >>= 1` :: The signed shift copies the sign bit, so a negative n never reaches 0.
+- `n /= 2` :: Division rounds toward 0 and treats negatives differently.
+- `n <<= 1` :: That moves bits the wrong way.
+#step Big-O
+Time with n & (n - 1)?
++ O(k) for k one bits, at most 32 :: One step per 1 bit.
+- O(32²) :: Each step is O(1).
+- O(n) :: The value of n doesn't matter, only its bits.
+- O(log log n) :: It's one step per 1 bit.
+#hint
+What does subtracting 1 do to the binary form of a number?
+#hint
+n & (n - 1) removes the lowest set bit. How many times can you do that before n is 0?
+#hint
+count = 0; while (n != 0) { n &= n - 1; count++; } return count.
+#starter
+class Solution {
+    public int hammingWeight(int n) {
+        
+    }
+}
+#solution
+class Solution {
+    public int hammingWeight(int n) {
+        int count = 0;
+        while (n != 0) {
+            n &= n - 1;       // clear the lowest 1 bit
+            count++;
+        }
+        return count;
+    }
+}
+#explain
+n & (n - 1) clears the lowest 1 bit, because n - 1 flips that bit and all the zeros below it. Repeat until n is 0, counting the steps. This also works for negative numbers, since it only looks at bits.

@@ -1,0 +1,96 @@
+#key course-schedule
+#num 207
+#title Course Schedule
+#cat Graphs
+#diff Medium
+#pattern Cycle detection: topological sort (Kahn's algorithm)
+#method canFinish
+#complexity O(V + E) time and space
+#desc
+There are `numCourses` courses, numbered 0 to numCourses - 1.
+`prerequisites[i] = [a, b]` means you must take course b before course a.
+Return true if you can finish every course.
+#constraints
+1 <= numCourses <= 2000
+0 <= prerequisites.length <= 5000
+#preview 4, [[1,0],[2,1],[3,1],[3,2]]
+#race n = courses + prerequisites
+Rescan for a free course after each one :: n^2
+Kahn's topological sort :: n
+#examples
+2, [[1,0]] => true
+2, [[1,0],[0,1]] => false
+4, [[1,0],[2,1],[3,2]] => true
+#cases
+1, [] => true
+3, [[0,1],[1,2],[2,0]] => false
+5, [[1,0],[2,0],[3,1],[3,2],[4,3]] => true
+#step Approach
+When is finishing every course impossible?
++ When the prerequisites form a cycle :: Courses in a cycle each wait on another, so none of them can start.
+- When some course has more than one prerequisite :: Several prerequisites are fine as long as there's no loop.
+- When numCourses is odd :: The count doesn't matter.
+- When a course has no prerequisites :: Those are the easiest ones to start with.
+#step Kahn's algorithm
+In Kahn's algorithm, which courses go into the queue first?
++ Courses with in-degree 0 (no prerequisites left) :: They can be taken right away.
+- Courses with the most prerequisites :: Those have to wait the longest.
+- Course 0 :: Course 0 might have prerequisites.
+- Every course :: Only courses with nothing left to wait for can start.
+#step Taking a course
+You take a course from the queue. What happens next?
++ Lower the in-degree of each course that depends on it, and queue any that reach 0 :: Those courses just lost their last missing prerequisite.
+- Remove all edges in the graph :: Only edges out of this course are affected.
+- Put it back in the queue :: Each course is taken once.
+- Nothing else :: The courses that depend on it need updating.
+#step Answer
+How do you get the answer at the end?
++ Count the courses taken; all of them were taken exactly when there's no cycle :: Courses in a cycle never reach in-degree 0.
+- Check whether the queue is empty :: It always ends empty, cycle or not.
+- Check whether course numCourses - 1 was taken :: Every course has to be taken.
+- Return true if prerequisites is empty, false otherwise :: Plenty of prerequisite lists are fine.
+#hint
+Draw the courses as nodes and the prerequisites as arrows. What shape makes it impossible?
+#hint
+Count each course's unmet prerequisites (its in-degree). Which courses can you take first?
+#hint
+Queue the in-degree-0 courses. Each one you take lowers its dependents' in-degree; queue the ones that hit 0. Answer: taken == numCourses.
+#starter
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> next = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) {
+            next.add(new ArrayList<>());
+        }
+        int[] indegree = new int[numCourses];
+        for (int[] p : prerequisites) {
+            next.get(p[1]).add(p[0]);        // take p[1] before p[0]
+            indegree[p[0]]++;
+        }
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < numCourses; i++) {
+            if (indegree[i] == 0) {
+                queue.offer(i);
+            }
+        }
+        int taken = 0;
+        while (!queue.isEmpty()) {
+            int course = queue.poll();
+            taken++;
+            for (int after : next.get(course)) {
+                if (--indegree[after] == 0) {
+                    queue.offer(after);
+                }
+            }
+        }
+        return taken == numCourses;          // anything in a cycle never got taken
+    }
+}
+#explain
+Courses are nodes and prerequisites are arrows; it's impossible exactly when there's a cycle. Kahn's algorithm takes every course with no unmet prerequisites, which unlocks the courses that depended on it. If a cycle exists, its courses never get unlocked, so fewer than numCourses get taken.

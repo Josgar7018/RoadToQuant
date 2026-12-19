@@ -1,0 +1,77 @@
+#key meeting-rooms
+#num 252
+#title Meeting Rooms
+#cat Intervals
+#diff Easy
+#pattern Sort by start, check each meeting against the previous one
+#method canAttendMeetings
+#complexity O(n log n) time
+#desc
+You get meeting times `intervals`, each [start, end].
+Return true if one person could attend every meeting (no two overlap).
+A meeting ending at 10 and another starting at 10 don't overlap.
+#constraints
+0 <= intervals.length <= 10^4
+0 <= start < end <= 10^6
+#preview [[9,10],[1,4],[5,8]]
+#race n = number of meetings
+Compare every pair of meetings :: n^2
+Sort by start, check neighbors :: nlogn
+#examples
+[[0,30],[5,10],[15,20]] => false
+[[7,10],[2,4]] => true
+[[1,5],[5,8]] => true
+#cases
+[] => true
+[[3,4]] => true
+[[1,10],[2,3]] => false
+#step Approach
+How do you check for overlaps without comparing every pair?
++ Sort by start time, then compare each meeting with the one just before it :: After sorting, an overlap would show up between neighbors.
+- Compare every pair of meetings :: That's O(n²).
+- Check that the total meeting time fits in a day :: Meetings can fit in total and still clash.
+- Sort by length :: Order in time is what matters.
+#step The check
+After sorting, when is there a clash?
++ intervals[i][0] < intervals[i - 1][1] :: The meeting starts before the previous one ends.
+- intervals[i][0] <= intervals[i - 1][1] :: Ending at 10 and starting at 10 is fine.
+- intervals[i][1] < intervals[i - 1][1] :: Compare a start with the previous end.
+- intervals[i][0] == intervals[i - 1][0] :: Clashes can happen with different starts too.
+#step Sorting
+How do you sort int[][] by start time?
++ `Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]))` :: A comparator on the first element.
+- `Arrays.sort(intervals)` :: int[] isn't Comparable, so this throws.
+- `Collections.sort(intervals)` :: That's for Lists, and it would still need a comparator.
+- `intervals.sort()` :: Arrays don't have a sort method.
+#step Big-O
+Time?
++ O(n log n) :: Sorting, then one linear pass.
+- O(n²) :: That's comparing all pairs.
+- O(n) :: Sorting is needed first.
+- O(1) :: Every meeting has to be checked.
+#hint
+If the meetings were in order of start time, which meeting could a given meeting clash with?
+#hint
+Sort by start, then look at neighbors.
+#hint
+for i from 1: if intervals[i][0] < intervals[i-1][1], return false. Return true.
+#starter
+class Solution {
+    public boolean canAttendMeetings(int[][] intervals) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean canAttendMeetings(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] < intervals[i - 1][1]) {
+                return false;                // starts before the previous meeting ends
+            }
+        }
+        return true;
+    }
+}
+#explain
+Sort the meetings by start time. Then any clash has to be between a meeting and the one right before it, so check that each meeting starts no earlier than the previous one ends.

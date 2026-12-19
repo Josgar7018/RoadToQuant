@@ -1,0 +1,79 @@
+#key group-anagrams
+#num 49
+#title Group Anagrams
+#cat Arrays & Hashing
+#diff Medium
+#pattern Hash map keyed by a signature (sorted letters or letter counts)
+#method groupAnagrams
+#compare sortedDeep
+#complexity O(n · k log k) time with sorted keys (k = word length), O(n · k) space
+#desc
+You get an array of strings `strs`.
+Group the words that are anagrams of each other (same letters, same counts).
+Return the groups in any order, with the words inside each group in any order.
+#constraints
+1 <= strs.length <= 10^4
+0 <= strs[i].length <= 100
+Only lowercase English letters.
+#preview ["tea","eat","bat","ate","tab"]
+#race n = number of words (about 10 letters each)
+Compare every pair of words :: 10n^2
+Sort each word into a key :: 34n
+#examples
+["stop","pots","top","opt","spot","tops"] => [["stop","pots","spot","tops"],["top","opt"]]
+["a"] => [["a"]]
+["",""] => [["",""]]
+#cases
+["ab","ba","abc"] => [["ab","ba"],["abc"]]
+["x","y","x"] => [["x","x"],["y"]]
+#step Approach
+How can every anagram land in the same bucket?
++ Give each word a key that anagrams share, like its letters sorted, and group by key in a HashMap :: "stop", "pots" and "spot" all sort to "opst", so they share one key.
+- Compare every pair of words with an anagram check :: That's O(n²) comparisons. What one value could every anagram share?
+- Group words by length :: "top" and "pot" share a length, but so do "top" and "cat".
+- Group words by their first letter :: Anagrams usually start with different letters.
+#step Key
+Which key works for the map?
++ `new String(sortedChars)` after sorting the word's char array :: Strings compare by content, so equal sorted letters give equal keys.
+- The char[] itself after sorting :: Arrays use identity for equals and hashCode, so two equal arrays become different keys.
+- The sum of the letter codes :: "ad" and "bc" have the same sum but aren't anagrams.
+- The word's length :: Too many non-anagrams share a length.
+#step Building the result
+How do you collect the groups at the end?
++ `new ArrayList<>(map.values())` :: Each value in the map is already one finished group.
+- `new ArrayList<>(map.keySet())` :: The keys are the sorted signatures, not the words.
+- Sort the map :: The groups can come back in any order, so there's nothing to sort.
+- Rebuild each group by searching strs again :: The map already holds every word in its group.
+#step Big-O
+Time with sorted-letter keys, for n words of length up to k?
++ O(n · k log k) :: Each of the n words is sorted once.
+- O(n²) :: That's the pairwise comparison idea.
+- O(n log n) :: Sorting the words themselves isn't the cost. Sorting the letters inside each word is.
+- O(k) :: You still have to touch every word.
+#hint
+What do "eat", "tea" and "ate" have in common that "tan" doesn't?
+#hint
+Sort the letters of each word. Anagrams turn into the same string.
+#hint
+Use Map<String, List<String>>: key = sorted letters, value = the words with those letters. Use computeIfAbsent to start each list.
+#starter
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        
+    }
+}
+#solution
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String w : strs) {
+            char[] c = w.toCharArray();
+            Arrays.sort(c);
+            String key = new String(c);          // anagrams share this key
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(w);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}
+#explain
+Anagrams have the same letters, so sorting each word's letters gives a key they all share. A HashMap from that key to a list collects every group in one pass, and map.values() is the answer. Use a String key: a char[] would compare by identity, not content.

@@ -1,0 +1,98 @@
+#key find-median-from-data-stream
+#num 295
+#title Find Median from Data Stream
+#cat Heap
+#diff Hard
+#pattern Two heaps: a max-heap for the low half, a min-heap for the high half
+#class MedianFinder
+#compare ops
+#method addNum,findMedian
+#complexity addNum O(log n), findMedian O(1)
+#desc
+Build a `MedianFinder`:
+- `MedianFinder()` starts empty.
+- `addNum(num)` adds a number.
+- `findMedian()` returns the median of everything added so far: the middle value, or the average of the two middle values when the count is even.
+#constraints
+-10^5 <= num <= 10^5
+findMedian is only called after at least one addNum.
+At most 5 * 10^4 calls in total.
+#preview ["MedianFinder","addNum","addNum","addNum","findMedian","addNum","findMedian"], [[],[5],[15],[1],[],[3],[]]
+#race n = numbers added
+Keep a sorted list, insert in place :: n^2
+Two heaps :: nlogn
+#examples
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian"], [[],[1],[2],[],[3],[]] => [null,null,null,1.50000,null,2.00000]
+["MedianFinder","addNum","findMedian","addNum","findMedian"], [[],[-4],[],[10],[]] => [null,null,-4.00000,null,3.00000]
+#cases
+["MedianFinder","addNum","addNum","addNum","addNum","findMedian"], [[],[5],[5],[1],[9],[]] => [null,null,null,null,null,5.00000]
+#step Approach
+Sorting on every findMedian is too slow. What keeps the middle ready?
++ A max-heap holding the smaller half and a min-heap holding the larger half :: The middle values are always at the tops of the two heaps.
+- Keep a list and sort it on each findMedian :: That's O(n log n) per call.
+- Keep a sorted list and insert in place :: Finding the spot is fast, but shifting elements is O(n) per add.
+- One min-heap :: The median is in the middle, not at the top of a single heap.
+#step Balance
+What do you keep true after every addNum?
++ low has the same number of elements as high, or exactly one more :: Then the median is low's top, or the average of both tops.
+- high always has more :: Any fixed rule works if it's consistent, but then findMedian has to read high. Pick one side.
+- Their sums are equal :: The median is about counts, not sums.
+- Nothing, they balance themselves :: Without rebalancing, one heap can grow too big.
+#step Adding
+Which add routine keeps every low value at most every high value?
++ Push into low, move low's top into high, and if high gets bigger than low, move high's top back :: Passing through both heaps puts the number on the correct side.
+- Push into whichever heap is smaller :: A big number could land in low.
+- Always push into low :: Then low holds everything.
+- Push into high, then sort high :: Heaps don't need sorting.
+#step Big-O
+Cost of each call?
++ addNum O(log n), findMedian O(1) :: A few heap operations per add; the median is just the heap tops.
+- addNum O(1), findMedian O(n) :: That's the unsorted list.
+- Both O(n log n) :: That's sorting each time.
+- Both O(1) :: A heap insert costs log n.
+#hint
+The median only depends on the middle one or two values. Could you keep the smaller half and the larger half separately?
+#hint
+Use a max-heap for the smaller half and a min-heap for the larger half.
+#hint
+addNum: low.offer(num); high.offer(low.poll()); if (high.size() > low.size()) low.offer(high.poll()). findMedian: low bigger → low.peek(), else (low.peek() + high.peek()) / 2.0.
+#starter
+class MedianFinder {
+
+    public MedianFinder() {
+        
+    }
+    
+    public void addNum(int num) {
+        
+    }
+    
+    public double findMedian() {
+        
+    }
+}
+#solution
+class MedianFinder {
+    private final PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder()); // smaller half (max on top)
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();                          // larger half (min on top)
+
+    public MedianFinder() {
+    }
+
+    public void addNum(int num) {
+        low.offer(num);
+        high.offer(low.poll());              // the biggest of the low half moves up
+        if (high.size() > low.size()) {
+            low.offer(high.poll());          // keep low the same size or one bigger
+        }
+    }
+
+    public double findMedian() {
+        if (low.size() > high.size()) {
+            return low.peek();
+        }
+        return (low.peek() + high.peek()) / 2.0;
+    }
+}
+#explain
+Split the numbers into a smaller half (a max-heap) and a larger half (a min-heap), keeping the smaller half equal in size or one bigger. Each new number goes into low, then low's biggest moves to high, then high hands one back if it got too big. The median is low's top, or the average of the two tops.

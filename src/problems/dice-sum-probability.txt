@@ -1,0 +1,54 @@
+#key dice-sum-probability
+#num 0
+#title Dice Sum Probability
+#cat Dice, Cards, Coins
+#diff Medium
+#pattern Count outcomes with dynamic programming
+#method probAtLeast
+#complexity O(d² · 36) time, O(d · 6) space
+#random 0
+#desc
+Roll `d` fair six-sided dice. Return the probability that their sum is at least `target`.
+Count exactly: ways[s] = number of ways to roll sum s, built up one die at a time.
+#constraints
+1 <= d <= 30
+1 <= target <= 200
+#examples
+2, 7 => 0.5833333333333334
+1, 6 => 0.16666666666666666
+3, 18 => 0.004629629629629629
+#cases
+2, 2 => 1.0
+2, 13 => 0.0
+10, 35 => 0.53635
+30, 105 => 0.52121
+#hint
+ways[s] for one die is 1 for s = 1 … 6. Adding a die: newWays[s + f] += ways[s] for f = 1 … 6.
+#hint
+Divide the count of sums ≥ target by 6^d (use doubles so it doesn't overflow).
+#starter
+class Solution {
+    public double probAtLeast(int d, int target) {
+
+    }
+}
+#solution
+class Solution {
+    public double probAtLeast(int d, int target) {
+        double[] ways = new double[6 * d + 1];
+        ways[0] = 1;
+        for (int k = 0; k < d; k++) {
+            double[] next = new double[6 * d + 1];
+            for (int s = 0; s <= 6 * k; s++) {
+                if (ways[s] == 0) continue;
+                for (int f = 1; f <= 6; f++) next[s + f] += ways[s];
+            }
+            ways = next;
+        }
+        double good = 0;
+        for (int s = Math.max(0, target); s <= 6 * d; s++) good += ways[s];
+        return good / Math.pow(6, d);
+    }
+}
+#explain
+Brute force over 6^d outcomes is too slow, but sums only range from d to 6d. Build the count of each sum one die at a time, then add the counts for sums at or above the target and divide by 6^d.

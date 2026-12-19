@@ -1,0 +1,18 @@
+// Java code tasks for the math sections (not part of the Blind 75)
+riemann-sum
+newton-sqrt
+dice-sum-probability
+binomial-pmf
+sample-variance
+linear-regression
+matrix-multiply
+determinant
+solve-linear-system
+sharpe-ratio
+max-drawdown
+binomial-option-price
+black-scholes-call
+gcd-euclid
+mod-pow
+count-primes
+catalan-number

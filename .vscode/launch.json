@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Road to Quant",
+            "request": "launch",
+            "mainClass": "roadToQuant.App",
+            "projectName": "RoadToQuant"
+        }
+    ]
+}

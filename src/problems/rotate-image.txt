@@ -1,0 +1,82 @@
+#key rotate-image
+#num 48
+#title Rotate Image
+#cat Math & Geometry
+#diff Medium
+#pattern Transpose, then reverse each row
+#method rotate
+#complexity O(n²) time, O(1) space
+#desc
+You get an n x n `matrix`.
+Rotate it 90 degrees clockwise in place (don't make a second matrix). The method returns nothing.
+#constraints
+1 <= n <= 20
+-1000 <= matrix[i][j] <= 1000
+#preview [[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]]
+#race n = number of cells
+Copy into a new rotated matrix :: 2n
+Transpose + reverse rows, in place :: n
+#examples
+[[1,2,3],[4,5,6],[7,8,9]] => [[7,4,1],[8,5,2],[9,6,3]]
+[[1,2],[3,4]] => [[3,1],[4,2]]
+[[5]] => [[5]]
+#cases
+[[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]] => [[15,13,2,5],[14,3,4,1],[12,6,8,9],[16,7,10,11]]
+#step Approach
+Which two simple moves add up to a clockwise rotation?
++ Transpose (swap across the main diagonal), then reverse each row :: The transpose turns rows into columns, and reversing each row puts them in clockwise order.
+- Reverse each row, then transpose :: That rotates counterclockwise.
+- Transpose twice :: Two transposes give back the original.
+- Reverse the whole list of rows only :: That's a vertical flip, not a rotation.
+#step Transpose loop
+For the in-place transpose, which cells do you swap?
++ matrix[i][j] with matrix[j][i], only for j > i :: Swapping every pair twice would undo the transpose.
+- Every i and j :: Each pair gets swapped twice, which changes nothing.
+- Only i == j :: Diagonal cells stay where they are.
+- matrix[i][j] with matrix[n - 1 - i][j] :: That's a vertical flip.
+#step Where things go
+After a clockwise rotation, where does the top-left element end up?
++ Top-right :: The first row becomes the last column.
+- Bottom-left :: That's a counterclockwise rotation.
+- Bottom-right :: That's a 180-degree turn.
+- It stays at the top-left :: Only the center of an odd-sized matrix stays put.
+#step Big-O
+Time and extra space?
++ O(n²) time, O(1) space :: Every cell moves a constant number of times, and swaps need one temporary variable.
+- O(n²) time, O(n²) space :: That's copying into a new matrix, which isn't allowed here.
+- O(n) time :: There are n² cells to move.
+- O(n³) time :: Each cell is swapped a constant number of times.
+#hint
+Watch what happens to the first row under a clockwise turn. Where does it end up?
+#hint
+Rows becoming columns is a transpose. What's left after that?
+#hint
+Swap matrix[i][j] and matrix[j][i] for j > i, then reverse every row with two pointers.
+#starter
+class Solution {
+    public void rotate(int[][] matrix) {
+        
+    }
+}
+#solution
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {        // transpose
+                int t = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = t;
+            }
+        }
+        for (int[] row : matrix) {                   // reverse each row
+            for (int a = 0, b = n - 1; a < b; a++, b--) {
+                int t = row[a];
+                row[a] = row[b];
+                row[b] = t;
+            }
+        }
+    }
+}
+#explain
+A clockwise rotation is a transpose followed by reversing each row. The transpose swaps matrix[i][j] with matrix[j][i] (only once per pair, so j > i), turning rows into columns. Reversing each row then puts those columns in clockwise order.

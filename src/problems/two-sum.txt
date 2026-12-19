@@ -1,0 +1,81 @@
+#key two-sum
+#num 1
+#title Two Sum
+#cat Arrays & Hashing
+#diff Easy
+#pattern Hash map of values you've already seen
+#method twoSum
+#compare sorted
+#complexity O(n) time, O(n) space
+#desc
+You get an integer array `nums` and an integer `target`.
+Return the indices of the two numbers that add up to `target`.
+Exactly one pair works, and you can't use the same element twice. Return the two indices in any order.
+#constraints
+2 <= nums.length <= 10^4
+-10^9 <= nums[i], target <= 10^9
+Exactly one answer exists.
+#preview [3,8,5,1], 6
+#race n = length of nums
+Check every pair :: n^2
+Hash map, one pass :: n
+#examples
+[4,11,7,2], 9 => [2,3]
+[5,5,1], 10 => [0,1]
+[-3,8,4,0], 1 => [0,2]
+#cases
+[1,2], 3 => [0,1]
+[0,4,3,0], 0 => [0,3]
+[-1,-2,-3,-4,-5], -8 => [2,4]
+#step Approach
+Checking every pair works but costs O(n²). What lets you find each number's partner in one pass?
++ A hash map from value to index, checked as you go :: For each number you ask "have I already seen its partner?" and a hash map answers in O(1).
+- Sort the array, then binary search for each partner :: Sorting moves the numbers, but you must return their original indices. What could remember where each value was?
+- Two nested loops that stop early :: Stopping early still costs O(n²) in the worst case. Can you remember what you've already passed?
+- A stack of the numbers seen so far :: A stack only gives you the top item fast. You need to look up any earlier value quickly.
+#step Key line
+You're at index i. What do you look up in the map?
++ `target - nums[i]` :: That's the partner value that would complete the pair.
+- `nums[i]` :: That only tells you whether this same value showed up before. Which value would complete the sum?
+- `target + nums[i]` :: Try it with numbers: target 9, nums[i] = 7. Which partner do you need?
+- `i - 1` :: The map is keyed by value, not by position.
+#step Order of operations
+Why check the map before putting nums[i] into it?
++ So a number can't pair with itself :: With target 10 and nums[i] = 5, inserting first would find that same 5.
+- Because maps can't hold duplicate keys :: True, but that's not the reason. Picture target 10 and a single 5.
+- It's faster that way :: Both orders cost the same. What wrong answer could inserting first cause?
+- It doesn't matter :: Try target 10 with nums = [5, 1]. What happens if you insert 5 first, then look up 10 - 5?
+#step Big-O
+Time and space for the hash map approach?
++ O(n) time, O(n) space :: One pass with O(1) lookups, and the map can hold up to n values.
+- O(n log n) time, O(1) space :: That's what sorting costs, and the map isn't free.
+- O(n²) time, O(1) space :: That's the nested-loop brute force.
+- O(n) time, O(1) space :: The time is right. Where do all the seen values live?
+#hint
+For each number x, what single value would complete the pair?
+#hint
+How could you answer "have I seen that value, and where?" in O(1)?
+#hint
+Keep a HashMap of value to index. Check for the partner first, then add the current number.
+#starter
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+
+    }
+}
+#solution
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();   // value -> index
+        for (int i = 0; i < nums.length; i++) {
+            int need = target - nums[i];
+            if (seen.containsKey(need)) {
+                return new int[] { seen.get(need), i };
+            }
+            seen.put(nums[i], i);
+        }
+        return new int[0];   // never happens: exactly one answer exists
+    }
+}
+#explain
+Walk the array once. For each number, the partner you need is target - nums[i]. If the map already holds that partner, you're done: return its index and i. Otherwise store nums[i] with its index and keep going. Checking before inserting stops a number from pairing with itself.

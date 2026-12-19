@@ -1,0 +1,82 @@
+#key remove-nth-node-from-end-of-list
+#num 19
+#title Remove Nth Node From End of List
+#cat Linked List
+#diff Medium
+#pattern Two pointers n apart, with a dummy node
+#method removeNthFromEnd
+#prelude ListNode
+#complexity O(L) time in one pass, O(1) space
+#desc
+You get the `head` of a linked list and an integer `n`.
+Remove the n-th node counting from the end, and return the head.
+Try to do it in one pass.
+#constraints
+1 <= number of nodes (sz) <= 30
+1 <= n <= sz
+#preview [9,8,7,6], 3
+#race n = number of nodes
+Count the length, then walk again :: 2n
+Gap of n between two pointers :: n
+#examples
+[1,2,3,4,5], 2 => [1,2,3,5]
+[1], 1 => []
+[1,2], 1 => [1]
+#cases
+[1,2], 2 => [2]
+[9,8,7], 3 => [8,7]
+#step Approach
+How do you find the n-th node from the end in one pass?
++ Move a fast pointer n steps ahead, then move fast and slow together until fast reaches the end :: The gap of n stays fixed, so slow stops right before the node to remove.
+- Reverse the list, remove the n-th node, reverse back :: That takes three passes.
+- Count the length first, then walk to length - n :: That's correct, but it's two passes. Can a fixed gap do it in one?
+- Recursion that returns the list :: That uses O(L) stack space.
+#step Dummy
+Why start both pointers at a dummy node in front of head?
++ So removing the head itself works the same as removing any other node :: slow always stops at the node before the one to delete, even when that node is head.
+- To make the list longer :: The length doesn't matter. Think about n == length.
+- Because Java needs it :: It's about the edge case, not the language.
+- It's not needed :: Try [1,2] with n = 2. What node is before the one to remove?
+#step Removal
+slow stops right before the target. Which line removes the target?
++ `slow.next = slow.next.next;` :: The target gets skipped, so nothing points to it anymore.
+- `slow = slow.next.next;` :: That only moves your pointer. The list itself doesn't change.
+- `slow.next = null;` :: That cuts off everything after the target too.
+- `slow.next.next = null;` :: That breaks the list after the target and keeps the target.
+#step Big-O
+Time and space?
++ O(L) time, O(1) space :: One pass with two pointers.
+- O(L²) time :: Each pointer walks the list once.
+- O(L) time, O(L) space :: No extra storage is needed.
+- O(n) time :: fast still walks the whole list.
+#hint
+If two pointers are n nodes apart, where is the back one when the front one reaches the end?
+#hint
+Start both at a dummy node in front of head, and move fast forward n + 1 steps first.
+#hint
+Then move both until fast is null. slow.next is the node to delete: slow.next = slow.next.next. Return dummy.next.
+#starter
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        
+    }
+}
+#solution
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0, head);
+        ListNode fast = dummy;
+        ListNode slow = dummy;
+        for (int i = 0; i <= n; i++) {
+            fast = fast.next;              // fast is n + 1 steps ahead
+        }
+        while (fast != null) {
+            fast = fast.next;
+            slow = slow.next;
+        }
+        slow.next = slow.next.next;        // skip the n-th node from the end
+        return dummy.next;
+    }
+}
+#explain
+Put a dummy before head and start both pointers there. Move fast n + 1 steps ahead, then move both together until fast falls off the end. Now slow is right before the node to remove, so skip it. The dummy makes removing the head work like any other node.

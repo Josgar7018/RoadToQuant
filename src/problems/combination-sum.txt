@@ -1,0 +1,87 @@
+#key combination-sum
+#num 39
+#title Combination Sum
+#cat Backtracking
+#diff Medium
+#pattern Backtracking with a start index (reuse allowed)
+#method combinationSum
+#compare sortedDeep
+#complexity Exponential in target / smallest candidate, pruned by sorting
+#desc
+You get an array of distinct positive integers `candidates` and a `target`.
+Return every unique combination of candidates that adds up to `target`. You may use the same number as many times as you like.
+Two combinations are the same if they use the same numbers the same number of times. Return them in any order.
+#constraints
+1 <= candidates.length <= 30
+2 <= candidates[i] <= 40, all distinct
+1 <= target <= 40
+#preview [3,4,5], 8
+#race n = target
+Every ordered sequence of picks :: 3^n
+Non-decreasing picks with pruning :: 2^n
+#examples
+[2,3,6,7], 7 => [[2,2,3],[7]]
+[2,3,5], 8 => [[2,2,2,2],[2,3,3],[3,5]]
+[2], 1 => []
+#cases
+[3], 9 => [[3,3,3]]
+[5,10], 15 => [[5,5,5],[5,10]]
+#step Approach
+How do you list every combination without repeats like [2,3,2] and [2,2,3]?
++ Backtrack with a start index: from position i you may only pick candidates[i] or later ones :: Each combination is then built in a single order, so it appears once.
+- Try every candidate at every step :: You'd get [2,2,3], [2,3,2] and [3,2,2] as separate answers.
+- Pick each candidate at most once :: Reusing a number is allowed here.
+- A greedy pick of the biggest number first :: Greedy finds at most one combination, and maybe none.
+#step Reuse
+After choosing candidates[i], where does the next choice start?
++ At i again :: The same number can be used again.
+- At i + 1 :: That forbids reuse, which is a different problem.
+- At 0 :: That brings back the reordered duplicates.
+- At the end of the array :: Then you'd stop after one pick.
+#step Recording
+When do you copy the current list into the answer?
++ When the remaining target is exactly 0 :: Copy it (new ArrayList<>(path)), because the path keeps changing.
+- When the path has 3 numbers :: Combinations can have any length.
+- When the remaining target is negative :: That means you went too far, so back out.
+- After every pick :: Most partial paths don't add up to the target.
+#step Undo
+What has to happen after the recursive call returns?
++ Remove the last number from the path :: That's the "back" in backtracking: undo the choice before trying the next one.
+- Clear the whole path :: The earlier choices are still needed.
+- Nothing :: The path would keep every number you ever tried.
+- Sort the path :: Order isn't the problem.
+#hint
+To avoid listing the same combination in different orders, only ever pick numbers in one fixed order.
+#hint
+Recursive helper: (start index, remaining target, current path).
+#hint
+If remaining == 0, add a copy of path. For i from start: if candidates[i] <= remaining, add it, recurse with (i, remaining - candidates[i]), then remove the last element.
+#starter
+class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        
+    }
+}
+#solution
+class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        Arrays.sort(candidates);                 // lets us stop early
+        List<List<Integer>> out = new ArrayList<>();
+        backtrack(candidates, 0, target, new ArrayList<>(), out);
+        return out;
+    }
+
+    private void backtrack(int[] c, int start, int remaining, List<Integer> path, List<List<Integer>> out) {
+        if (remaining == 0) {
+            out.add(new ArrayList<>(path));      // copy: path keeps changing
+            return;
+        }
+        for (int i = start; i < c.length && c[i] <= remaining; i++) {
+            path.add(c[i]);
+            backtrack(c, i, remaining - c[i], path, out);   // i again: reuse allowed
+            path.remove(path.size() - 1);                   // undo the choice
+        }
+    }
+}
+#explain
+Build combinations one number at a time, but only allow picking candidates at or after the current index, so each combination is built in one fixed order. Staying at the same index allows reuse. When the remaining target hits 0, save a copy of the path, and after each recursive call remove the last number to try the next option.

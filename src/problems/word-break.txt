@@ -1,0 +1,82 @@
+#key word-break
+#num 139
+#title Word Break
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern can[i] = the prefix of length i splits into dictionary words
+#method wordBreak
+#complexity O(n² · word length) time, O(n) space
+#desc
+You get a string `s` and a list of words `wordDict`.
+Return true if `s` can be split into a sequence of dictionary words (each word can be used many times).
+#constraints
+1 <= s.length <= 300
+1 <= wordDict.length <= 1000
+1 <= wordDict[i].length <= 20
+#preview "catsanddog", ["cat","cats","and","sand","dog"]
+#race n = length of s
+Try every way to split :: 2^n
+DP over prefixes :: n^2
+#examples
+"leetcode", ["leet","code"] => true
+"applepenapple", ["apple","pen"] => true
+"catsandog", ["cats","dog","sand","and","cat"] => false
+#cases
+"a", ["b"] => false
+"aaaaaaa", ["aaaa","aaa"] => true
+"cars", ["car","ca","rs"] => true
+#step Approach
+Why can greedy (always taking the longest matching word) fail?
++ A longer word can eat letters a later word needs: "cars" with ["car","ca","rs"] only works as "ca" + "rs" :: You have to try every word that fits at a position.
+- Greedy always works :: Try "cars" with ["car","ca","rs"].
+- Because words can repeat :: Repeating is allowed either way.
+- Because the dictionary is unsorted :: Sorting doesn't fix it.
+#step The table
+What does can[i] mean, and how is it filled?
++ The first i characters can be split; can[i] is true if some j < i has can[j] true and s[j..i) in the dictionary :: The last word of the split runs from j to i.
+- can[i] is true when s.charAt(i) starts a word :: A word starting there doesn't mean the part before it splits.
+- can[i] counts the words used :: The question is yes or no.
+- can[i] = can[i - 1] :: Words have different lengths.
+#step Lookups
+How do you check "is this substring a word?" quickly?
++ Put wordDict into a HashSet :: Each lookup is then O(1) on average, plus the cost of the substring.
+- Loop over the list every time :: That's O(dictionary size) per check.
+- Sort the list :: It helps only with binary search, and a set is simpler.
+- Use s.contains(word) :: That checks the whole string, not the piece you need.
+#step Big-O
+Time for |s| = n?
++ O(n²) substring checks, each up to the word length :: Every pair (j, i) may be tried once.
+- O(2^n) :: That's plain recursion without memory.
+- O(n) :: Each position may need many split points.
+- O(n log n) :: There's no sorting.
+#hint
+If the first j characters can be split, what else would you need to know to split the first i?
+#hint
+can[0] = true for the empty prefix.
+#hint
+For i from 1 to n, for j from 0 to i - 1: if can[j] and set contains s.substring(j, i), set can[i] = true and stop. Answer: can[n].
+#starter
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        Set<String> words = new HashSet<>(wordDict);
+        boolean[] can = new boolean[s.length() + 1];
+        can[0] = true;                                   // the empty prefix
+        for (int i = 1; i <= s.length(); i++) {
+            for (int j = 0; j < i; j++) {
+                if (can[j] && words.contains(s.substring(j, i))) {
+                    can[i] = true;                       // split ends with the word s[j..i)
+                    break;
+                }
+            }
+        }
+        return can[s.length()];
+    }
+}
+#explain
+can[i] says whether the first i characters split into words. It's true if some earlier split point j is reachable and s[j..i) is a word. The empty prefix is reachable, and the answer is can[n]. A HashSet makes each word check fast.

@@ -1,0 +1,47 @@
+#key binomial-pmf
+#num 0
+#title Binomial Probability
+#cat Distributions
+#diff Easy
+#pattern C(n, k) p^k (1 − p)^(n − k)
+#method binomialPmf
+#complexity O(k) time, O(1) space
+#random 0
+#desc
+Return P(X = k) for X ~ Binomial(n, p): the chance of exactly k successes in n independent tries, each succeeding with probability p.
+#constraints
+0 <= k <= n <= 1000
+0 <= p <= 1
+#examples
+10, 3, 0.5 => 0.1171875
+5, 0, 0.2 => 0.32768
+4, 4, 0.9 => 0.6561
+#cases
+1, 1, 0.3 => 0.3
+20, 10, 0.5 => 0.17619705200195312
+1000, 500, 0.5 => 0.025225018178360804
+6, 2, 0.0 => 0.0
+6, 0, 0.0 => 1.0
+#hint
+C(n, k) can overflow for big n. Build it as a double, or add logarithms.
+#hint
+Multiply C(n, k) by Math.pow(p, k) and Math.pow(1 - p, n - k).
+#starter
+class Solution {
+    public double binomialPmf(int n, int k, double p) {
+
+    }
+}
+#solution
+class Solution {
+    public double binomialPmf(int n, int k, double p) {
+        if (p == 0) return k == 0 ? 1 : 0;
+        if (p == 1) return k == n ? 1 : 0;
+        // work in logs so big n doesn't overflow
+        double logC = 0;
+        for (int i = 1; i <= k; i++) logC += Math.log(n - k + i) - Math.log(i);
+        return Math.exp(logC + k * Math.log(p) + (n - k) * Math.log(1 - p));
+    }
+}
+#explain
+Choose which k tries succeed (C(n, k) ways); each such arrangement has probability p^k (1 − p)^(n − k). For n = 1000, C(n, k) is far too big for a long, so add logarithms and take exp at the end.

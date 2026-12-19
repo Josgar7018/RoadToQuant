@@ -1,0 +1,73 @@
+#key maximum-depth-of-binary-tree
+#num 104
+#title Maximum Depth of Binary Tree
+#cat Trees
+#diff Easy
+#pattern Recursion: 1 + the deeper subtree
+#method maxDepth
+#prelude TreeNode
+#complexity O(n) time, O(h) space
+#desc
+You get the `root` of a binary tree.
+Return its maximum depth: the number of nodes on the longest path from the root down to a leaf.
+#constraints
+0 <= number of nodes <= 10^4
+-100 <= Node.val <= 100
+#preview [1,2,3,4,null,null,5,6]
+#race n = number of nodes
+Walk from the root to every node separately :: n^2
+One recursive pass :: n
+#examples
+[3,9,20,null,null,15,7] => 3
+[1,null,2] => 2
+[] => 0
+#cases
+[0] => 1
+[1,2,null,3,null,4] => 4
+#step Approach
+How do you get the depth of a tree from the depths of its subtrees?
++ 1 + max(depth of left, depth of right) :: The root adds one level on top of its deeper side.
+- depth of left + depth of right :: That adds two separate paths together. You want one path down.
+- 1 + depth of left :: The right side might be deeper.
+- Count all the nodes :: That's the size, not the depth.
+#step Base case
+What does maxDepth(null) return?
++ 0 :: An empty tree has no levels. A leaf then gets 1 + max(0, 0) = 1.
+- 1 :: Then every leaf would count as depth 2.
+- -1 :: That's the edge-counting convention. This problem counts nodes.
+- It throws :: You need a base case, or the recursion crashes at null.
+#step Another way
+What's an iterative way to compute the depth?
++ Breadth-first search with a queue, counting levels :: Each round empties one level, so the number of rounds is the depth.
+- A single while loop following root.left :: That only follows the leftmost path.
+- Sort the values :: Values have nothing to do with depth.
+- A stack holding only the leaves :: You still need to know how deep each leaf is.
+#step Big-O
+Time and space for the recursion?
++ O(n) time, O(h) space :: Each node is visited once, and the stack goes as deep as the tree.
+- O(log n) time :: Every node has to be visited.
+- O(n²) time :: Each node is visited once.
+- O(n) time, O(1) space :: Recursion uses stack space.
+#hint
+Suppose you knew the depth of both subtrees. What's the depth of the whole tree?
+#hint
+The depth of an empty tree is 0.
+#hint
+return root == null ? 0 : 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+#starter
+class Solution {
+    public int maxDepth(TreeNode root) {
+        
+    }
+}
+#solution
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+    }
+}
+#explain
+The depth of a tree is one (for the root) plus the depth of its deeper subtree. An empty tree has depth 0, which also makes a leaf come out as 1.

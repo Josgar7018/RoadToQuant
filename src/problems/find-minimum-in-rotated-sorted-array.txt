@@ -1,0 +1,80 @@
+#key find-minimum-in-rotated-sorted-array
+#num 153
+#title Find Minimum in Rotated Sorted Array
+#cat Binary Search
+#diff Medium
+#pattern Binary search: compare the middle with the right end
+#method findMin
+#complexity O(log n) time, O(1) space
+#desc
+A sorted array of distinct integers was rotated: some prefix was moved to the end (for example [0,1,2,4,5,6,7] became [4,5,6,7,0,1,2]).
+You get the rotated array `nums`. Return its smallest value in O(log n) time.
+#constraints
+1 <= nums.length <= 5000
+All values are distinct.
+#preview [6,7,9,1,2,4]
+#race n = length of nums
+Scan every element :: n
+Binary search for the drop :: logn
+#examples
+[3,4,5,1,2] => 1
+[4,5,6,7,0,1,2] => 0
+[11,13,15,17] => 11
+#cases
+[1] => 1
+[2,1] => 1
+[5,1,2,3,4] => 1
+#step Approach
+A linear scan is O(n). How do you get O(log n)?
++ Binary search: compare nums[mid] with nums[hi] to see which half holds the drop :: One half is always properly sorted, and the minimum sits where the order breaks.
+- Return nums[0] :: That's only right when the array wasn't rotated.
+- Sort the array first :: Sorting is O(n log n), slower than just scanning.
+- Binary search for the value 0 :: You don't know the minimum's value.
+#step Which half
+nums[mid] > nums[hi]. Where's the minimum?
++ Strictly right of mid: lo = mid + 1 :: The order breaks somewhere after mid, and mid itself is too big to be the minimum.
+- At mid or left of it: hi = mid :: A middle value bigger than the right end means the drop is to the right.
+- Exactly at hi :: The drop can be anywhere between mid and hi.
+- It can't be decided :: Comparing with nums[hi] always decides it, since all values are distinct.
+#step The other case
+nums[mid] < nums[hi]. What do you do?
++ hi = mid :: mid..hi is sorted, so the minimum is at mid or to its left. Keep mid.
+- hi = mid - 1 :: mid itself could be the minimum.
+- lo = mid + 1 :: Everything right of mid is bigger than nums[mid].
+- return nums[mid] :: Values left of mid might be smaller.
+#step Big-O
+Time and space?
++ O(log n) time, O(1) space :: Each step halves the range.
+- O(n) time, O(1) space :: That's the scan.
+- O(log n) time, O(n) space :: Only a few indexes are needed.
+- O(n log n) time :: No sorting happens.
+#hint
+Look at [4,5,6,7,0,1,2]. Which half of it is perfectly sorted?
+#hint
+Compare nums[mid] with nums[hi]. If nums[mid] is bigger, the drop is to the right.
+#hint
+while (lo < hi): if nums[mid] > nums[hi], lo = mid + 1, else hi = mid. Return nums[lo].
+#starter
+class Solution {
+    public int findMin(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int findMin(int[] nums) {
+        int lo = 0;
+        int hi = nums.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] > nums[hi]) {
+                lo = mid + 1;          // the drop is right of mid
+            } else {
+                hi = mid;              // mid..hi is sorted: the minimum is at mid or left
+            }
+        }
+        return nums[lo];
+    }
+}
+#explain
+Compare the middle with the right end. If nums[mid] > nums[hi], the order breaks to the right of mid, so the minimum is there. Otherwise mid..hi is sorted and the minimum is at mid or further left. The range shrinks until lo == hi, which is the minimum.

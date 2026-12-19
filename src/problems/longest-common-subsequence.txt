@@ -1,0 +1,82 @@
+#key longest-common-subsequence
+#num 1143
+#title Longest Common Subsequence
+#cat 2-D Dynamic Programming
+#diff Medium
+#pattern dp[i][j] for prefixes: match adds 1, otherwise drop one side
+#method longestCommonSubsequence
+#complexity O(m · n) time and space
+#desc
+You get two strings `text1` and `text2`.
+Return the length of their longest common subsequence: the longest sequence of characters that appears in both, in the same order, possibly with gaps.
+#constraints
+1 <= text1.length, text2.length <= 1000
+Lowercase letters.
+#preview "stone", "longest"
+#race n = length of each string
+Try every subsequence :: 2^n
+DP table :: n^2
+#examples
+"abcde", "ace" => 3
+"abc", "abc" => 3
+"abc", "def" => 0
+#cases
+"a", "a" => 1
+"bsbininm", "jmjkbkjkv" => 1
+"oxcpqrsvwf", "shmtulqrypy" => 2
+#step Approach
+What should dp[i][j] mean?
++ The longest common subsequence of the first i characters of text1 and the first j of text2 :: Prefixes break the problem into smaller versions of itself.
+- Whether text1[i] equals text2[j] :: That's one comparison, not a length.
+- The number of matching characters at the same index :: Subsequences can line up at different indexes.
+- The longest common substring :: Substrings have no gaps; subsequences can.
+#step Match
+text1[i - 1] == text2[j - 1]. What's dp[i][j]?
++ dp[i - 1][j - 1] + 1 :: Use the matching pair and solve the shorter prefixes.
+- dp[i - 1][j] + 1 :: That counts the match but still keeps text2's character for later.
+- max(dp[i - 1][j], dp[i][j - 1]) :: That's the no-match case; a match is better used.
+- 1 :: Earlier matches count too.
+#step No match
+The characters differ. What's dp[i][j]?
++ max(dp[i - 1][j], dp[i][j - 1]) :: At least one of the two characters isn't in the subsequence, so drop one side.
+- dp[i - 1][j - 1] :: That drops both characters; dropping one might keep more.
+- 0 :: Earlier matches still count.
+- dp[i - 1][j - 1] - 1 :: Lengths never go down.
+#step Big-O
+Time and space for the full table?
++ O(m · n) time and space :: One entry per pair of prefixes, each O(1).
+- O(2^(m+n)) :: That's plain recursion without memory.
+- O(m + n) :: Every pair of prefixes may matter.
+- O(m · n · min(m, n)) :: Each entry is O(1).
+#hint
+Compare the last characters of the two prefixes. What if they're equal? What if they're not?
+#hint
+Use a table with an extra row and column of zeros for empty prefixes.
+#hint
+dp[i][j] = text1[i-1] == text2[j-1] ? dp[i-1][j-1] + 1 : max(dp[i-1][j], dp[i][j-1]). Answer: dp[m][n].
+#starter
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        
+    }
+}
+#solution
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        int m = text1.length();
+        int n = text2.length();
+        int[][] dp = new int[m + 1][n + 1];          // row 0 and column 0: empty prefixes
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (text1.charAt(i - 1) == text2.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1] + 1; // use the matching pair
+                } else {
+                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);   // drop one side
+                }
+            }
+        }
+        return dp[m][n];
+    }
+}
+#explain
+dp[i][j] is the answer for the first i characters of text1 and the first j of text2. If their last characters match, use them and add 1 to the answer for both shorter prefixes. If not, one of them is left out, so take the better of dropping either one.

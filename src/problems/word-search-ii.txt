@@ -1,0 +1,116 @@
+#key word-search-ii
+#num 212
+#title Word Search II
+#cat Tries
+#diff Hard
+#pattern Trie of the words plus one depth-first search over the board
+#method findWords
+#compare sorted
+#complexity Roughly O(cells · 4 · 3^(L-1)) in the worst case, with heavy pruning in practice
+#desc
+You get an m x n board of letters and a list of `words`.
+Return every word that can be traced on the board by moving between horizontally or vertically adjacent cells, without using a cell twice in the same word.
+Return the words in any order, each once.
+#constraints
+1 <= m, n <= 12
+1 <= words.length <= 3 * 10^4
+1 <= words[i].length <= 10
+All words are distinct; only lowercase letters.
+#preview [["c","a","t"],["x","r","s"]], ["cat","car","cats","rat"]
+#race n = number of words
+One board search per word :: 1000n
+One shared search with a trie :: 1000
+#examples
+[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]], ["oath","pea","eat","rain"] => ["eat","oath"]
+[["a","b"],["c","d"]], ["abcb"] => []
+[["a"]], ["a","b"] => ["a"]
+#cases
+[["a","b"],["c","d"]], ["ab","ba","abdc","acdb","ad"] => ["ab","abdc","acdb","ba"]
+[["a","a"]], ["aaa"] => []
+#step Approach
+Running Word Search once per word repeats a lot of work. What shares it?
++ Put all the words in a trie, then run one depth-first search from each cell, walking the trie and the board together :: Words with a shared prefix are explored together, and a path stops as soon as no word continues it.
+- Run the single-word search for every word :: With 3 × 10^4 words, the shared prefixes get explored over and over.
+- Build every possible path on the board, then look each one up in a set :: There are far too many paths without pruning.
+- Sort the words first :: Sorting alone doesn't avoid the repeated board searches.
+#step Pruning
+During the search, when do you stop a path?
++ When the trie has no child for the next letter :: No word starts with this path, so going deeper is useless.
+- When the path length reaches 10 :: Pruning by the trie stops much earlier.
+- When you find one word :: A longer word might continue from the same path.
+- Never, explore everything :: That's what makes the brute force too slow.
+#step Duplicates
+The same word could be found along two different paths. How do you report it only once?
++ Store the word at its end node, and clear it after adding it to the result :: The second time you get there, there's nothing to add.
+- Use a List and check contains before adding :: That works, but contains is O(result size) each time.
+- Stop the whole search after the first find :: Other words still need to be found.
+- Duplicates can't happen :: Two different paths can spell the same word.
+#step Marking cells
+How do you stop a cell from being used twice in one path?
++ Temporarily overwrite it (say with '#') before going deeper, then restore it :: That's backtracking: the mark only lasts while you're inside that path.
+- Keep a global visited array that you never reset :: Then a cell could never be used by any other path.
+- Remove the letter from the board permanently :: Other words may need it.
+- Don't worry about it :: Then "aaa" would be found on a board of just two a's.
+#hint
+Which structure lets you check "does any word start with this path?" in O(1) per letter?
+#hint
+Build a trie of all the words. Then do one depth-first search from every cell, moving down the trie as you move on the board.
+#hint
+At each trie node keep the full word if one ends there. When you reach such a node, add the word and set it to null. Mark the cell with '#' before recursing and restore it after.
+#starter
+class Solution {
+    public List<String> findWords(char[][] board, String[] words) {
+        
+    }
+}
+#solution
+class Solution {
+    private static class Node {
+        Node[] next = new Node[26];
+        String word;                     // set when a word ends here
+    }
+
+    public List<String> findWords(char[][] board, String[] words) {
+        Node root = new Node();
+        for (String w : words) {
+            Node n = root;
+            for (char c : w.toCharArray()) {
+                if (n.next[c - 'a'] == null) {
+                    n.next[c - 'a'] = new Node();
+                }
+                n = n.next[c - 'a'];
+            }
+            n.word = w;
+        }
+        List<String> found = new ArrayList<>();
+        for (int r = 0; r < board.length; r++) {
+            for (int c = 0; c < board[0].length; c++) {
+                dfs(board, r, c, root, found);
+            }
+        }
+        return found;
+    }
+
+    private void dfs(char[][] board, int r, int c, Node parent, List<String> found) {
+        if (r < 0 || c < 0 || r >= board.length || c >= board[0].length) {
+            return;
+        }
+        char ch = board[r][c];
+        if (ch == '#' || parent.next[ch - 'a'] == null) {
+            return;                       // used already, or no word continues this way
+        }
+        Node n = parent.next[ch - 'a'];
+        if (n.word != null) {
+            found.add(n.word);
+            n.word = null;                // report each word once
+        }
+        board[r][c] = '#';
+        dfs(board, r + 1, c, n, found);
+        dfs(board, r - 1, c, n, found);
+        dfs(board, r, c + 1, n, found);
+        dfs(board, r, c - 1, n, found);
+        board[r][c] = ch;                 // un-mark when backing out
+    }
+}
+#explain
+Put every word into a trie. From each cell, run a depth-first search that moves through the trie and the board at the same time. If the trie has no child for the next letter, no word continues that way, so the path stops. Words found are removed from their trie node so they're reported once, and cells are marked while in use and restored when backing out.

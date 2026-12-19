@@ -1,0 +1,82 @@
+#key longest-increasing-subsequence
+#num 300
+#title Longest Increasing Subsequence
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern dp[i] = longest increasing subsequence ending at i
+#method lengthOfLIS
+#complexity O(n²) time with the table (O(n log n) with binary search)
+#desc
+You get an integer array `nums`.
+Return the length of the longest strictly increasing subsequence. A subsequence keeps the original order but may skip elements.
+#constraints
+1 <= nums.length <= 2500
+-10^4 <= nums[i] <= 10^4
+#preview [3,10,2,1,20,4,6]
+#race n = length of nums
+Try every subsequence :: 2^n
+DP over each ending :: n^2
+#examples
+[10,9,2,5,3,7,101,18] => 4
+[0,1,0,3,2,3] => 4
+[7,7,7,7] => 1
+#cases
+[5] => 1
+[1,2,3] => 3
+[3,2,1] => 1
+#step Approach
+What should each table entry describe?
++ dp[i] = the longest increasing subsequence that ends exactly at index i :: Then dp[i] = 1 + max(dp[j]) over earlier j with nums[j] < nums[i].
+- dp[i] = the longest increasing subsequence anywhere in the first i elements :: Without knowing where it ends, you can't tell whether nums[i] extends it.
+- dp[i] = the number of smaller elements before i :: Smaller elements don't all form one increasing chain.
+- Sort and count distinct values :: Sorting breaks the original order.
+#step Transition
+For index i, which earlier entries can it extend?
++ Any j < i with nums[j] < nums[i] :: Strictly smaller keeps the subsequence strictly increasing.
+- Only j = i - 1 :: Subsequences can skip elements.
+- Any j < i with nums[j] <= nums[i] :: Equal values aren't strictly increasing.
+- Any j > i :: A subsequence keeps the original order.
+#step The answer
+What do you return?
++ The largest value anywhere in dp :: The longest subsequence can end at any index.
+- dp[n - 1] :: The longest one might not end at the last element.
+- dp[0] :: That's always 1.
+- n :: Only if the whole array is increasing.
+#step Big-O
+Time and space for the table?
++ O(n²) time, O(n) space :: Each i looks back at every j.
+- O(2^n) time :: That's trying every subsequence.
+- O(n) time :: Each entry needs a scan backward.
+- O(n log n) time :: That's the faster binary-search version, not this table.
+#hint
+Fix where the subsequence ends. If it ends at index i, what could come just before nums[i]?
+#hint
+dp[i] = longest increasing subsequence ending at i. Every dp[i] starts at 1.
+#hint
+For each i, for each j < i with nums[j] < nums[i]: dp[i] = max(dp[i], dp[j] + 1). Return the max of dp.
+#starter
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        int n = nums.length;
+        int[] dp = new int[n];          // longest increasing subsequence ending at i
+        int best = 0;
+        for (int i = 0; i < n; i++) {
+            dp[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (nums[j] < nums[i]) {
+                    dp[i] = Math.max(dp[i], dp[j] + 1);   // extend the one ending at j
+                }
+            }
+            best = Math.max(best, dp[i]);
+        }
+        return best;
+    }
+}
+#explain
+Let dp[i] be the longest strictly increasing subsequence that ends at index i. It's 1 on its own, or 1 more than the best dp[j] for an earlier, smaller value. The answer is the largest dp value, since the best subsequence can end anywhere.

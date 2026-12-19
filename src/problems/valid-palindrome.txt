@@ -1,0 +1,86 @@
+#key valid-palindrome
+#num 125
+#title Valid Palindrome
+#cat Two Pointers
+#diff Easy
+#pattern Two pointers moving inward, skipping non-letters
+#method isPalindrome
+#complexity O(n) time, O(1) space
+#desc
+You get a string `s`.
+Ignore everything that isn't a letter or digit, and treat uppercase and lowercase as the same.
+Return true if what's left reads the same forward and backward.
+#constraints
+1 <= s.length <= 2 * 10^5
+s contains printable ASCII characters.
+#preview "No lemon, no melon"
+#race n = length of s
+Clean, reverse and compare copies :: 3n
+Two pointers, no copies :: n
+#examples
+"Step on no pets!" => true
+"race a car" => false
+" .,;" => true
+#cases
+"0P" => false
+"ab_a" => true
+"No 'x' in Nixon" => true
+#step Approach
+How do you check it without building a cleaned-up copy?
++ One pointer at each end, skip anything that isn't a letter or digit, compare, move inward :: Same check, no extra string.
+- Build a cleaned lowercase string, then compare it with its reverse :: That works but uses O(n) extra space. Can two indexes skip the junk as they go?
+- Compare s with new StringBuilder(s).reverse() directly :: Spaces, punctuation and capitals would break the comparison.
+- Count each character and check the counts are even :: Even counts don't fix the order. "ab ba" passes but so does "abab".
+#step Skipping
+Which built-in check tells you whether to skip a character?
++ `Character.isLetterOrDigit(c)` :: Skip c when this is false.
+- `Character.isLetter(c)` :: Digits count too, so "0P" would compare wrong.
+- `c != ' '` :: Punctuation like ',' or '!' also has to be skipped.
+- `Character.isUpperCase(c)` :: That doesn't decide whether to skip.
+#step Comparing
+How do you compare 'A' and 'a' as equal?
++ `Character.toLowerCase(a) == Character.toLowerCase(b)` :: Both sides go to lowercase before comparing.
+- `a == b` :: 'A' and 'a' have different codes.
+- `a.equals(b)` :: chars are primitives, so they have no equals method.
+- `a - b == 32` :: That only works one way around, and it isn't true for digits.
+#step Big-O
+Time and extra space for the two pointers?
++ O(n) time, O(1) space :: Each index moves inward at most n steps in total, and nothing is copied.
+- O(n) time, O(n) space :: That's the cleaned-copy approach.
+- O(n²) time, O(1) space :: Each character is looked at once.
+- O(log n) time, O(1) space :: You have to look at every character.
+#hint
+A palindrome check compares the first and last characters, then moves inward.
+#hint
+Before comparing, move each pointer past anything that isn't a letter or digit.
+#hint
+while (i < j): skip junk at i, skip junk at j, compare lowercase, then i++ and j--.
+#starter
+class Solution {
+    public boolean isPalindrome(String s) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean isPalindrome(String s) {
+        int i = 0;
+        int j = s.length() - 1;
+        while (i < j) {
+            while (i < j && !Character.isLetterOrDigit(s.charAt(i))) {
+                i++;
+            }
+            while (i < j && !Character.isLetterOrDigit(s.charAt(j))) {
+                j--;
+            }
+            if (Character.toLowerCase(s.charAt(i)) != Character.toLowerCase(s.charAt(j))) {
+                return false;
+            }
+            i++;
+            j--;
+        }
+        return true;
+    }
+}
+#explain
+Two pointers start at the ends. Each one skips characters that aren't letters or digits, then the two characters are compared in lowercase. Any mismatch means false. If the pointers meet, it's a palindrome. Nothing is copied, so the extra space is O(1).

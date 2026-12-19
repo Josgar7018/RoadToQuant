@@ -1,0 +1,77 @@
+#key unique-paths
+#num 62
+#title Unique Paths
+#cat 2-D Dynamic Programming
+#diff Medium
+#pattern paths(r, c) = paths from above + paths from the left
+#method uniquePaths
+#complexity O(m · n) time, O(n) space with one row
+#desc
+A robot starts at the top-left cell of an m x n grid and wants the bottom-right cell.
+It can only move right or down. Return how many different paths it can take.
+The answer fits in a 32-bit int.
+#constraints
+1 <= m, n <= 100
+#preview 3, 4
+#race n = rows = columns
+Walk every path :: 4^n
+DP grid :: n^2
+#examples
+3, 7 => 28
+3, 2 => 3
+1, 1 => 1
+#cases
+1, 5 => 1
+3, 3 => 6
+10, 10 => 48620
+#step Approach
+How many ways lead into cell (r, c)?
++ The ways into the cell above plus the ways into the cell to its left :: The last move into (r, c) was either down or right.
+- The ways into the cell above times the ways to its left :: Paths come from one neighbor or the other, so you add.
+- r + c :: For a 3 x 3 grid the answer is 6, not 4.
+- 2 for every cell :: Edge cells have only one way in.
+#step First row and column
+How many paths reach a cell in the top row?
++ 1 :: You can only get there by moving right the whole way.
+- Its column index :: There's only one path along the edge.
+- 0 :: The robot can reach every cell.
+- 2 :: Nothing comes from above the top row.
+#step Space
+Do you need the whole m x n table?
++ No: one row is enough, with row[c] += row[c - 1] going left to right :: row[c] still holds the value from above when you add the value to the left.
+- Yes, every cell is needed until the end :: Each cell only needs the row above it.
+- No, two numbers are enough :: Each row needs a value per column.
+- Yes, plus another table for the columns :: One row covers it.
+#step Big-O
+Time with the table?
++ O(m · n) :: Each cell is computed once from two neighbors.
+- O(2^(m+n)) :: That's plain recursion without memory.
+- O(m + n) :: Possible with the combinations formula, not with the table.
+- O(m² · n²) :: Each cell looks at just two neighbors.
+#hint
+The robot's last move into a cell was either down or right. Where did it come from?
+#hint
+Every cell in the top row and left column has exactly 1 path.
+#hint
+int[] row filled with 1s; for each later row, for c from 1: row[c] += row[c - 1]. Answer: row[n - 1].
+#starter
+class Solution {
+    public int uniquePaths(int m, int n) {
+        
+    }
+}
+#solution
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[] row = new int[n];
+        Arrays.fill(row, 1);                // the top row: one path to each cell
+        for (int r = 1; r < m; r++) {
+            for (int c = 1; c < n; c++) {
+                row[c] += row[c - 1];       // from above (old row[c]) + from the left
+            }
+        }
+        return row[n - 1];
+    }
+}
+#explain
+The paths into a cell are the paths into the cell above plus the paths into the cell to the left. Edge cells have just one path. Keeping one row and updating it left to right reuses the value from above in place, so the table only needs n numbers.

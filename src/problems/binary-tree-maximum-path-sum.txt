@@ -1,0 +1,86 @@
+#key binary-tree-maximum-path-sum
+#num 124
+#title Binary Tree Maximum Path Sum
+#cat Trees
+#diff Hard
+#pattern Return the best one-sided gain, update the best two-sided path
+#method maxPathSum
+#prelude TreeNode
+#complexity O(n) time, O(h) space
+#desc
+You get the `root` of a binary tree.
+A path is any chain of nodes connected by parent-child links, where no node is used twice. It doesn't have to go through the root, and it has at least one node.
+Return the largest sum of node values along any path.
+#constraints
+1 <= number of nodes <= 3 * 10^4
+-1000 <= Node.val <= 1000
+#preview [5,4,8,11,null,13,4,7,2]
+#race n = number of nodes
+Try every pair of path ends :: n^2
+One post-order pass :: n
+#examples
+[1,2,3] => 6
+[-10,9,20,null,null,15,7] => 42
+[-3] => -3
+#cases
+[2,-1] => 2
+[-2,-1] => -1
+[5,4,8,11,null,13,4,7,2,null,null,null,1] => 48
+#step Approach
+At each node, which two different things does the recursion need?
++ Return the best path going down one side (for the parent to extend), and update a global best for the path that bends through this node :: A path can bend once, but the parent can only extend a straight-down piece.
+- Return the sum of the whole subtree :: A path can't branch out to every node.
+- Return the best path through the node using both sides :: The parent can't extend a path that already uses both children.
+- Only look at paths through the root :: The best path can sit entirely inside a subtree.
+#step Negative sides
+A child's best downward gain is negative. What do you do?
++ Treat it as 0 :: Leaving that side out is better than adding a loss.
+- Add it anyway :: It only lowers the sum.
+- Return negative infinity :: Then the node couldn't even stand alone.
+- Stop the whole search :: Other parts of the tree can still be great.
+#step Two numbers
+With left = max(0, gain(left)) and right = max(0, gain(right)), what do you update and what do you return?
++ best = max(best, node.val + left + right); return node.val + max(left, right) :: The bent path uses both sides; the parent gets one side.
+- best = node.val + left; return node.val + right :: Both sides should be considered, and the parent gets the bigger one.
+- return node.val + left + right :: Then the parent would extend a path that already bends.
+- best = max(left, right) :: The node's own value has to be included.
+#step Big-O
+Time and space?
++ O(n) time, O(h) space :: One visit per node, plus the recursion stack.
+- O(n²) time :: Each subtree is handled once, in one pass.
+- O(n log n) time :: There's no sorting.
+- O(n) time, O(n²) space :: Only the recursion stack is used.
+#hint
+Think of a path as going up from one side, through a top node, and down the other side.
+#hint
+Write gain(node) = the best sum of a path starting at node and going down one side. Ignore negative sides.
+#hint
+In gain: l = max(0, gain(left)), r = max(0, gain(right)); best = max(best, val + l + r); return val + max(l, r). Start best at Integer.MIN_VALUE.
+#starter
+class Solution {
+    public int maxPathSum(TreeNode root) {
+        
+    }
+}
+#solution
+class Solution {
+    private int best;
+
+    public int maxPathSum(TreeNode root) {
+        best = Integer.MIN_VALUE;
+        gain(root);
+        return best;
+    }
+
+    private int gain(TreeNode n) {          // best path from n going down one side
+        if (n == null) {
+            return 0;
+        }
+        int left = Math.max(0, gain(n.left));
+        int right = Math.max(0, gain(n.right));
+        best = Math.max(best, n.val + left + right);   // path that bends at n
+        return n.val + Math.max(left, right);
+    }
+}
+#explain
+Each call computes the best path starting at a node and going straight down one side, dropping any side that would lower the sum. The best path that bends at this node uses both sides, so update a global best with val + left + right. Return only one side to the parent, since a path can't fork.

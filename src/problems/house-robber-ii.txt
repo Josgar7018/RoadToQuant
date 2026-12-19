@@ -1,0 +1,85 @@
+#key house-robber-ii
+#num 213
+#title House Robber II
+#cat 1-D Dynamic Programming
+#diff Medium
+#pattern Run House Robber twice: without the first house, then without the last
+#method rob
+#complexity O(n) time, O(1) space
+#desc
+Same as House Robber, but the houses stand in a circle: the first and last houses are neighbors.
+You can't take money from two neighboring houses. Return the most money you can take.
+#constraints
+1 <= nums.length <= 100
+0 <= nums[i] <= 1000
+#preview [4,1,2,7,5,3]
+#race n = number of houses
+Try every set of houses :: 2^n
+Two straight-line DP passes :: 2n
+#examples
+[2,3,2] => 3
+[1,2,3,1] => 4
+[1,2,3] => 3
+#cases
+[7] => 7
+[4,1] => 4
+[200,3,140,20,10] => 340
+#step Approach
+How does the circle change House Robber?
++ You can't take both the first and the last house, so solve houses 0..n-2 and 1..n-1 separately and take the better :: Each of those is a normal row.
+- Run House Robber on the whole array :: That might take both the first and last house.
+- Always skip the first house :: Sometimes the first house is the best one.
+- Subtract the smaller end from the answer :: Removing a house afterward breaks the plan you chose.
+#step One house
+What do you return when there's only one house?
++ nums[0] :: With one house there's no neighbor problem, and both ranges would otherwise be empty.
+- 0 :: That house can be taken.
+- Run both ranges anyway :: Both would be empty and give 0.
+- An error :: One house is allowed.
+#step Reuse
+How do you avoid writing House Robber twice?
++ A helper rob(nums, from, to) for a range :: Call it on [0, n - 2] and [1, n - 1].
+- Copy the array twice with Arrays.copyOfRange :: That works too, at O(n) extra space.
+- Rotate the array :: The circle still connects the ends.
+- Sort the array :: Neighbors depend on positions.
+#step Big-O
+Time and space?
++ O(n) time, O(1) space :: Two linear passes.
+- O(n²) time :: Only two passes.
+- O(2^n) time :: That's plain recursion.
+- O(n) time, O(n) space :: The range helper avoids copies.
+#hint
+The only new rule is that house 0 and house n - 1 are neighbors. Can you ever take both?
+#hint
+So at least one of them is skipped. Try both possibilities.
+#hint
+answer = max(robRange(0, n - 2), robRange(1, n - 1)), with a special case for n == 1.
+#starter
+class Solution {
+    public int rob(int[] nums) {
+        
+    }
+}
+#solution
+class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        if (n == 1) {
+            return nums[0];
+        }
+        return Math.max(robRange(nums, 0, n - 2), robRange(nums, 1, n - 1));   // skip last, or skip first
+    }
+
+    private int robRange(int[] nums, int from, int to) {
+        int prev2 = 0;
+        int prev1 = 0;
+        for (int i = from; i <= to; i++) {
+            int cur = Math.max(prev1, prev2 + nums[i]);
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+}
+#explain
+In a circle the first and last houses can't both be taken, so one of them is skipped. Solve the ordinary House Robber on houses 0..n-2 and on houses 1..n-1, and take the better result. A single house is its own answer.

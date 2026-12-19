@@ -1,0 +1,82 @@
+#key valid-parentheses
+#num 20
+#title Valid Parentheses
+#cat Stack
+#diff Easy
+#pattern Stack of open brackets
+#method isValid
+#complexity O(n) time, O(n) space
+#desc
+You get a string `s` made only of the characters ( ) [ ] { }.
+Return true if every bracket closes in the right order with the matching type.
+#constraints
+1 <= s.length <= 10^4
+#preview "{[()]}["
+#race n = length of s
+Repeatedly delete (), [] and {} pairs :: n^2
+Stack of expected closers :: n
+#examples
+"([]{})" => true
+"(]" => false
+"([)]" => false
+#cases
+"(" => false
+")" => false
+"{[()()]}" => true
+"((" => false
+#step Approach
+Which structure matches brackets in the right order?
++ A stack: push open brackets, and each closer must match the top :: The most recently opened bracket has to close first, and that's exactly what a stack gives you.
+- A counter for each type :: "([)]" has balanced counts but is wrong. Counts lose the order.
+- A queue :: A queue hands back the oldest open bracket, but the newest one has to close first.
+- Compare s with its reverse :: Valid strings like "()[]" aren't palindromes.
+#step Closer
+You read a closer. When is it wrong?
++ The stack is empty, or the top isn't its matching opener :: Either nothing is open, or the wrong type is open.
+- Only when the stack is empty :: "(]" has a non-empty stack, but the types don't match.
+- When the next character is also a closer :: "(())" has two closers in a row and is fine.
+- Never, as long as the counts balance :: Order matters too.
+#step End
+The loop finished with no mismatch. What decides the answer?
++ Whether the stack is empty :: Anything left on the stack never got closed.
+- Always true :: "((" has no mismatches but never closes.
+- Whether the string length is even :: "(]" is even but invalid.
+- Whether the last character is a closer :: "(()" ends with a closer but still has an open bracket.
+#step Big-O
+Time and space?
++ O(n) time, O(n) space :: One pass, and the stack can hold up to n openers.
+- O(n) time, O(1) space :: "((((" fills the stack with n items.
+- O(n²) time, O(1) space :: That's repeatedly deleting "()" pairs from the string.
+- O(log n) time :: You have to read every character.
+#hint
+Which bracket must close first: the one opened earliest or the one opened most recently?
+#hint
+Push each opener. When a closer comes, the top of the stack must be its partner.
+#hint
+Use ArrayDeque<Character>. A neat trick: when you see '(', push ')'. Then a closer is valid exactly when it equals pop().
+#starter
+class Solution {
+    public boolean isValid(String s) {
+        
+    }
+}
+#solution
+class Solution {
+    public boolean isValid(String s) {
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char c : s.toCharArray()) {
+            if (c == '(') {
+                stack.push(')');          // push the closer we now expect
+            } else if (c == '[') {
+                stack.push(']');
+            } else if (c == '{') {
+                stack.push('}');
+            } else if (stack.isEmpty() || stack.pop() != c) {
+                return false;
+            }
+        }
+        return stack.isEmpty();
+    }
+}
+#explain
+The bracket opened most recently must close first, so keep open brackets on a stack. Pushing the expected closer instead of the opener makes the check simple: a closer is valid only if it equals what you pop. At the end, anything left on the stack was never closed.

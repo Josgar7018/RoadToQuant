@@ -1,0 +1,82 @@
+#key lowest-common-ancestor-of-a-binary-search-tree
+#num 235
+#title Lowest Common Ancestor of a Binary Search Tree
+#cat Trees
+#diff Medium
+#pattern Use the binary search tree order to walk toward the split point
+#method lowestCommonAncestor
+#prelude TreeNode
+#compare nodeval
+#complexity O(h) time, O(1) space
+#desc
+You get the `root` of a binary search tree and two of its nodes, `p` and `q`.
+Return their lowest common ancestor: the deepest node that has both p and q below it (a node counts as below itself).
+In the tests, p and q are given by their values. The answer is shown as the node's value.
+#constraints
+2 <= number of nodes <= 10^5
+All values are distinct. p and q are different and both exist in the tree.
+#preview [8,4,12,2,6,10,14], 10, 14
+#race n = number of nodes (balanced tree)
+Find both paths in the whole tree :: n
+Walk down using BST order :: logn
+#examples
+[6,2,8,0,4,7,9,null,null,3,5], 2, 8 => 6
+[6,2,8,0,4,7,9,null,null,3,5], 2, 4 => 2
+[2,1], 2, 1 => 2
+#cases
+[6,2,8,0,4,7,9,null,null,3,5], 3, 5 => 4
+[6,2,8,0,4,7,9,null,null,3,5], 7, 9 => 8
+#step Approach
+What does the binary search tree order let you do?
++ Walk down from the root: if both values are smaller go left, if both are bigger go right, otherwise stop :: The first node where p and q split up (or one of them is the node) is the answer.
+- Find the paths to p and q, then compare them :: That works on any binary tree, but the order makes it simpler. Do you need full paths?
+- Return the root :: The root is a common ancestor, but not always the lowest.
+- Return the parent of p :: q might be far from p.
+#step Stopping
+You're at node n. When is n the answer?
++ When p and q aren't both on the same side of n :: One goes left and one goes right, or one of them is n itself.
+- When n is a leaf :: You'd usually stop well before a leaf.
+- When n.val equals p.val + q.val :: The sum doesn't mean anything here.
+- When both values are smaller than n :: Then they're both in the left subtree, so go left.
+#step Recursion or loop
+Do you need recursion?
++ No, a simple loop works: n = (both smaller) ? n.left : (both bigger) ? n.right : stop :: You only ever take one path down.
+- Yes, you must search both subtrees :: The order tells you which side to take.
+- Yes, with memoization :: There are no repeated subproblems.
+- No, but you need a stack :: One pointer is enough.
+#step Big-O
+Time and space with the loop?
++ O(h) time, O(1) space :: One step per level down a single path.
+- O(n) time, O(n) space :: You never visit both sides.
+- O(log n) time always :: Only if the tree is balanced. A skewed tree has height n.
+- O(n²) time :: Each node is visited at most once.
+#hint
+In a binary search tree, if p and q are both smaller than the current node, which side are they on?
+#hint
+Walk down from the root and stop at the first node where p and q go different ways.
+#hint
+while (true): if both < n.val go left; else if both > n.val go right; else return n.
+#starter
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        
+    }
+}
+#solution
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        TreeNode n = root;
+        while (n != null) {
+            if (p.val < n.val && q.val < n.val) {
+                n = n.left;                    // both on the left
+            } else if (p.val > n.val && q.val > n.val) {
+                n = n.right;                   // both on the right
+            } else {
+                return n;                      // they split here (or one of them is n)
+            }
+        }
+        return null;
+    }
+}
+#explain
+Because of the binary search tree order, comparing values tells you which side each node is on. While both are smaller, go left; while both are bigger, go right. The first node where they split up, or that equals one of them, is the lowest common ancestor.

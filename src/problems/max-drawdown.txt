@@ -1,0 +1,46 @@
+#key max-drawdown
+#num 0
+#title Maximum Drawdown
+#cat Risk & Performance
+#diff Easy
+#pattern Track the running peak
+#method maxDrawdown
+#complexity O(n) time, O(1) space
+#random 0
+#desc
+`values` is an account's value each day. Return the maximum drawdown: the biggest fall from a running peak, as a fraction of that peak (0 if it never falls).
+#constraints
+1 <= values.length <= 10^5
+1 <= values[i] <= 10^9
+#examples
+[100,120,90,130,65] => 0.5
+[100,110,120] => 0.0
+[100,80,90,70] => 0.3
+#cases
+[5] => 0.0
+[10,1,10,1] => 0.9
+[100,50,200,150] => 0.5
+#hint
+Walk left to right, keeping the highest value so far.
+#hint
+At each day, the drawdown is (peak − value) / peak. Keep the biggest.
+#starter
+class Solution {
+    public double maxDrawdown(int[] values) {
+
+    }
+}
+#solution
+class Solution {
+    public double maxDrawdown(int[] values) {
+        double peak = values[0];
+        double worst = 0;
+        for (int v : values) {
+            peak = Math.max(peak, v);
+            worst = Math.max(worst, (peak - v) / peak);
+        }
+        return worst;
+    }
+}
+#explain
+The same idea as Best Time to Buy and Sell Stock, upside down: keep the best price so far and measure today's fall from it.

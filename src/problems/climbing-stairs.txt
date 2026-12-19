@@ -1,0 +1,76 @@
+#key climbing-stairs
+#num 70
+#title Climbing Stairs
+#cat 1-D Dynamic Programming
+#diff Easy
+#pattern ways(n) = ways(n - 1) + ways(n - 2), built from the bottom up
+#method climbStairs
+#complexity O(n) time, O(1) space
+#desc
+A staircase has `n` steps. Each move climbs 1 or 2 steps.
+Return how many different sequences of moves reach the top.
+#constraints
+1 <= n <= 45
+#preview 6
+#race n = number of steps
+Plain recursion (recomputes everything) :: 2^n
+Bottom-up with two variables :: n
+#examples
+2 => 2
+3 => 3
+5 => 8
+#cases
+1 => 1
+10 => 89
+45 => 1836311903
+#step Approach
+How do the ways to reach step n relate to smaller steps?
++ ways(n) = ways(n - 1) + ways(n - 2) :: Your last move was either 1 step (from n - 1) or 2 steps (from n - 2).
+- ways(n) = 2 · ways(n - 1) :: That double counts. Only two kinds of last move exist.
+- ways(n) = n :: For n = 4 there are 5 ways, not 4.
+- ways(n) = ways(n - 1) + 1 :: That only counts sequences that end with a single 2-step move.
+#step Why not plain recursion
+Why is the plain recursive version too slow?
++ It recomputes the same smaller steps over and over, exponentially many times :: ways(n - 2) is computed by both ways(n) and ways(n - 1), and so on down.
+- Recursion is always slow in Java :: Recursion is fine when each subproblem is solved once.
+- Because n can be negative :: n is at least 1.
+- It isn't slow :: Try n = 45: it makes over a billion calls.
+#step Building up
+Which values do you need to keep while building from the bottom?
++ Only the last two :: Each step only looks back two steps.
+- All n values in a list :: That works but uses O(n) space. Two variables are enough.
+- Only the last one :: You need two to add.
+- None, there's a formula you must use :: A formula exists, but the two-variable loop is the expected solution.
+#step Big-O
+Time and space for the two-variable loop?
++ O(n) time, O(1) space :: One loop and two numbers.
+- O(2^n) time :: That's plain recursion without memoization.
+- O(n) time, O(n) space :: That's the array version.
+- O(log n) time :: Possible with matrix powers, but not with this loop.
+#hint
+Think about your very last move. Where could you have been just before it?
+#hint
+ways(1) = 1, ways(2) = 2. What's ways(3)?
+#hint
+Keep a = ways(i - 2) and b = ways(i - 1); loop up to n with (a, b) = (b, a + b).
+#starter
+class Solution {
+    public int climbStairs(int n) {
+        
+    }
+}
+#solution
+class Solution {
+    public int climbStairs(int n) {
+        int a = 1;            // ways to reach step i - 2 (step 0: one way, do nothing)
+        int b = 1;            // ways to reach step i - 1
+        for (int i = 2; i <= n; i++) {
+            int c = a + b;    // last move was 2 steps or 1 step
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+}
+#explain
+The last move is either 1 step or 2 steps, so the ways to reach step n are ways(n - 1) + ways(n - 2). Building up from the bottom with two variables computes each step once. Plain recursion recomputes the same steps exponentially many times.

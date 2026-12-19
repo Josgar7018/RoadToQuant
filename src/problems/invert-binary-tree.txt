@@ -1,0 +1,78 @@
+#key invert-binary-tree
+#num 226
+#title Invert Binary Tree
+#cat Trees
+#diff Easy
+#pattern Recursion: swap children at every node
+#method invertTree
+#prelude TreeNode
+#complexity O(n) time, O(h) space for the recursion (h = height)
+#desc
+You get the `root` of a binary tree.
+Mirror it: swap the left and right child of every node. Return the root.
+#constraints
+0 <= number of nodes <= 100
+-100 <= Node.val <= 100
+#preview [5,3,8,1,4]
+#race n = number of nodes
+Build a mirrored copy :: 2n
+Swap children in place :: n
+#examples
+[4,2,7,1,3,6,9] => [4,7,2,9,6,3,1]
+[2,1,3] => [2,3,1]
+[] => []
+#cases
+[1] => [1]
+[1,2] => [1,null,2]
+#step Approach
+What's the simplest correct plan?
++ At every node, swap its left and right children, then do the same for both subtrees :: Mirroring a tree means mirroring every subtree.
+- Swap only the root's two children :: The grandchildren would still be in their old order.
+- Reverse the level-order list of values :: The shape matters too: values can't just be reshuffled.
+- Swap the values of each node's children :: Swapping values leaves the subtrees under them unswapped.
+#step Base case
+What's the base case?
++ root == null: return null :: An empty tree is already its own mirror.
+- root is a leaf: return null :: A leaf has to be returned as itself, not removed.
+- root.left == null: return root :: Its right subtree might still need inverting.
+- There's no base case :: Without one, the recursion runs into null and crashes.
+#step The swap
+Which code swaps the children correctly?
++ `TreeNode tmp = root.left; root.left = root.right; root.right = tmp;` :: A temporary variable keeps the old left child from being lost.
+- `root.left = root.right; root.right = root.left;` :: After the first line, both children are the old right child.
+- `root.left = invertTree(root.left); root.right = invertTree(root.right);` :: That inverts the subtrees but never swaps them.
+- `root = root.right;` :: That moves your reference. It doesn't change the tree.
+#step Big-O
+Time and space?
++ O(n) time, O(h) space :: Every node is visited once, and the recursion goes h levels deep.
+- O(n log n) time :: There's no sorting or searching.
+- O(n) time, O(1) space :: The recursion stack takes space.
+- O(h) time :: You still visit every node.
+#hint
+If you've already mirrored both subtrees, what's left to do at the root?
+#hint
+Swap root.left and root.right, using a temporary variable.
+#hint
+if (root == null) return null; swap the children; invertTree(root.left); invertTree(root.right); return root.
+#starter
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        
+    }
+}
+#solution
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        if (root == null) {
+            return null;
+        }
+        TreeNode tmp = root.left;      // swap the two children
+        root.left = root.right;
+        root.right = tmp;
+        invertTree(root.left);
+        invertTree(root.right);
+        return root;
+    }
+}
+#explain
+Mirroring a tree means swapping each node's children and mirroring both subtrees. The recursion stops at null. Use a temporary variable for the swap, or you lose one child.
