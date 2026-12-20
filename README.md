@@ -4,6 +4,7 @@ An offline desktop game for quant interview prep, written in plain Java (Swing, 
 
 ![Home screen](docs/screenshots/home.png)
 
+- **192 lessons**: one for every math skill and every coding pattern. Each one is a click-through lesson: the idea, why it works, a worked example one step at a time, the common traps, then your turn
 - **174 math skills** that generate fresh problems every time, with typed answers checked by value and a worked solution after each one
 - **All 75 Blind 75 problems** with a built-in Java editor and a judge that runs examples, edge cases, random tests and a timing test, like LeetCode
 - **Step-by-step animations** of every coding solution: the array, list, tree or graph changes on screen while the line of code that does it lights up
@@ -48,6 +49,25 @@ On Windows, use `bin;src` instead of `bin:src`.
 **Or** download `RoadToQuant.jar` from the Releases page and double-click it (or run `java -jar RoadToQuant.jar`).
 
 ## How it works
+
+### Lessons
+
+Every skill starts with a short lesson (about 2 to 4 minutes). Click through it with Enter, or the arrow keys:
+
+1. **The idea**: what it is and what to do.
+2. **Why it works**: the reasoning in a few lines.
+3. **The method**: the steps.
+4. **Worked example**: a real problem solved one step at a time. The numbers come from the same generator as the practice problems, so they're always right. Press N for another example.
+5. **Watch out**: the common mistakes.
+6. **Your turn**: one problem with help allowed (a miss here doesn't count against you), then a practice set.
+
+![A lesson's worked example](docs/screenshots/lesson-math.png)
+
+A lesson opens by itself the first time you start a skill. After that it's the **Lesson** tag on each skill in the map (or K). If you miss a problem, a **Lesson (K)** button shows up, and the lesson's last page brings you back to that same problem. Exams and mock interviews have no lessons, on purpose.
+
+The coding section has a **Java for interviews** lesson (HashMap, ArrayDeque, PriorityQueue, sorting with comparators, StringBuilder) and a lesson for each of the 17 patterns. Each pattern lesson covers when to reach for it, why it's fast, a code template you step through line by line, the common traps, and the problems that use it. The templates solve similar problems that aren't in the Blind 75, so they don't spoil any. Pattern lessons open the first time you start a problem in that pattern; after that use K on the coding map (J for the Java lesson) or the **Lesson** button on a problem.
+
+![A coding pattern lesson](docs/screenshots/lesson-coding.png)
 
 ### Skill trees and bosses
 
@@ -136,7 +156,7 @@ For each problem you read it, write a real Java solution in the game's editor, t
 
 XP comes from learning, not grinding: solving first try, clean recalls, boss exams, passing mock interviews and remembering due reviews. Right answers in a row build a combo (×1.5 at 3, ×2 at 6, ×3 at 10), and every Accepted solution spins a bonus multiplier up to ×5.
 
-Ranks are a career ladder: Applicant, Intern, Analyst, Junior Quant, Quant, Senior Quant, Portfolio Manager, Partner. A daily goal of 250 XP keeps a streak going. There are 61 badges, personal records and 6 editor themes that unlock as you level up. Every 50 minutes you get a short break reminder, and after 3 hours in a day the game suggests wrapping up.
+Ranks are a career ladder: Applicant, Intern, Analyst, Junior Quant, Quant, Senior Quant, Portfolio Manager, Partner. A daily goal of 250 XP keeps a streak going. There are 63 badges, personal records and 6 editor themes that unlock as you level up. Every 50 minutes you get a short break reminder, and after 3 hours in a day the game suggests wrapping up.
 
 ## Your progress
 
@@ -147,6 +167,7 @@ Everything saves automatically in `~/.roadtoquant/` in your home folder (`progre
 ```
 src/roadToQuant/   the game (App.java is the entry point)
 src/problems/      the 75 coding problems, the 17 math code tasks, and the Blitz bugs
+src/lessons/       the lessons, one plain text file per section (format at the top of Lessons.java)
 src/*.wav          music and sound effects
 src/cheatsheet.png the Java cheat sheet (replace it to use your own)
 docs/screenshots/  the pictures in this README
@@ -171,10 +192,11 @@ A tour of the main files, if you want to read the code:
 | `Gen.java`, `Gen2.java` | Random tests and the big timing test for each coding problem |
 | `Trace.java`, `Tracers*.java`, `Viz.java`, `WatchPanel.java` | The animated walkthroughs |
 | `Blitz.java`, `Mutate.java` | Code Blitz questions and the believable bugs they use |
+| `Lessons.java`, `LessonScreen.java` | Loading the lessons from `src/lessons/` and the click-through lesson screen |
 | `Rewards.java`, `Fx.java` | XP, badges and the visual effects |
 
 Each coding problem is a plain text file in `src/problems/`. The format is described at the top of `Problem.java`: description, constraints, examples, extra test cases, hints, starter code, reference solution and an explanation. The reference solution is what your answers are compared against.
 
 ## Content
 
-All problem write-ups, puzzles, worked solutions, sounds and music are original. Problem titles match LeetCode's so you can find them there too.
+All lessons, problem write-ups, puzzles, worked solutions, sounds and music are original. Problem titles match LeetCode's so you can find them there too.

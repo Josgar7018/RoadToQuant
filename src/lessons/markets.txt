@@ -1,0 +1,232 @@
+# Markets & options lessons.
+
+@@ markets.returns.ret
+idea:
+Simple return: $\frac{P_1 - P_0}{P_0}$. Log return: $\ln\frac{P_1}{P_0}$. They're close for small moves; log returns **add over time**.
+why:
+Over two periods, log returns add: $\ln\frac{P_2}{P_0} = \ln\frac{P_1}{P_0} + \ln\frac{P_2}{P_1}$. Simple returns multiply instead: $(1 + r_1)(1 + r_2) - 1$.
+steps:
+- Simple return: change ÷ starting price.
+- Log return: $\ln$(end ÷ start).
+mistakes:
+- Dividing by the end price.
+- Expecting +10% then −10% to cancel: it doesn't (that's $0.99$).
+
+@@ markets.returns.comp
+idea:
+Compounding $m$ times a year at rate $r$ for $t$ years: $P(1 + \frac{r}{m})^{mt}$. Continuously: $Pe^{rt}$.
+why:
+Interest earns interest. As $m \to \infty$, $(1 + \frac{r}{m})^{m} \to e^r$.
+steps:
+- Pick the formula: yearly, $m$ times, or continuous.
+- Plug in and compute.
+mistakes:
+- Using percents: 4% is 0.04.
+- Forgetting the $m$ in both places: rate per period is $r/m$, number of periods $mt$.
+
+@@ markets.returns.pv
+idea:
+**Present value**: money later is worth less now. $PV = \frac{FV}{(1 + r)^t}$ (yearly) or $FV e^{-rt}$ (continuous).
+why:
+\$1,953 invested at 10% grows to \$2,600 in 3 years, so \$2,600 in 3 years is worth \$1,953 today. Discounting is compounding backwards.
+steps:
+- Identify the future amount, rate and time.
+- Divide by the growth factor.
+mistakes:
+- Multiplying instead of dividing.
+
+@@ markets.bets.ev
+idea:
+A **fair price** is the expected payoff: sum of (payoff × probability). Pay less and you profit on average.
+why:
+Over many trades, the average payoff approaches the expectation. The fair price is where neither side has an edge.
+steps:
+- List the payoffs and their probabilities (use $P(\max \le k) = (k/6)^n$ for the max of dice).
+- Multiply and add.
+mistakes:
+- Pricing at the most likely payoff instead of the average.
+
+@@ markets.bets.kelly
+idea:
+**Kelly** bet fraction for a bet paying $b$ to 1 with win chance $p$: $f^* = p - \frac{1 - p}{b}$. If it's 0 or negative, don't bet.
+why:
+Kelly maximizes the long-run growth rate of your bankroll. Bet more and the losses compound; bet less and you grow slowly.
+steps:
+- Identify $p$ and the odds $b$.
+- Compute $p - \frac{1 - p}{b}$.
+mistakes:
+- Betting when the edge is negative.
+- Full Kelly is aggressive: traders often bet half of it.
+
+@@ markets.bets.seq
+idea:
+Gains and losses **multiply**: +10% then −10% leaves $1.1 \times 0.9 = 0.99$. Repeated $n$ times: $0.99^n$.
+why:
+The −10% applies to the bigger number. That's volatility drag: the same average return with more swing grows slower.
+steps:
+- Turn each move into a factor ($1 + r$).
+- Multiply all the factors.
+mistakes:
+- Adding the percents.
+
+@@ markets.mm.quote
+idea:
+**Making a market**: estimate the fair value, then quote a bid below and an ask above it, with the given width centered on fair.
+why:
+You buy at the bid and sell at the ask. Centering on fair value means you earn the half-spread whichever side trades.
+steps:
+- Compute the fair value (the expectation).
+- Bid = fair − half the width; ask = fair + half the width.
+mistakes:
+- Centering on the most likely outcome instead of the average.
+
+@@ markets.mm.book
+idea:
+**Mid** = $\frac{\text{bid} + \text{ask}}{2}$. **Spread** = ask − bid. Buying at the ask and marking at mid costs half the spread per share.
+why:
+The mid is the best guess of fair value. Crossing the spread to trade right now costs you the distance from mid.
+steps:
+- Mid: average of bid and ask.
+- Spread: ask minus bid.
+- P&L of crossing: shares × (mid − price paid).
+mistakes:
+- Forgetting the sign: buying at the ask is a loss marked at mid.
+
+@@ markets.mm.pnl
+idea:
+P&L = realized (closed trades) + unrealized (open position marked at the current price). Position = shares bought − shares sold.
+why:
+Bought 100 at 104 and sold 100 at 108: you locked in $4 \times 100$. With nothing left open, today's price doesn't matter.
+steps:
+- Position: net shares still held.
+- P&L: realized gains plus the open position marked to market.
+mistakes:
+- Marking a closed position to the current price.
+
+@@ markets.opt.payoff
+idea:
+At expiry: a call pays $\max(S - K, 0)$, a put pays $\max(K - S, 0)$. Short positions pay the negative.
+why:
+A call is the right to buy at $K$: worth using only if the stock is above $K$. A put is the right to sell at $K$.
+steps:
+- Call: $\max(S - K, 0)$. Put: $\max(K - S, 0)$.
+- Flip the sign if you're short.
+mistakes:
+- Negative payoffs for long options: the worst case is 0 (you don't exercise).
+
+@@ markets.opt.profit
+idea:
+Profit = payoff − premium paid. **Breakeven**: call at $K + \text{premium}$, put at $K - \text{premium}$.
+why:
+The option has to pay back what you paid for it before you make money.
+steps:
+- Breakeven: strike plus (call) or minus (put) the premium.
+- Profit at a price: payoff there minus the premium.
+mistakes:
+- Adding the premium for a put's breakeven: it's subtracted.
+
+@@ markets.opt.value
+idea:
+Option price = **intrinsic value** + **time value**. Intrinsic is the payoff if exercised now; time value is the rest.
+why:
+Before expiry the stock can still move, so even an out-of-the-money option has value. That extra is time value, and it decays to 0 at expiry.
+steps:
+- Intrinsic: $\max(S - K, 0)$ for a call, $\max(K - S, 0)$ for a put.
+- Time value: price − intrinsic.
+mistakes:
+- A negative intrinsic value: it's at least 0.
+
+@@ markets.risk.sharpe
+idea:
+**Sharpe ratio** = average excess return ÷ volatility. To annualize daily Sharpe, multiply by $\sqrt{252}$.
+why:
+Over a year, the mean grows like 252 but the volatility like $\sqrt{252}$, so their ratio grows like $\sqrt{252} \approx 15.9$.
+steps:
+- Compute the Sharpe for one period.
+- Multiply by $\sqrt{\text{periods per year}}$.
+mistakes:
+- Multiplying by 252 instead of $\sqrt{252}$.
+
+@@ markets.risk.var
+idea:
+**Value at risk** (normal, mean 0): the loss you won't exceed with a given confidence. 95% one-day VaR $= 1.645 \times \sigma \times$ position.
+why:
+5% of a normal lies below $-1.645$ SDs, so 95% of days lose less than that.
+steps:
+- Daily dollar volatility: position × daily vol.
+- Multiply by 1.645 (95%) or 2.326 (99%).
+mistakes:
+- Using 1.96: that's for two tails. VaR looks at one tail.
+
+@@ markets.risk.dd
+idea:
+**Max drawdown**: the biggest fall from a running peak, as a fraction of that peak.
+why:
+It measures the worst losing stretch an investor would have lived through, which is what makes people quit a strategy.
+steps:
+- Track the running peak.
+- At each point, drawdown = (peak − value) / peak.
+- Take the largest.
+mistakes:
+- Measuring from the very first value instead of the running peak.
+
+@@ markets.parity.solve
+idea:
+**Put-call parity** (European): $C - P = S - Ke^{-rT}$. Given three of the prices, solve for the fourth.
+why:
+A long call plus a short put pays $S - K$ at expiry, exactly like owning the stock and owing $K$. Same payoff, same price.
+steps:
+- Discount the strike: $Ke^{-rT}$.
+- Rearrange $C - P = S - Ke^{-rT}$ for the missing price.
+mistakes:
+- Forgetting to discount the strike when rates aren't 0.
+
+@@ markets.parity.arb
+idea:
+If parity fails, **buy the cheap side and sell the expensive side**. With no rates: compare $C - P$ with $S - K$.
+why:
+Both sides pay the same at expiry, so the price gap is locked in today, risk-free.
+steps:
+- Compute $C - P$ and $S - K$.
+- If $C - P$ is too big: sell the call, buy the put, buy the stock. Too small: the reverse.
+- Profit per share = the gap.
+mistakes:
+- Mixing up the directions: you always sell what's overpriced.
+
+@@ markets.pricing.binom
+idea:
+One-step binomial: the **risk-neutral** up chance is $q = \frac{S_0 - S_d}{S_u - S_d}$ (no rates). The option's price is its expected
+payoff under $q$.
+why:
+You can copy the option with stock and cash. That copy's cost doesn't depend on the real up chance, only on $q$, the chance that makes the stock fair.
+steps:
+- Risk-neutral probability $q$.
+- Price: $q \times$ up payoff $+ (1 - q) \times$ down payoff.
+mistakes:
+- Using the real-world probability.
+
+@@ markets.pricing.bs
+idea:
+**Black-Scholes** call: $C = S\Phi(d_1) - Ke^{-rT}\Phi(d_2)$, with $d_1 = \frac{\ln(S/K) + (r + \sigma^2/2)T}{\sigma\sqrt{T}}$ and
+$d_2 = d_1 - \sigma\sqrt{T}$.
+why:
+It's the binomial model with infinitely many tiny steps. $\Phi(d_2)$ is the risk-neutral chance the call finishes in the money.
+steps:
+- Compute $d_1$.
+- Compute $d_2 = d_1 - \sigma\sqrt{T}$.
+- Plug into $S\Phi(d_1) - Ke^{-rT}\Phi(d_2)$.
+mistakes:
+- Forgetting the $\frac{\sigma^2}{2}$ term in $d_1$.
+- Using $\sigma$ instead of $\sigma\sqrt{T}$.
+
+@@ markets.pricing.greeks
+idea:
+**Delta**: price change per \$1 in the stock (0 to 1 for calls). **Gamma**: how fast delta changes; highest at the money near expiry.
+**Theta**: time decay. **Vega**: sensitivity to volatility; highest at the money with lots of time left.
+why:
+Near expiry an at-the-money option flips between "worth something" and "worth nothing" over a tiny price range, so delta swings fast: big gamma.
+steps:
+- Identify which Greek the question is about.
+- Think about where the payoff kink is, and how much time is left.
+mistakes:
+- Thinking deep in-the-money options have big gamma: they act like stock (delta near 1, gamma near 0).

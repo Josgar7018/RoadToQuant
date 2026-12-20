@@ -27,6 +27,8 @@ final class CodeView extends JComponent {
 	private String[] lines = new String[0];
 	private boolean hidden;
 	private int line = -1;
+	private int span;
+	private String title = "Solution";
 	private double shown = -1;
 	private double offset;
 	private double offsetTarget;
@@ -57,17 +59,32 @@ final class CodeView extends JComponent {
 
 	void setLine(int l)
 	{
-		if (l == line)
+		if (l == line && span == 0)
 		{
 			return;
 		}
 		line = l;
+		span = 0;
 		manual = false;
 		if (shown < 0)
 		{
 			shown = l;
 		}
 		wake();
+	}
+
+	void setTitle(String t)
+	{
+		title = t;
+		repaint();
+	}
+
+	/** Lights up lines a to b (0-based, inclusive). */
+	void setRange(int a, int b)
+	{
+		setLine(a);
+		span = Math.max(0, b - a);
+		repaint();
 	}
 
 	private int lineH()
@@ -185,6 +202,10 @@ final class CodeView extends JComponent {
 		{
 			double y = top() + rowOf(shown) * lineH() - offset;
 			int hh = lineH() * (line >= 0 ? rowsOf(line) : 1);
+			if (line >= 0 && span > 0 && line < lines.length)
+			{
+				hh = lineH() * (rowStart[Math.min(lines.length, line + span + 1)] - rowStart[line]);
+			}
 			g.setColor(new Color(Theme.GLOW.getRed(), Theme.GLOW.getGreen(), Theme.GLOW.getBlue(), 46));
 			g.fillRoundRect(4, (int) y - 2, W - 8, hh, 8, 8);
 			g.setColor(Theme.GLOW);
@@ -228,7 +249,7 @@ final class CodeView extends JComponent {
 		g.fillRect(0, 0, W, top() - 6);
 		g.setFont(Theme.font(13, true));
 		g.setColor(Theme.MUTED);
-		g.drawString(hidden ? "Solution  (hidden until you solve it)" : "Solution", 12, 24);
+		g.drawString(hidden ? title + "  (hidden until you solve it)" : title, 12, 24);
 		g.setColor(Theme.LINE);
 		g.fillRect(0, top() - 7, W, 1);
 		g.dispose();

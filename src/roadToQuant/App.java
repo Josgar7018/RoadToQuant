@@ -20,7 +20,7 @@ import javax.swing.Timer;
  */
 public final class App {
 
-	public static final String TITLE = "Road to Quant 2.2";
+	public static final String TITLE = "Road to Quant 2.3";
 
 	private final JFrame frame;
 	private final JPanel host;
@@ -327,6 +327,88 @@ public final class App {
 	}
 
 	/** Practice a skill (a set of problems), or a speed round for Quick Maths. */
+	/** Starting a skill from the map: its lesson comes first the first time. */
+	void startSkill(Course.Skill k)
+	{
+		Lessons.Lesson l = Lessons.forSkill(k);
+		if (l != null && !mastery.lessonsSeen.contains(l.id))
+		{
+			lesson(k);
+			return;
+		}
+		practice(k);
+	}
+
+	/** A skill's lesson, from the map (Esc goes back to the map). */
+	void lesson(Course.Skill k)
+	{
+		Lessons.Lesson l = Lessons.forSkill(k);
+		if (l == null)
+		{
+			practice(k);
+			return;
+		}
+		show(new LessonScreen(this, l, k, null, () -> showSection(k.topic.section, k.topic), null));
+	}
+
+	/** A skill's lesson in the middle of a problem: the last page goes back to that same problem. */
+	void lessonDuring(Course.Skill k, Screen problem)
+	{
+		Lessons.Lesson l = Lessons.forSkill(k);
+		if (l == null)
+		{
+			return;
+		}
+		Runnable back = () -> show(problem);
+		show(new LessonScreen(this, l, k, null, back, back));
+	}
+
+	/** A coding pattern's lesson (or "java" for the toolkit). Esc goes to the coding map. */
+	void codingLesson(String category)
+	{
+		Lessons.Lesson l = "java".equals(category) ? Lessons.of(Lessons.JAVA) : Lessons.forCategory(category);
+		if (l == null)
+		{
+			return;
+		}
+		show(new LessonScreen(this, l, null, "java".equals(category) ? null : category, this::showMap, null));
+	}
+
+	/** A pattern's lesson from inside a problem: Esc and the last page go back to that problem. */
+	void codingLessonDuring(String category, Screen problem)
+	{
+		Lessons.Lesson l = Lessons.forCategory(category);
+		if (l == null)
+		{
+			return;
+		}
+		show(new LessonScreen(this, l, null, category, () -> show(problem), () -> show(problem)));
+	}
+
+	/**
+	 * Opening a coding problem from the map, list or "Next up": the Java toolkit lesson comes first the first time,
+	 * then each pattern's lesson the first time you open one of its problems.
+	 */
+	void startProblem(Problem p, boolean recall)
+	{
+		if (p.num > 0 && !recall)
+		{
+			Lessons.Lesson java = Lessons.of(Lessons.JAVA);
+			if (java != null && !mastery.lessonsSeen.contains(java.id))
+			{
+				show(new LessonScreen(this, java, null, null, () -> startProblem(p, recall), null));
+				return;
+			}
+			Lessons.Lesson l = Lessons.forCategory(p.category);
+			if (l != null && !mastery.lessonsSeen.contains(l.id))
+			{
+				show(new LessonScreen(this, l, null, p.category, this::showMap, null));
+				return;
+			}
+		}
+		openProblem(p, recall);
+	}
+
 	void practice(Course.Skill k)
 	{
 		if (k.speed())
@@ -416,7 +498,7 @@ public final class App {
 	void openNext()
 	{
 		Progress.Next n = progress.next(ProblemBank.roadmap());
-		openProblem(n.problem, n.recall);
+		startProblem(n.problem, n.recall);
 	}
 
 	void toggleSound()

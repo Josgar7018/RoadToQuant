@@ -1,0 +1,849 @@
+# Coding lessons: the Java toolkit, then one per Blind 75 pattern. Each template is a small, complete example of the
+# pattern on a problem that is NOT one of the 75 (so the lessons don't spoil them). The tests compile every template.
+
+@@ coding:java
+title: Java for interviews
+idea:
+Interview problems lean on a small toolkit: **HashMap** and **HashSet** for instant lookups, **ArrayList** for growing lists,
+**ArrayDeque** as a stack or a queue, **PriorityQueue** as a heap, **Arrays.sort** with a comparator, and **StringBuilder** for
+building strings. Knowing these cold saves minutes in every problem.
+signals:
+- "Have I seen this before?" or "how many times?": a HashSet or HashMap.
+- Last in, first out (undo, matching brackets): ArrayDeque as a stack.
+- First in, first out (BFS, levels): ArrayDeque as a queue.
+- "Smallest/largest so far", "top k": a PriorityQueue.
+why:
+Lookups in a hash table take $O(1)$ on average instead of scanning a list in $O(n)$. That one change turns many $O(n^2)$ brute
+forces into $O(n)$ solutions.
+complexity:
+HashMap/HashSet get, put, contains: $O(1)$ average. ArrayDeque push, pop, offer, poll: $O(1)$. PriorityQueue offer, poll: $O(\log n)$,
+peek $O(1)$. Arrays.sort: $O(n \log n)$.
+template:
+```
+class Toolkit {
+    void demo(int[] nums, String s) {
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int x : nums) count.put(x, count.getOrDefault(x, 0) + 1);
+        Set<Integer> seen = new HashSet<>();
+        boolean isNew = seen.add(7);              // false if 7 was already there
+
+        List<Integer> list = new ArrayList<>();
+        list.add(5);
+        int first = list.get(0);
+
+        Deque<Integer> stack = new ArrayDeque<>();
+        stack.push(1);
+        int top = stack.pop();
+        Deque<Integer> queue = new ArrayDeque<>();
+        queue.offer(1);
+        int front = queue.poll();
+
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+
+        int[][] intervals = { { 1, 3 }, { 0, 2 } };
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(s.charAt(0)).append('#');
+        String built = sb.toString();
+        int letter = s.charAt(0) - 'a';           // 'a'..'z' -> 0..25
+        int[] freq = new int[26];
+        long big = (long) Integer.MAX_VALUE + 1;   // avoid int overflow
+    }
+}
+```
+walk:
+- 3-4: Count how often each number appears. getOrDefault(x, 0) handles the first time you see x.
+- 5-6: A HashSet answers "seen it before?" in O(1). add returns false if it was already there, which doubles as a duplicate check.
+- 8-10: ArrayList: a growable array. get(i) is O(1).
+- 12-14: ArrayDeque as a stack: push and pop work on the same end (last in, first out). Don't use the old Stack class.
+- 15-17: ArrayDeque as a queue: offer adds at the back, poll takes from the front (first in, first out). This is what BFS uses.
+- 19-20: PriorityQueue is a min-heap: poll() returns the smallest. Pass Collections.reverseOrder() for a max-heap.
+- 22-23: Sort arrays of pairs with a comparator. Integer.compare avoids overflow bugs that a - b can cause.
+- 25-27: StringBuilder appends in O(1); adding Strings with + in a loop copies the whole string every time.
+- 28-29: Characters are numbers: c - 'a' maps letters to 0..25, so an int[26] works as a fast letter counter.
+- 30: Sums can overflow int (max about 2.1 billion). Use long when values can get big.
+mistakes:
+- Comparing Integer objects with ==: use .equals (or compare ints). == only works for small values.
+- Using a + b in a comparator: it can overflow. Use Integer.compare(a, b).
+- Removing from a list while looping over it with for-each: it throws. Loop by index or collect what to remove.
+
+@@ coding:Arrays & Hashing
+idea:
+Most array problems have an $O(n^2)$ brute force that compares every pair. **Hashing** fixes that: walk the array once and keep
+what you've seen in a HashSet or HashMap, so each "have I seen…?" question is $O(1)$.
+signals:
+- "Duplicate", "seen before", "pair that sums to": a set or a map of what you've passed.
+- "How many times", "most frequent", "group by": a map from key to count or to a list.
+- Grouping things that are "the same" (anagrams): build a key (sorted letters, a count signature) and map key → group.
+why:
+Instead of looking back over everything for each element ($n$ looks of size $n$), you ask a hash table, which answers in constant
+time on average. One pass, $O(n)$.
+complexity:
+Time $O(n)$ for one pass with $O(1)$ lookups. Space $O(n)$ for the set or map: you trade memory for speed.
+template:
+```
+class Solution {
+    // The first number that appears twice (or -1).
+    public int firstRepeat(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int x : nums) {
+            if (seen.contains(x)) {
+                return x;
+            }
+            seen.add(x);
+        }
+        return -1;
+    }
+
+    // How many times the most common number appears.
+    public int maxFrequency(int[] nums) {
+        Map<Integer, Integer> count = new HashMap<>();
+        int best = 0;
+        for (int x : nums) {
+            int c = count.getOrDefault(x, 0) + 1;
+            count.put(x, c);
+            best = Math.max(best, c);
+        }
+        return best;
+    }
+}
+```
+walk:
+- 4: The set remembers every number passed so far.
+- 5-8: Before adding x, ask the set: if it's already there, x is the first repeat. One O(1) question replaces a scan back over the array.
+- 9: Otherwise remember x and keep going.
+- 16: For counting, map each number to how many times it's appeared.
+- 18-21: getOrDefault returns 0 the first time; update the count and the running best in the same pass.
+mistakes:
+- Checking the set after adding x: then every number looks like a repeat.
+- Sorting first ($O(n \log n)$) when a hash set gives $O(n)$.
+- Using a String key built with + in a loop: use a StringBuilder or a sorted char array.
+
+@@ coding:Two Pointers
+idea:
+Put one pointer at each end of a **sorted** array (or a string) and move them toward each other. Each step discards
+one element for good, so the whole search is one pass.
+signals:
+- The input is sorted, or sorting doesn't hurt.
+- "Pair", "triplet", "closest sum", "palindrome", "container".
+- You'd otherwise check every pair.
+why:
+In a sorted array, if left + right is too small, the left element can't work with anything (every other partner is smaller
+than right), so move left. Too big: move right. Each move rules out a whole row of pairs.
+complexity:
+Time $O(n)$ after sorting ($O(n \log n)$ if you have to sort). Space $O(1)$.
+template:
+```
+class Solution {
+    // Sorted array: are there two numbers that add up to target?
+    public boolean hasPairWithSum(int[] sorted, int target) {
+        int left = 0;
+        int right = sorted.length - 1;
+        while (left < right) {
+            int sum = sorted[left] + sorted[right];
+            if (sum == target) {
+                return true;
+            } else if (sum < target) {
+                left++;          // need bigger: the smallest one can't work
+            } else {
+                right--;         // need smaller: the biggest one can't work
+            }
+        }
+        return false;
+    }
+}
+```
+walk:
+- 4-5: Start at both ends.
+- 6: Stop when they meet: every pair has been ruled in or out.
+- 7-9: Check the current pair.
+- 10-11: Too small: moving right inward would only make it smaller, so move left up.
+- 12-13: Too big: move right down.
+mistakes:
+- Using two pointers on unsorted data: the "move the smaller side" logic needs sorting.
+- Skipping duplicates wrong in triplet problems: skip equal neighbors after using a value, not before.
+- while (left <= right) lets a single element pair with itself.
+
+@@ coding:Sliding Window
+idea:
+For "best contiguous subarray/substring" problems, keep a **window** $[left, right]$. Grow it by moving $right$; when it breaks
+the rule, **shrink it from the left** until it's valid again. Track the best window as you go.
+signals:
+- "Longest/shortest substring or subarray" with some condition.
+- "At most k", "without repeating", "contains all of".
+- Contiguous: the elements must be next to each other.
+why:
+Every element enters the window once (when $right$ passes it) and leaves at most once (when $left$ passes it), so it's $O(n)$
+instead of checking all $O(n^2)$ subarrays.
+complexity:
+Time $O(n)$: each pointer only moves forward. Space $O(1)$, or $O(k)$ for a map of what's in the window.
+template:
+```
+class Solution {
+    // Nonnegative numbers: the longest subarray with sum <= k.
+    public int longestAtMost(int[] nums, int k) {
+        int left = 0;
+        int sum = 0;
+        int best = 0;
+        for (int right = 0; right < nums.length; right++) {
+            sum += nums[right];                 // grow the window
+            while (sum > k && left <= right) {
+                sum -= nums[left];              // shrink from the left
+                left++;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+```
+walk:
+- 4-6: The window starts empty; sum tracks what's inside it.
+- 7-8: Each step adds one new element on the right.
+- 9-12: While the window breaks the rule, drop elements from the left. With nonnegative numbers, shrinking always lowers the sum.
+- 13: Now the window is valid; record its length (right − left + 1).
+mistakes:
+- Recording the best before shrinking: the window might be invalid.
+- Off-by-one in the length: it's right − left + 1.
+- Using a sliding window with negative numbers in a sum problem: shrinking may not help (use prefix sums instead).
+
+@@ coding:Stack
+idea:
+A **stack** remembers things in last-in-first-out order: perfect for matching (brackets), undo, and "the most recent
+unresolved item". A **monotonic stack** keeps its items in order to answer "next greater element" in one pass.
+signals:
+- Matching pairs: brackets, tags, parentheses.
+- "Next greater/smaller element", "how many days until warmer".
+- Evaluating expressions, undo history, nested structures.
+why:
+Each element is pushed once and popped at most once, so even though there's a loop inside a loop, the total work is $O(n)$.
+complexity:
+Time $O(n)$. Space $O(n)$ for the stack.
+template:
+```
+class Solution {
+    // For each element, the next element to its right that's bigger (or -1).
+    public int[] nextGreater(int[] nums) {
+        int[] answer = new int[nums.length];
+        Arrays.fill(answer, -1);
+        Deque<Integer> stack = new ArrayDeque<>();   // indexes still waiting
+        for (int i = 0; i < nums.length; i++) {
+            while (!stack.isEmpty() && nums[stack.peek()] < nums[i]) {
+                answer[stack.pop()] = nums[i];       // nums[i] is their answer
+            }
+            stack.push(i);
+        }
+        return answer;
+    }
+}
+```
+walk:
+- 4-5: Default answer is −1 (no bigger element to the right).
+- 6: The stack holds indexes that haven't found their bigger element yet. Their values go down from bottom to top.
+- 8-10: The new number answers every waiting smaller number on top of the stack. Pop them and record it.
+- 11: Then it waits for its own answer.
+mistakes:
+- Pushing values when you need positions: push indexes, and look up values with nums[index].
+- Calling pop or peek on an empty stack: check isEmpty first.
+
+@@ coding:Binary Search
+idea:
+On sorted data (or any yes/no condition that flips once), cut the search range **in half** each step. Keep the invariant
+straight: what's true about everything left of $lo$ and right of $hi$.
+signals:
+- Sorted input, or "rotated sorted".
+- "Find the first/last position where…", "minimum that satisfies…".
+- $n$ up to $10^9$ or "$O(\log n)$ required".
+why:
+Each comparison throws away half of what's left: $2^{30}$ is about a billion, so 30 steps search a billion items.
+complexity:
+Time $O(\log n)$. Space $O(1)$.
+template:
+```
+class Solution {
+    // The first index whose value is >= target (nums.length if none).
+    public int lowerBound(int[] nums, int target) {
+        int lo = 0;
+        int hi = nums.length;               // the answer is in [lo, hi]
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;   // no overflow
+            if (nums[mid] < target) {
+                lo = mid + 1;               // mid is too small: answer is right of it
+            } else {
+                hi = mid;                   // mid might be the answer: keep it
+            }
+        }
+        return lo;
+    }
+}
+```
+walk:
+- 4-5: The answer is somewhere in [lo, hi]. hi = length covers "no such element".
+- 6: Loop until the range is a single spot.
+- 7: The midpoint, written so lo + hi can't overflow.
+- 8-9: Too small: everything up to mid is out.
+- 10-11: Big enough: mid could be the first one, so keep it in range.
+- 14: lo and hi meet at the first index that's >= target.
+mistakes:
+- Infinite loops from lo = mid: with lo < hi, always move lo to mid + 1.
+- (lo + hi) / 2 can overflow for huge indexes; use lo + (hi − lo) / 2.
+- Mixing styles: pick one invariant (here [lo, hi) style) and stick to it.
+
+@@ coding:Linked List
+idea:
+Linked list problems are pointer bookkeeping. Three tools cover most of them: a **dummy head** (so the first node isn't a special case),
+**fast and slow pointers** (middle, cycles, nth from the end), and careful **re-linking** (save next before you overwrite it).
+signals:
+- "Middle", "cycle", "nth from the end": fast/slow pointers.
+- "Merge", "remove", "insert": a dummy head node.
+- "Reverse", "reorder": re-link in place, saving next first.
+why:
+Fast moves two steps for slow's one, so when fast reaches the end, slow is halfway. If there's a cycle, fast laps slow and they meet.
+complexity:
+Time $O(n)$. Space $O(1)$: you only move pointers.
+template:
+```
+class Solution {
+    // The middle node (the second middle if there are two).
+    public ListNode middle(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;          // one step
+            fast = fast.next.next;     // two steps
+        }
+        return slow;
+    }
+
+    // Remove every node with value val.
+    public ListNode removeAll(ListNode head, int val) {
+        ListNode dummy = new ListNode(0, head);
+        ListNode cur = dummy;
+        while (cur.next != null) {
+            if (cur.next.val == val) {
+                cur.next = cur.next.next;   // skip it
+            } else {
+                cur = cur.next;
+            }
+        }
+        return dummy.next;
+    }
+}
+```
+walk:
+- 4-5: Both pointers start at the head.
+- 6: Check fast and fast.next before jumping two steps, so you never dereference null.
+- 7-8: Slow moves one step, fast two. When fast falls off the end, slow is in the middle.
+- 15-16: A dummy node in front of the head means removing the first node is no different from removing any other.
+- 17-23: Look one node ahead: to remove cur.next, point cur past it. Only advance when you didn't remove.
+- 24: The real head is whatever follows the dummy.
+mistakes:
+- Losing the rest of the list: save next before changing a node's next pointer.
+- Returning head instead of dummy.next after removals (the old head may be gone).
+- Null checks in the wrong order: check fast != null before fast.next.
+
+@@ coding:Trees
+idea:
+Most tree problems are **recursion**: solve the left subtree, solve the right subtree, combine at the node. The base case is
+the empty tree (null). For "by level" questions, use **BFS** with a queue.
+signals:
+- Depth, height, sums, paths, "is it balanced/valid/the same": DFS recursion.
+- "Level by level", "each row", "closest to the root": BFS with a queue.
+- Binary search tree: left < node < right lets you go only one way.
+why:
+A tree is a node plus two smaller trees, so a function that works on smaller trees works on the whole thing. Each node is visited once.
+complexity:
+Time $O(n)$ (each node once). Space $O(h)$ for the recursion, where $h$ is the height ($O(\log n)$ balanced, $O(n)$ worst case); BFS uses $O(\text{width})$.
+template:
+```
+class Solution {
+    // DFS: the sum of all the values in the tree.
+    public int sum(TreeNode root) {
+        if (root == null) {
+            return 0;                                    // empty tree
+        }
+        return root.val + sum(root.left) + sum(root.right);
+    }
+
+    // BFS: the largest value in each row, top to bottom.
+    public List<Integer> rowMax(TreeNode root) {
+        List<Integer> out = new ArrayList<>();
+        Deque<TreeNode> queue = new ArrayDeque<>();
+        if (root != null) queue.offer(root);
+        while (!queue.isEmpty()) {
+            int size = queue.size();                     // nodes in this row
+            int best = Integer.MIN_VALUE;
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                best = Math.max(best, node.val);
+                if (node.left != null) queue.offer(node.left);
+                if (node.right != null) queue.offer(node.right);
+            }
+            out.add(best);
+        }
+        return out;
+    }
+}
+```
+walk:
+- 4-6: Base case: an empty tree adds nothing.
+- 7: Trust the recursion: get each subtree's answer, then combine with the node's own value.
+- 12-14: BFS starts with the root in a queue.
+- 15-16: Freeze the queue's size: exactly that many nodes make up the current row.
+- 18-23: Process the row, queueing the children for the next row.
+- 24: The row is done; record its answer.
+mistakes:
+- Forgetting the null base case: a NullPointerException on the first leaf.
+- Reading queue.size() inside the for loop: it changes as you add children.
+- Validating a BST by checking only parent-child pairs: every node must fit the bounds from all its ancestors.
+
+@@ coding:Tries
+idea:
+A **trie** (prefix tree) stores words letter by letter: each node has up to 26 children, and a flag marks where a word ends.
+Words that share a prefix share the path.
+signals:
+- "Starts with", "prefix", autocomplete.
+- Searching many words at once in a grid or text.
+- Wildcard matching letter by letter.
+why:
+Looking up a word of length $L$ takes $L$ steps, no matter how many words are stored. A hash set can't answer "any word starting with 'app'?" quickly.
+complexity:
+Insert and search: $O(L)$ for a word of length $L$. Space: up to 26 child links per node.
+template:
+```
+class PrefixCounter {
+    private final PrefixCounter[] next = new PrefixCounter[26];
+    private int passing;          // how many words go through this node
+
+    public void insert(String word) {
+        PrefixCounter node = this;
+        for (char c : word.toCharArray()) {
+            int i = c - 'a';
+            if (node.next[i] == null) {
+                node.next[i] = new PrefixCounter();
+            }
+            node = node.next[i];
+            node.passing++;
+        }
+    }
+
+    // How many inserted words start with prefix.
+    public int countPrefix(String prefix) {
+        PrefixCounter node = this;
+        for (char c : prefix.toCharArray()) {
+            node = node.next[c - 'a'];
+            if (node == null) {
+                return 0;
+            }
+        }
+        return node.passing;
+    }
+}
+```
+walk:
+- 2-3: Each node has 26 child slots (one per letter) and a counter. A word-end flag would sit here too.
+- 5-7: Insert walks from the root, one letter at a time.
+- 8-11: Create the child for this letter if the path doesn't exist yet.
+- 12-13: Step down, and count this word as passing through.
+- 19-23: Searching walks the same way; a missing child means no word has this prefix.
+- 26: The node at the end of the prefix knows how many words pass through it.
+mistakes:
+- Treating "is a prefix" as "is a word": you need a separate end-of-word flag.
+- Allocating all 26 children up front for every node: create them only when needed.
+
+@@ coding:Heap
+idea:
+A **heap** (PriorityQueue) gives you the smallest (or largest) item in $O(1)$ and removes it in $O(\log n)$. For "top k", keep a heap
+of size $k$ and throw out the worst whenever it grows past $k$.
+signals:
+- "k largest", "k smallest", "k closest", "top k frequent".
+- A running median, merging $k$ sorted lists, scheduling.
+why:
+To keep the $k$ largest, use a **min**-heap: its top is the smallest of your current top $k$, the one to evict when something bigger
+arrives. Each of the $n$ items costs $O(\log k)$.
+complexity:
+Time $O(n \log k)$. Space $O(k)$.
+template:
+```
+class Solution {
+    // The k-th largest number.
+    public int kthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();   // min-heap
+        for (int x : nums) {
+            heap.offer(x);
+            if (heap.size() > k) {
+                heap.poll();          // drop the smallest of the k + 1
+            }
+        }
+        return heap.peek();           // smallest of the k largest
+    }
+}
+```
+walk:
+- 4: A min-heap: its top is always the smallest item in it.
+- 5-6: Add every number.
+- 7-9: Never keep more than k: the smallest one can't be among the k largest.
+- 11: The heap now holds the k largest, and its top is the k-th largest.
+mistakes:
+- Using a max-heap of everything: works, but costs $O(n \log n)$ and $O(n)$ memory.
+- For a max-heap pass Collections.reverseOrder(); the default is a min-heap.
+
+@@ coding:Backtracking
+idea:
+**Backtracking** builds answers one choice at a time: **choose**, **explore** (recurse), **un-choose**. It's how you list every subset,
+permutation or path, and it prunes branches that can't work.
+signals:
+- "All combinations", "all subsets", "all permutations", "every path".
+- Puzzles: word search, N-queens, sudoku.
+- Small inputs ($n \le 20$): exponential time is expected.
+why:
+The recursion tree has one level per decision. Undoing the choice after exploring lets one shared list hold the current path,
+instead of copying it at every step.
+complexity:
+Time exponential: $O(2^n)$ subsets or $O(n!)$ permutations, times the cost of copying each answer. Space $O(n)$ for the path.
+template:
+```
+class Solution {
+    // Every subset of nums.
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> out = new ArrayList<>();
+        build(nums, 0, new ArrayList<>(), out);
+        return out;
+    }
+
+    private void build(int[] nums, int start, List<Integer> path, List<List<Integer>> out) {
+        out.add(new ArrayList<>(path));            // record a copy
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);                     // choose
+            build(nums, i + 1, path, out);         // explore
+            path.remove(path.size() - 1);          // un-choose
+        }
+    }
+}
+```
+walk:
+- 4-6: Start with an empty path and collect answers in out.
+- 10: Every path is a subset, so record it. Copy it: path keeps changing.
+- 11: Only use elements after start, so each subset comes out once (no reorderings).
+- 12-14: Choose an element, explore everything that extends it, then undo the choice before trying the next one.
+mistakes:
+- Adding path itself instead of a copy: every answer ends up as the same (empty) list.
+- Forgetting to un-choose: the path keeps growing across branches.
+- Restarting the loop at 0: you get duplicates like [1,2] and [2,1].
+
+@@ coding:Graphs
+idea:
+Graph problems are **search**: BFS (a queue, level by level, gives shortest paths in steps) or DFS (recursion or a stack, explores
+deep first). Mark nodes **visited** so you never process one twice. Grids are graphs whose neighbors are up/down/left/right.
+signals:
+- "Number of islands/components", "connected", "can reach": DFS or BFS.
+- "Shortest path" in steps (no weights): BFS.
+- "Order with prerequisites": topological sort.
+why:
+With a visited set, each node and edge is handled once. BFS explores in rings of distance 1, 2, 3…, so the first time it reaches
+a node is by a shortest path.
+complexity:
+Time $O(V + E)$ (a grid: $O(rows \times cols)$). Space $O(V)$ for visited and the queue.
+template:
+```
+class Solution {
+    // Fewest steps from top-left to bottom-right, moving through 0s (-1 if impossible).
+    public int shortestPath(int[][] grid) {
+        int rows = grid.length, cols = grid[0].length;
+        if (grid[0][0] != 0) return -1;
+        int[][] dirs = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+        boolean[][] seen = new boolean[rows][cols];
+        Deque<int[]> queue = new ArrayDeque<>();
+        queue.offer(new int[] { 0, 0 });
+        seen[0][0] = true;
+        int steps = 0;
+        while (!queue.isEmpty()) {
+            for (int size = queue.size(); size > 0; size--) {
+                int[] cell = queue.poll();
+                if (cell[0] == rows - 1 && cell[1] == cols - 1) return steps;
+                for (int[] d : dirs) {
+                    int r = cell[0] + d[0], c = cell[1] + d[1];
+                    if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+                    if (seen[r][c] || grid[r][c] != 0) continue;
+                    seen[r][c] = true;
+                    queue.offer(new int[] { r, c });
+                }
+            }
+            steps++;
+        }
+        return -1;
+    }
+}
+```
+walk:
+- 6: The four neighbor directions of a grid cell.
+- 7-10: Queue the start and mark it seen right away.
+- 12-13: Process one ring at a time; everything in this ring is steps away from the start.
+- 14-15: The first time we pull the target out of the queue, steps is the shortest distance.
+- 16-18: Try each neighbor; skip ones off the grid.
+- 19-21: Skip walls and cells already seen; otherwise mark and queue. Marking when you queue (not when you pop) stops duplicates.
+- 24: One ring finished: one more step.
+mistakes:
+- Marking visited when popping instead of when queueing: the same cell gets queued many times.
+- Checking bounds after indexing: test r and c before reading grid[r][c].
+- Using DFS for shortest paths: DFS finds a path, not the shortest.
+
+@@ coding:1-D Dynamic Programming
+idea:
+**Dynamic programming**: the answer for $i$ is built from answers for smaller $i$ you've already computed. Define what $dp[i]$ means,
+write the **recurrence** (how $dp[i]$ uses earlier entries), set the **base cases**, and fill the array in order.
+signals:
+- "Number of ways", "minimum cost", "maximum value", "can you reach".
+- Each choice depends on the last one or two choices (take it or skip it).
+- Brute-force recursion that solves the same subproblem again and again.
+why:
+Plain recursion recomputes the same subproblems exponentially many times. Storing each answer once makes it $O(n)$.
+complexity:
+Time $O(n)$ times the work per entry. Space $O(n)$, often $O(1)$ by keeping only the last two values.
+template:
+```
+class Solution {
+    // Climb stairs paying cost[i] to stand on step i; start on step 0 or 1;
+    // reach the top (past the last step). Minimum total cost.
+    public int minCost(int[] cost) {
+        int n = cost.length;
+        int[] dp = new int[n];            // dp[i]: cheapest way to stand on step i
+        dp[0] = cost[0];
+        dp[1] = cost[1];
+        for (int i = 2; i < n; i++) {
+            dp[i] = cost[i] + Math.min(dp[i - 1], dp[i - 2]);
+        }
+        return Math.min(dp[n - 1], dp[n - 2]);
+    }
+}
+```
+walk:
+- 6: Decide what one entry means. Here: the cheapest total to be standing on step i.
+- 7-8: Base cases: you can start on step 0 or 1, paying just that step.
+- 9-11: The recurrence: you arrived from one step or two steps below, so take the cheaper and add this step's cost.
+- 12: The top can be reached from either of the last two steps.
+mistakes:
+- Not writing down what dp[i] means: most DP bugs are a fuzzy definition.
+- Wrong base cases or array size (n vs n + 1).
+- Filling in the wrong order: every dp[i] must only use entries already computed.
+
+@@ coding:2-D Dynamic Programming
+idea:
+When the state needs **two numbers** (a grid cell, or positions in two strings), use a 2-D table: $dp[i][j]$ is the answer for the
+subproblem ending at $(i, j)$. Fill it row by row so the cells it depends on are ready.
+signals:
+- Grids: paths, minimum path sums.
+- Two strings: longest common subsequence, edit distance.
+- Intervals $[i, j]$ of one string (palindromes).
+why:
+Each cell depends on a few neighbors above and to the left. Filling in reading order guarantees they're done first.
+complexity:
+Time $O(mn)$. Space $O(mn)$, or $O(n)$ by keeping one row.
+template:
+```
+class Solution {
+    // Moving only right or down, the smallest sum of a path from top-left to bottom-right.
+    public int minPathSum(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        int[][] dp = new int[m][n];       // dp[i][j]: cheapest path to (i, j)
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (i == 0 && j == 0) {
+                    dp[i][j] = grid[0][0];
+                } else if (i == 0) {
+                    dp[i][j] = dp[i][j - 1] + grid[i][j];     // top row: only from the left
+                } else if (j == 0) {
+                    dp[i][j] = dp[i - 1][j] + grid[i][j];     // left column: only from above
+                } else {
+                    dp[i][j] = Math.min(dp[i - 1][j], dp[i][j - 1]) + grid[i][j];
+                }
+            }
+        }
+        return dp[m - 1][n - 1];
+    }
+}
+```
+walk:
+- 5: One cell per subproblem: the cheapest way to reach (i, j).
+- 6-7: Fill row by row, left to right, so the cells above and to the left are ready.
+- 8-9: The start costs just its own value.
+- 10-13: Edges have only one way in.
+- 14-15: Anywhere else, come from the cheaper of above and left.
+mistakes:
+- Indexing $i - 1$ on the first row: handle the edges first.
+- Mixing up rows and columns ($m \times n$ vs $n \times m$).
+
+@@ coding:Greedy
+idea:
+A **greedy** algorithm makes the locally best choice at each step and never looks back. It's fast and simple, but only correct
+when you can argue that a best local choice never ruins the best overall answer.
+signals:
+- "Maximum/minimum" with a choice that looks obviously right at each step.
+- Running best: "best so far", "farthest you can reach".
+- Problems where sorting first makes the right choice clear.
+why:
+For selling stock as many times as you like, every price rise can be captured by buying the day before and selling that day,
+so adding up all the rises is optimal, and no clever long trade can beat it.
+complexity:
+Usually $O(n)$, or $O(n \log n)$ with a sort first. Space $O(1)$.
+template:
+```
+class Solution {
+    // Buy and sell as many times as you like (hold at most one share): max profit.
+    public int maxProfitManyTrades(int[] prices) {
+        int profit = 0;
+        for (int i = 1; i < prices.length; i++) {
+            if (prices[i] > prices[i - 1]) {
+                profit += prices[i] - prices[i - 1];   // take every rise
+            }
+        }
+        return profit;
+    }
+}
+```
+walk:
+- 4: Nothing earned yet.
+- 5-8: Look at each day's change. Whenever the price rose, collect that rise: a long rise is just a sum of daily rises.
+- 10: The total of all rises is the best possible.
+mistakes:
+- Using greedy without convincing yourself it's right: try a small counterexample first. Coin change with coins 1, 3, 4 and amount 6 breaks the greedy "biggest coin first".
+
+@@ coding:Intervals
+idea:
+Interval problems almost always start with **sorting by start** (or by end). Then sweep left to right, comparing each interval
+with the one you're building or the last one you kept.
+signals:
+- Meetings, bookings, ranges, "overlapping", "merge", "insert".
+- "Minimum rooms", "fewest to remove so none overlap".
+why:
+After sorting by start, an interval can only overlap the ones right before it, so one pass with a "current" interval is enough.
+Two intervals $[a, b]$ and $[c, d]$ with $a \le c$ overlap exactly when $c \le b$ (or $c < b$ if touching doesn't count).
+complexity:
+Time $O(n \log n)$ for the sort, then $O(n)$. Space $O(1)$ beyond the output.
+template:
+```
+class Solution {
+    // Total length covered by the intervals (overlaps counted once).
+    public int coveredLength(int[][] intervals) {
+        if (intervals.length == 0) return 0;
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        int total = 0;
+        int start = intervals[0][0], end = intervals[0][1];
+        for (int[] cur : intervals) {
+            if (cur[0] <= end) {
+                end = Math.max(end, cur[1]);    // overlaps: stretch the current block
+            } else {
+                total += end - start;           // gap: close the block
+                start = cur[0];
+                end = cur[1];
+            }
+        }
+        return total + (end - start);
+    }
+}
+```
+walk:
+- 5: Sort by start so overlapping intervals end up next to each other.
+- 7: The block being built starts as the first interval.
+- 8-10: If the next interval starts before the block ends, they overlap: extend the end (it might already be covered).
+- 11-14: Otherwise there's a gap: add the finished block and start a new one.
+- 17: Don't forget the last block.
+mistakes:
+- Not sorting first.
+- end = cur[1] instead of Math.max: a short interval inside a long one would shrink the block.
+- Forgetting the last block after the loop.
+
+@@ coding:Math & Geometry
+idea:
+Matrix problems are **index bookkeeping**. Know how positions move: transpose swaps $(i, j)$ with $(j, i)$; flipping a row swaps
+$j$ with $n - 1 - j$; layers of a square shrink from the outside in. Work in place by swapping.
+signals:
+- Rotate, transpose, spiral order, set rows or columns.
+- "Do it in place with $O(1)$ extra space."
+why:
+Many transformations are compositions of simple ones. A 90° rotation, for example, is a transpose followed by flipping each row,
+and each of those is a set of swaps.
+complexity:
+Time $O(n^2)$ for an $n \times n$ matrix (every cell once). Space $O(1)$ when done in place.
+template:
+```
+class Solution {
+    // Transpose a square matrix in place: (i, j) <-> (j, i).
+    public void transpose(int[][] m) {
+        int n = m.length;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int tmp = m[i][j];
+                m[i][j] = m[j][i];
+                m[j][i] = tmp;
+            }
+        }
+    }
+
+    // The sum of both diagonals (the center counted once).
+    public int diagonalSum(int[][] m) {
+        int n = m.length, sum = 0;
+        for (int i = 0; i < n; i++) {
+            sum += m[i][i] + m[i][n - 1 - i];
+        }
+        return n % 2 == 1 ? sum - m[n / 2][n / 2] : sum;
+    }
+}
+```
+walk:
+- 5-6: Visit each pair once: j starts at i + 1, above the diagonal.
+- 7-9: Swap the cell with its mirror across the diagonal.
+- 16-18: The main diagonal is (i, i); the other diagonal is (i, n − 1 − i).
+- 20: With odd n both diagonals share the center cell; subtract it once.
+mistakes:
+- Looping j from 0 in a transpose: every pair gets swapped twice, undoing the work.
+- Off-by-one with n − 1 − i.
+
+@@ coding:Bit Manipulation
+idea:
+Treat an integer as a row of bits. The tools: `x & 1` reads the last bit, `x >> 1` (or `>>>` for unsigned) shifts right,
+`x & (x - 1)` clears the lowest set bit, and XOR cancels pairs: $a \oplus a = 0$.
+signals:
+- "Count bits", "power of two", "single number", "missing number".
+- Adding without +, reversing bits, sets of small size as bitmasks.
+why:
+`x - 1` flips the lowest 1 and every 0 below it, so `x & (x - 1)` removes exactly that one bit. XOR is its own inverse, so
+everything that appears twice disappears.
+complexity:
+Usually $O(1)$ per number (32 bits) or $O(n)$ over an array. Space $O(1)$.
+template:
+```
+class Solution {
+    // Every number appears twice except one: find it.
+    public int single(int[] nums) {
+        int x = 0;
+        for (int v : nums) {
+            x ^= v;                     // pairs cancel
+        }
+        return x;
+    }
+
+    public boolean isPowerOfTwo(int n) {
+        return n > 0 && (n & (n - 1)) == 0;   // exactly one bit set
+    }
+
+    // Number of set bits, one loop per set bit.
+    public int popcount(int n) {
+        int count = 0;
+        while (n != 0) {
+            n &= n - 1;                 // clear the lowest set bit
+            count++;
+        }
+        return count;
+    }
+}
+```
+walk:
+- 4-7: XOR every number together. Each pair cancels to 0, and $0 \oplus x = x$, so only the single one survives.
+- 11-12: A power of two has exactly one 1 bit; clearing it leaves 0.
+- 16-21: Each loop removes one set bit, so the loop runs once per 1 bit. It works for negative numbers too, since it stops at 0.
+mistakes:
+- Using >> on negative numbers when you mean unsigned: >>> fills with zeros.
+- Operator precedence: write (n & (n - 1)) == 0 with the parentheses; == binds tighter than &.

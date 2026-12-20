@@ -311,6 +311,14 @@ final class ProblemScreen extends Screen {
 			mode.setPreferredSize(new Dimension(84, 38));
 			right.add(mode);
 		}
+		if (!recall && p.num > 0 && Lessons.forCategory(p.category) != null)
+		{
+			GameButton lessonB = new GameButton("Lesson", Theme.CARD2, e -> app.codingLessonDuring(p.category, this));
+			lessonB.setToolTipText("The " + p.category + " pattern lesson; you come back to this problem after");
+			lessonB.setFont(Theme.font(13, true));
+			lessonB.setPreferredSize(new Dimension(84, 38));
+			right.add(lessonB);
+		}
 		flagB = new GameButton("", Theme.CARD2, e -> toggleFlag());
 		flagB.setFont(Theme.font(13, true));
 		flagB.setPreferredSize(new Dimension(52, 38));

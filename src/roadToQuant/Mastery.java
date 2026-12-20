@@ -39,6 +39,8 @@ final class Mastery {
 	/** Days added to the real date (tests move the clock with this). */
 	static long clockOffset;
 	int reviewsDone;
+	/** Lessons finished: skill ids and coding:&lt;pattern&gt; ids. */
+	final java.util.Set<String> lessonsSeen = new java.util.LinkedHashSet<>();
 	int mocks;
 	int mocksPassed;
 	int mockBest;
@@ -488,6 +490,13 @@ final class Mastery {
 		bossesTotal = bosses.size();
 		lastSection = p.getProperty("lastSection", "");
 		reviewsDone = num(p, "reviewsDone");
+		for (String id : p.getProperty("lessons", "").split("\\|"))
+		{
+			if (!id.trim().isEmpty())
+			{
+				lessonsSeen.add(id.trim());
+			}
+		}
 		mocks = num(p, "mocks");
 		mocksPassed = num(p, "mocksPassed");
 		mockBest = num(p, "mockBest");
@@ -524,6 +533,7 @@ final class Mastery {
 		p.setProperty("bosses", String.join(",", bosses));
 		p.setProperty("lastSection", lastSection);
 		p.setProperty("reviewsDone", String.valueOf(reviewsDone));
+		p.setProperty("lessons", String.join("|", lessonsSeen));
 		p.setProperty("mocks", String.valueOf(mocks));
 		p.setProperty("mocksPassed", String.valueOf(mocksPassed));
 		p.setProperty("mockBest", String.valueOf(mockBest));

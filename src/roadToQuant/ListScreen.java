@@ -148,7 +148,7 @@ final class ListScreen extends Screen {
 					{
 						Problem p = (Problem) rows.get(i);
 						Sound.play("click");
-						app.openProblem(p, progress.rec(p.key).level > 0);
+						app.startProblem(p, progress.rec(p.key).level > 0);
 					}
 				}
 			};

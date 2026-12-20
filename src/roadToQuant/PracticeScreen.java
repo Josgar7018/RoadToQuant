@@ -98,6 +98,20 @@ final class PracticeScreen extends Screen {
 			return p;
 		}
 
+		/** Right after a lesson: one problem, help free, a miss doesn't count against you. */
+		static Plan tryOne(Course.Skill s)
+		{
+			Plan p = new Plan("try", s.topic);
+			p.skills.add(s);
+			p.count = 1;
+			return p;
+		}
+
+		boolean tryOne()
+		{
+			return kind.equals("try");
+		}
+
 		/** One problem per due skill, most overdue first (at most 10). */
 		static Plan daily(List<Course.Skill> due)
 		{
@@ -251,6 +265,7 @@ final class PracticeScreen extends Screen {
 	private GameButton helpB;
 	private GameButton giveB;
 	private GameButton nextB;
+	private GameButton lessonB;
 	private JLabel clock;
 	private JLabel subLabel;
 	private MathView formulasView;
@@ -345,6 +360,7 @@ final class PracticeScreen extends Screen {
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "back", this::goBack);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_H, 0), "help", () -> unlessTyping(this::nextStep));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_G, 0), "giveup", () -> unlessTyping(this::giveUp));
+		key(KeyStroke.getKeyStroke(KeyEvent.VK_K, 0), "lesson", () -> unlessTyping(this::openLesson));
 		for (int k = 0; k < 4; k++)
 		{
 			final int c = k;
@@ -459,13 +475,17 @@ final class PracticeScreen extends Screen {
 		helpB = new GameButton("Next step  (H)", Theme.CARD2, e -> nextStep());
 		giveB = new GameButton("Show solution  (G)", Theme.CARD2, e -> giveUp());
 		nextB = new GameButton("Next  (Enter)", Theme.BLUE, e -> next());
+		lessonB = new GameButton("Lesson  (K)", new Color(91, 33, 182), e -> openLesson());
+		lessonB.setPreferredSize(new Dimension(130, 40));
+		lessonB.setToolTipText("The lesson for this skill; you come back to this problem after");
+		lessonB.setVisible(false);
 		checkB.setPreferredSize(new Dimension(150, 40));
 		helpB.setPreferredSize(new Dimension(150, 40));
 		giveB.setPreferredSize(new Dimension(176, 40));
 		nextB.setPreferredSize(new Dimension(150, 40));
 		helpB.setToolTipText("Shows the answer to the next blank (counts as help)");
 		giveB.setToolTipText("Shows every answer and the worked solution");
-		for (GameButton b : new GameButton[] { checkB, helpB, giveB, nextB })
+		for (GameButton b : new GameButton[] { checkB, helpB, giveB, nextB, lessonB })
 		{
 			b.setFocusable(false);
 			b.setFont(Theme.font(14, true));
@@ -552,6 +572,7 @@ final class PracticeScreen extends Screen {
 		helpB.setVisible(!plan.strict());
 		giveB.setVisible(!plan.strict());
 		nextB.setVisible(false);
+		lessonB.setVisible(false);
 		dots.repaint();
 		meter.repaint();
 		content.revalidate();
@@ -674,6 +695,7 @@ final class PracticeScreen extends Screen {
 			}
 			feedback.setColor(Theme.WARN);
 			feedback.setText(anyRight ? "Some are right (green). Fix the red ones." : "Not quite. Try again, or press H for the next step.");
+			offerLesson();
 		}
 		else if (anyRight)
 		{
@@ -701,6 +723,7 @@ final class PracticeScreen extends Screen {
 			if (!r.solved)
 			{
 				helped = true;
+				offerLesson();
 				Sound.play("hint");
 				r.reveal();
 				break;
@@ -758,6 +781,7 @@ final class PracticeScreen extends Screen {
 		Sound.play("soft_fail");
 		feedback.setColor(Theme.BAD);
 		feedback.setText("Missed. The answers are shown in yellow.");
+		offerLesson();
 		after();
 	}
 
@@ -770,7 +794,10 @@ final class PracticeScreen extends Screen {
 		boolean wasDue = mastery.due(skill);
 		if (!plan.strict())
 		{
-			mastery.record(skill, outcome);
+			if (!(plan.tryOne() && outcome == Mastery.MISSED))
+			{
+				mastery.record(skill, outcome);   // right after a lesson, a miss doesn't count
+			}
 			if (plan.daily() && wasDue && outcome == Mastery.FIRST)
 			{
 				mastery.reviewsDone++;
@@ -798,6 +825,7 @@ final class PracticeScreen extends Screen {
 		{
 			feedback.setColor(Theme.MUTED);
 			feedback.setText("Here's how it goes. Read it through, then try the next one.");
+			offerLesson();
 		}
 		after();
 	}
@@ -886,7 +914,12 @@ final class PracticeScreen extends Screen {
 		else
 		{
 			int now = planScore();
-			summary.add(left(Ui.label("Set complete", Theme.font(30, true), Theme.TEXT)));
+			summary.add(left(Ui.label(plan.tryOne() ? (first == n ? "You've got it" : "Getting there") : "Set complete", Theme.font(30, true), Theme.TEXT)));
+			if (plan.tryOne())
+			{
+				summary.add(Box.createVerticalStrut(4));
+				summary.add(left(new MathView("Next: a practice set of 6. Getting them right first try is what builds mastery.", 16, Theme.MUTED)));
+			}
 			summary.add(Box.createVerticalStrut(6));
 			String line = first + " of " + n + " right first try.   Mastery " + startScore + "% → " + now + "%.";
 			if (now >= 100 && startScore < 100)
@@ -905,7 +938,7 @@ final class PracticeScreen extends Screen {
 		summary.add(Box.createVerticalStrut(14));
 		JPanel b = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
 		b.setOpaque(false);
-		String againText = plan.boss() ? "Try again  (Enter)" : plan.interview() ? "New interview  (Enter)" : plan.daily() ? (mastery.dueSkills().isEmpty() ? "Home  (Enter)" : "Next batch  (Enter)")
+		String againText = plan.tryOne() ? "Practice set of 6  (Enter)" : plan.boss() ? "Try again  (Enter)" : plan.interview() ? "New interview  (Enter)" : plan.daily() ? (mastery.dueSkills().isEmpty() ? "Home  (Enter)" : "Next batch  (Enter)")
 				: "Another set  (Enter)";
 		GameButton again = new GameButton(againText, Theme.ACCENT.darker(), e -> restart());
 		GameButton map = new GameButton(plan.topic == null ? "Home  (Esc)" : "Back to the map  (Esc)", Theme.GRAY, e -> goBack());
@@ -927,6 +960,25 @@ final class PracticeScreen extends Screen {
 		SwingUtilities.invokeLater(this::requestFocusInWindow);
 	}
 
+	/** After a miss (outside exams and interviews), the Lesson button shows up. */
+	private void offerLesson()
+	{
+		if (!plan.strict() && Lessons.forSkill(skill) != null)
+		{
+			lessonB.setVisible(true);
+		}
+	}
+
+	/** The skill's lesson; its last page comes back to this problem. */
+	void openLesson()
+	{
+		if (plan.strict() || finished || skill == null || Lessons.forSkill(skill) == null)
+		{
+			return;
+		}
+		app.lessonDuring(skill, this);
+	}
+
 	private void restart()
 	{
 		if (plan.daily())
@@ -942,6 +994,11 @@ final class PracticeScreen extends Screen {
 		if (plan.kind.equals("review"))
 		{
 			app.review(plan.topic);
+			return;
+		}
+		if (plan.tryOne())
+		{
+			app.practice(plan.skills.get(0));
 			return;
 		}
 		app.show(new PracticeScreen(app, plan.boss() ? Plan.boss(plan.topic) : Plan.skill(plan.skills.get(0))));
@@ -1301,7 +1358,7 @@ final class PracticeScreen extends Screen {
 
 	// ------------------------------------------------------------------ bits
 
-	private static final class FigureView extends JComponent {
+	static final class FigureView extends JComponent {
 		private static final long serialVersionUID = 1L;
 		private Quiz.Figure fig;
 

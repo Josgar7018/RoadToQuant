@@ -244,7 +244,7 @@ final class DrillScreen extends Screen {
 		nextB = new GameButton("Next  ▶   (Enter)", Theme.PURPLE.darker(), e -> nextQuestion());
 		nextB.setPreferredSize(new Dimension(200, 42));
 		nextB.setVisible(false);
-		GameButton open = new GameButton("Open this problem", Theme.CARD2, e -> app.openProblem(problem, progress.rec(problem.key).level > 0));
+		GameButton open = new GameButton("Open this problem", Theme.CARD2, e -> app.startProblem(problem, progress.rec(problem.key).level > 0));
 		open.setFont(Theme.font(14, true));
 		open.setPreferredSize(new Dimension(180, 42));
 		body.add(left(Ui.row(10, nextB, open)));

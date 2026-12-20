@@ -461,6 +461,16 @@ public final class Rewards {
 		return finish(a);
 	}
 
+	/** A lesson finished for the first time. */
+	public Award lesson()
+	{
+		Award a = start();
+		a.lines.add(new String[] { "Lesson done", "+10" });
+		a.total = 10;
+		add(10);
+		return finish(a);
+	}
+
 	/** A finished mock interview: XP per right answer, plus a bonus for passing (70%+). */
 	public Award mockInterview(int right, int n, boolean pass)
 	{
@@ -929,6 +939,8 @@ public final class Rewards {
 		b("mboss10", "Ten Down", "Beat 10 math topic bosses", r -> r.mastery != null && r.mastery.bossesTotal >= 10);
 		b("skill1", "Nailed It", "Master a skill (100%)", r -> r.mastery != null && r.mastery.masteredCount() >= 1);
 		b("skill25", "Toolbox", "Master 25 skills", r -> r.mastery != null && r.mastery.masteredCount() >= 25);
+		b("lesson25", "Studious", "Finish 25 lessons", r -> r.mastery != null && r.mastery.lessonsSeen.size() >= 25);
+		b("lesson100", "Professor", "Finish 100 lessons", r -> r.mastery != null && r.mastery.lessonsSeen.size() >= 100);
 		b("review50", "Still Sharp", "Remember 50 due reviews first try", r -> r.mastery != null && r.mastery.reviewsDone >= 50);
 		b("mock1", "Callback", "Pass a mock interview (70%+)", r -> r.mastery != null && r.mastery.mocksPassed >= 1);
 		b("mock90", "Offer Letter", "Score 90%+ in a mock interview", r -> r.mastery != null && r.mastery.mockBest >= 90);

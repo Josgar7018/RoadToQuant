@@ -43,6 +43,8 @@ final class SkillMapScreen extends Screen {
 	private final java.util.Map<String, Rectangle> nodeBoxes = new HashMap<>();
 	private final List<Object[]> rows = new ArrayList<>();
 	private Rectangle playBox;
+	private Rectangle lessonBox;
+	private Rectangle javaBox;
 
 	SkillMapScreen(App app)
 	{
@@ -72,6 +74,8 @@ final class SkillMapScreen extends Screen {
 		selected = next == null ? topics.get(0) : next.category;
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "back", app::showTitle);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "play", this::playSelected);
+		key(KeyStroke.getKeyStroke(KeyEvent.VK_K, 0), "lesson", () -> app.codingLesson(selected));
+		key(KeyStroke.getKeyStroke(KeyEvent.VK_J, 0), "java", () -> app.codingLesson("java"));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0), "r", () -> move(1));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, 0), "d", () -> move(1));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0), "l", () -> move(-1));
@@ -111,7 +115,7 @@ final class SkillMapScreen extends Screen {
 	{
 		boolean recall = progress.rec(p.key).level > 0;
 		boolean boss = SkillTree.isBoss(p);
-		app.openProblem(p, recall);
+		app.startProblem(p, recall);
 		if (boss && progress.rec(p.key).level == 0 && app.fx() != null)
 		{
 			Sound.play("rankup");
@@ -159,6 +163,16 @@ final class SkillMapScreen extends Screen {
 						playSelected();
 						return;
 					}
+					if (lessonBox != null && lessonBox.contains(e.getPoint()))
+					{
+						app.codingLesson(selected);
+						return;
+					}
+					if (javaBox != null && javaBox.contains(e.getPoint()))
+					{
+						app.codingLesson("java");
+						return;
+					}
 					for (Object[] r : rows)
 					{
 						if (((Rectangle) r[0]).contains(e.getPoint()))
@@ -180,7 +194,7 @@ final class SkillMapScreen extends Screen {
 							h = n.getKey();
 						}
 					}
-					boolean link = h != null || (playBox != null && playBox.contains(e.getPoint()));
+					boolean link = h != null || (playBox != null && playBox.contains(e.getPoint())) || (lessonBox != null && lessonBox.contains(e.getPoint())) || (javaBox != null && javaBox.contains(e.getPoint()));
 					for (Object[] r : rows)
 					{
 						link |= ((Rectangle) r[0]).contains(e.getPoint());
@@ -415,7 +429,22 @@ final class SkillMapScreen extends Screen {
 			Viz.box(g, playBox.x, playBox.y, playBox.width, playBox.height, 14, fight ? Theme.mix(Theme.BAD.darker(), Theme.BAD, pulse * 0.5) : Theme.ACCENT.darker(), null, 1);
 			String label = next == null ? "" : fight ? "Fight the boss  (Enter)" : (progress.rec(next.key).level > 0 ? "Review " : "Play ") + next.title + "  (Enter)";
 			Viz.center(g, Viz.clip(label, 38), playBox.getCenterX(), playBox.getCenterY(), 15, false, Theme.TEXT, playBox.width - 16);
-			py += 66;
+			py += 58;
+			lessonBox = null;
+			javaBox = null;
+			if (Lessons.forCategory(t) != null)
+			{
+				boolean seen = app.mastery().lessonsSeen.contains("coding:" + t);
+				int lw = (w - 24) * 62 / 100;
+				lessonBox = new Rectangle(px - 8, py, lw, 34);
+				Viz.box(g, lessonBox.x, lessonBox.y, lessonBox.width, lessonBox.height, 12, seen ? Theme.CARD2 : new Color(91, 33, 182), null, 1);
+				Viz.center(g, (seen ? "Pattern lesson" : "New: pattern lesson") + "  (K)", lessonBox.getCenterX(), lessonBox.getCenterY(), 13, false, Theme.TEXT, lessonBox.width - 12);
+				javaBox = new Rectangle(px - 8 + lw + 8, py, (w - 24) - lw - 8, 34);
+				Viz.box(g, javaBox.x, javaBox.y, javaBox.width, javaBox.height, 12, Theme.CARD2, null, 1);
+				Viz.center(g, "Java toolkit  (J)", javaBox.getCenterX(), javaBox.getCenterY(), 13, false, Theme.TEXT, javaBox.width - 12);
+				py += 44;
+			}
+			py += 8;
 			g.setFont(Theme.font(12, false));
 			g.setColor(Theme.MUTED);
 			String[] legend = { "Ring: how much of the topic you've solved.", "Skull: the topic boss (its hardest problem). It opens", "  once the rest of the topic is solved. Beat it to unlock", "  the topics below. Crown: boss beaten.", "Bronze, Silver, Gold: all solved, recalled, mastered." };

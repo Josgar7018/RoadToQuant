@@ -95,6 +95,12 @@ final class SectionScreen extends Screen {
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "back", app::showTitle);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "play", this::playSelected);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_R, 0), "review", this::review);
+		key(KeyStroke.getKeyStroke(KeyEvent.VK_K, 0), "lesson", () -> {
+			if (selected != null && mastery.unlocked(selected))
+			{
+				app.lesson(mastery.next(selected));
+			}
+		});
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0), "r", () -> move(1));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, 0), "d", () -> move(1));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0), "l", () -> move(-1));
@@ -134,7 +140,7 @@ final class SectionScreen extends Screen {
 			fight();
 			return;
 		}
-		app.practice(mastery.next(selected));
+		app.startSkill(mastery.next(selected));
 	}
 
 	private void fight()
@@ -238,7 +244,11 @@ final class SectionScreen extends Screen {
 			}
 			if (o instanceof Course.Skill)
 			{
-				app.practice((Course.Skill) o);
+				app.startSkill((Course.Skill) o);
+			}
+			else if (o instanceof String && ((String) o).startsWith("lesson:"))
+			{
+				app.lesson(Course.skill(((String) o).substring(7)));
 			}
 			else if ("boss".equals(o))
 			{
@@ -473,6 +483,18 @@ final class SectionScreen extends Screen {
 				g.setColor(score >= 100 ? Theme.GOLD : Theme.TEXT);
 				String ps = score >= 100 ? "★" : score + "%";
 				g.drawString(ps, r.x + r.width - 10 - g.getFontMetrics().stringWidth(ps), py + 25);
+				if (Lessons.forSkill(k) != null)
+				{
+					boolean seen = mastery.lessonsSeen.contains(k.id);
+					String lt = seen ? "Lesson" : "New lesson";
+					g.setFont(Theme.font(10, true));
+					int lw = g.getFontMetrics().stringWidth(lt) + 14;
+					Rectangle lr = new Rectangle(bxx, py + 27, lw, 13);
+					rows.add(rows.size() - 1, new Object[] { lr, "lesson:" + k.id });
+					Viz.box(g, lr.x, lr.y, lr.width, lr.height, 6, seen ? new Color(40, 54, 78) : Theme.mix(sec.color, Theme.BG, 0.35), null, 1);
+					g.setColor(seen ? new Color(186, 198, 214) : Theme.TEXT);
+					g.drawString(lt, lr.x + 7, lr.y + 10);
+				}
 				py += 46;
 			}
 			for (String key : t.code)

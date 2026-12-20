@@ -436,7 +436,7 @@ final class TitleScreen extends Screen {
 		inner.add(left(Ui.label(n.reason, Theme.font(15, false), Theme.MUTED)));
 		inner.add(Box.createVerticalStrut(12));
 		GameButton go = new GameButton(n.recall ? "Recall it  ▶   (Enter)" : "Start  ▶   (Enter)", n.recall ? Theme.WARN.darker() : Theme.ACCENT.darker(),
-				e -> app.openProblem(n.problem, n.recall));
+				e -> app.startProblem(n.problem, n.recall));
 		go.setPreferredSize(new Dimension(240, 48));
 		inner.add(left(Ui.row(0, go)));
 		card.add(inner, BorderLayout.CENTER);

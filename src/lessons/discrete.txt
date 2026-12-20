@@ -1,0 +1,417 @@
+# Discrete math lessons.
+
+@@ discrete.logic.eval
+idea:
+Evaluate a logic formula **from the inside out**, like arithmetic. The connectives: $\lnot p$ (not), $p \land q$ (and),
+$p \lor q$ (or), $p \to q$ (if-then), $p \leftrightarrow q$ (same truth value).
+why:
+$p \to q$ is a promise: "if p, then q". The only way to break it is p true and q false. If p is false, the promise
+wasn't tested, so it counts as true.
+steps:
+- Substitute T or F for each variable.
+- Work out the innermost parentheses first.
+- Apply the outer connective.
+mistakes:
+- Treating $p \to q$ as false when $p$ is false: it's true.
+- $\lor$ is inclusive: true when both are true.
+
+@@ discrete.logic.count
+idea:
+A truth table lists every combination of T/F for the variables: $2^n$ rows for $n$ variables. A **tautology** is true in
+every row, a **contradiction** in none.
+why:
+Each variable doubles the number of cases. Counting the true rows tells you how often the formula holds, and whether
+it's always (or never) true.
+steps:
+- List all $2^n$ rows.
+- Evaluate the formula in each row and count the T's.
+- All T: tautology. All F: contradiction. Otherwise: neither.
+mistakes:
+- Missing rows: with 3 variables you need all 8.
+
+@@ discrete.logic.equiv
+idea:
+Key equivalences: **De Morgan** $\lnot(p \land q) \equiv \lnot p \lor \lnot q$; the conditional $p \to q \equiv \lnot p \lor q$;
+the **contrapositive** $p \to q \equiv \lnot q \to \lnot p$; distribution $p \land (q \lor r) \equiv (p \land q) \lor (p \land r)$.
+why:
+"Not (both)" means at least one fails. "If p then q" fails only when p holds and q doesn't, which is exactly when
+$\lnot p \lor q$ is false.
+steps:
+- Rewrite with the rule that matches the outer shape.
+- If unsure, compare truth tables: equivalent formulas agree in every row.
+mistakes:
+- The converse $q \to p$ is **not** equivalent to $p \to q$.
+- De Morgan flips the connective too: $\land$ becomes $\lor$.
+
+@@ discrete.logic.quant
+idea:
+To negate a quantified statement, **flip each quantifier** ($\forall \leftrightarrow \exists$) and negate what's inside:
+$\lnot \forall x\, P(x) \equiv \exists x\, \lnot P(x)$.
+why:
+"Not everyone passed" means "someone didn't pass". For $\forall x\,(P(x) \to Q(x))$, a counterexample is an $x$ with $P$ true
+and $Q$ false: $\exists x\,(P(x) \land \lnot Q(x))$.
+steps:
+- Flip each quantifier, left to right.
+- Negate the inner statement (use $\lnot(p \to q) \equiv p \land \lnot q$).
+mistakes:
+- Flipping only the first quantifier.
+- Negating $P \to Q$ as $P \to \lnot Q$.
+
+@@ discrete.sets.ops
+idea:
+$A \cap B$: in both. $A \cup B$: in either. $A \setminus B$: in $A$ but not $B$. And
+$|A \cup B| = |A| + |B| - |A \cap B|$.
+why:
+Adding $|A| + |B|$ counts the overlap twice, so subtract it once.
+steps:
+- Intersection: the elements in both lists.
+- Difference: $A$'s elements not in $B$.
+- Union size: $|A| + |B| - |A \cap B|$.
+mistakes:
+- Listing $B$'s leftovers for $A \setminus B$.
+- Counting shared elements twice in the union.
+
+@@ discrete.sets.ie
+idea:
+**Inclusion-exclusion**: $|A \cup B| = |A| + |B| - |A \cap B|$. For three sets, add the singles, subtract the pairs, add back the triple.
+"Neither" is the total minus the union.
+why:
+Each element in the overlap is counted once per set it's in; the alternating corrections make every element count exactly once.
+steps:
+- Add the single-set counts.
+- Subtract the pairwise overlaps.
+- Add back the triple overlap (for three sets).
+- For "neither": total minus the union.
+mistakes:
+- Forgetting to add back the triple overlap.
+
+@@ discrete.sets.power
+idea:
+A set with $n$ elements has $2^n$ subsets, and $\binom{n}{k}$ of them have exactly $k$ elements.
+why:
+Each element is either in or out: $2 \times 2 \times \cdots = 2^n$ choices. Choosing which $k$ are in is $\binom{n}{k}$.
+steps:
+- All subsets: $2^n$.
+- Size $k$: $\binom{n}{k} = \frac{n!}{k!(n-k)!}$.
+mistakes:
+- Forgetting the empty set and the full set: both are subsets.
+
+@@ discrete.sets.func
+idea:
+Functions from an $m$-set to an $n$-set: $n^m$ (each input picks any output). One-to-one: $n(n-1)\cdots(n-m+1)$ (outputs can't repeat).
+Onto (every output used): inclusion-exclusion.
+why:
+Each of the $m$ inputs chooses independently. For one-to-one, each choice removes an output from the next input's options.
+steps:
+- Any function: $n^m$.
+- One-to-one: multiply $m$ decreasing factors starting at $n$.
+- Onto: $\sum_k (-1)^k \binom{n}{k}(n - k)^m$.
+mistakes:
+- $m^n$ instead of $n^m$: the base is the number of outputs.
+
+@@ discrete.proofs.closed
+idea:
+Find a closed form by **computing small cases and spotting the pattern**, then prove it by induction. Know the classics:
+$\sum i = \frac{n(n+1)}{2}$, $\sum (2i-1) = n^2$, $\sum_{i=0}^{n-1} 2^i = 2^n - 1$.
+why:
+$1, 4, 9, 16$: the odd-number sums are squares. Small cases suggest the formula; induction proves it holds for every $n$.
+steps:
+- Compute the sum for $n = 1, 2, 3, 4$.
+- Match a pattern (squares, triangle numbers, powers).
+- Check the guess on one more case.
+mistakes:
+- Trusting two cases: check at least three or four.
+
+@@ discrete.proofs.step
+idea:
+**Induction**: prove the base case, then show "true for $n$" implies "true for $n + 1$". For a sum, the step adds the
+**next term**: the summand with $i = n + 1$.
+why:
+Base case plus the step gives a chain: true for 1, so 2, so 3, … forever.
+steps:
+- Find the summand at the new index $i = n + 1$.
+- Add it to the formula for $n$ and simplify to the formula for $n + 1$.
+mistakes:
+- Using the summand at $i = n$: you're adding the next term.
+
+@@ discrete.proofs.method
+idea:
+Match the statement to a method. **Induction**: "for every $n \ge 1$". **Contrapositive**: "if $P$ then $Q$" where "not Q"
+is easier to work with. **Contradiction**: "there is no…", "irrational", "infinitely many". **Counterexample**: disproving a "for all".
+**Construction**: proving "there exists" by showing one.
+why:
+Each method fits a shape. "Infinitely many primes" is proved by assuming finitely many and building a new one.
+steps:
+- Look at the statement's shape: for all $n$, if-then, there is no, there exists.
+- Pick the method that fits.
+mistakes:
+- Trying to prove a "for all" with examples: examples only disprove.
+
+@@ discrete.nt.gcd
+idea:
+**Euclid's algorithm**: $\gcd(a, b) = \gcd(b, a \bmod b)$, repeated until the remainder is 0. Then $\text{lcm}(a, b) = \frac{ab}{\gcd(a, b)}$.
+why:
+Anything that divides $a$ and $b$ also divides $a - kb$, so the gcd survives each step while the numbers shrink fast.
+steps:
+- Replace $(a, b)$ with $(b, a \bmod b)$ until $b = 0$; the last nonzero number is the gcd.
+- lcm = product ÷ gcd.
+mistakes:
+- Multiplying for the lcm without dividing by the gcd.
+
+@@ discrete.nt.mod
+idea:
+Work mod $m$ by **reducing early**: $(a \cdot b) \bmod m = ((a \bmod m)(b \bmod m)) \bmod m$. For powers, find a power that's
+$\equiv 1$ and split the exponent (Fermat: $a^{p-1} \equiv 1 \pmod p$ for prime $p$).
+why:
+Only remainders matter in modular arithmetic, so you never need the huge number.
+steps:
+- Reduce the base (or each factor) mod $m$.
+- For powers: find a cycle (a power $\equiv 1$) and reduce the exponent.
+- Multiply the small pieces and reduce again.
+mistakes:
+- Computing the full power first: $7^{150}$ is enormous; reduce as you go.
+
+@@ discrete.nt.inv
+idea:
+The inverse of $a$ mod $m$ is the $x$ with $ax \equiv 1 \pmod m$. It exists only when $\gcd(a, m) = 1$.
+why:
+$ax \equiv 1$ means $ax = 1 + km$, i.e. $ax - km = 1$. Extended Euclid finds such $x$ and $k$; for small $m$, trying
+multiples is fine.
+steps:
+- Check $\gcd(a, m) = 1$.
+- Find $x$: try $x = 1, 2, \ldots$ or use extended Euclid.
+- Check: $a \cdot x \bmod m = 1$.
+mistakes:
+- Giving a negative or too-big $x$: reduce it into $1 \ldots m - 1$.
+
+@@ discrete.nt.div
+idea:
+If $n = p_1^{e_1} p_2^{e_2} \cdots$, then $n$ has $(e_1 + 1)(e_2 + 1)\cdots$ divisors. For counting primes, use the **sieve**:
+cross out multiples of each prime up to $\sqrt{n}$.
+why:
+A divisor picks each prime's exponent independently, from 0 up to $e_i$: that's $e_i + 1$ choices each.
+steps:
+- Factor $n$ into primes.
+- Add 1 to each exponent and multiply.
+mistakes:
+- Forgetting 1 and $n$ themselves: the formula includes them.
+
+@@ discrete.nt.base
+idea:
+Binary digits are powers of 2: $1011_2 = 8 + 0 + 2 + 1 = 11$. To go the other way, take out the **biggest power of 2** that fits, again
+and again. Hex digits are powers of 16 (A = 10 … F = 15).
+why:
+Place value works the same in every base; only the base changes.
+steps:
+- To decimal: add the powers of 2 where there's a 1.
+- To binary: subtract the biggest power of 2, repeat; write 1s in those places.
+mistakes:
+- Reading the bits from the wrong end: the rightmost bit is $2^0 = 1$.
+
+@@ discrete.rec.linear
+idea:
+For $a_n = c_1 a_{n-1} + c_2 a_{n-2}$, solve the **characteristic equation** $r^2 = c_1 r + c_2$. With roots $r_1 \ne r_2$:
+$a_n = A r_1^n + B r_2^n$. Or just iterate from $a_0, a_1$.
+why:
+Try $a_n = r^n$: it satisfies the recurrence exactly when $r^2 = c_1 r + c_2$. Any mix of the two solutions works too, and
+$A$, $B$ are fixed by the starting values.
+steps:
+- Solve $r^2 - c_1 r - c_2 = 0$ for the roots.
+- Find $a_n$ by iterating from $a_0$ and $a_1$ (or with the closed form).
+mistakes:
+- Sign slips moving terms across: $r^2 = 2r + 3$ becomes $r^2 - 2r - 3 = 0$.
+
+@@ discrete.rec.count
+idea:
+Count by **looking at the last step**. Climbing stairs by 1 or 2: the last move was 1 (from $n-1$) or 2 (from $n-2$), so
+$w_n = w_{n-1} + w_{n-2}$: Fibonacci. Hanoi: $H_n = 2H_{n-1} + 1 = 2^n - 1$.
+why:
+Splitting by the last step divides all the ways into groups you've already counted. That's also how dynamic programming works.
+steps:
+- Split the ways by their last step.
+- Write the recurrence and the first values.
+- Iterate up to $n$.
+mistakes:
+- Off-by-one starting values: count $n = 1$ and $n = 2$ by hand.
+
+@@ discrete.rec.master
+idea:
+For $T(n) = aT(n/b) + n^d$, compare $a$ with $b^d$: $a < b^d$ gives $O(n^d)$; $a = b^d$ gives $O(n^d \log n)$; $a > b^d$ gives
+$O(n^{\log_b a})$.
+why:
+Each level of the recursion tree does $(a/b^d)^{\text{level}} n^d$ work. If that ratio is below 1 the top level dominates; equal means every level is the
+same ($\log n$ levels); above 1 the leaves dominate.
+steps:
+- Read off $a$, $b$ and $d$.
+- Compare $a$ with $b^d$ and pick the case.
+mistakes:
+- $T(n) = T(n-1) + n$ isn't divide-and-conquer: unroll it instead ($O(n^2)$).
+
+@@ discrete.comb.pigeon
+idea:
+**Pigeonhole**: put $n + 1$ objects in $n$ boxes and some box gets two. Generally, some box gets at least $\lceil \frac{N}{k} \rceil$.
+why:
+If every box had at most one, there'd be at most $n$ objects. For "how many to guarantee", imagine the worst case: as many
+as possible without success, then add one.
+steps:
+- Find the worst case: the most you can have without the goal.
+- Add one.
+mistakes:
+- Answering the worst case itself: the guarantee needs one more.
+
+@@ discrete.comb.ie
+idea:
+"Divisible by $a$ or $b$" up to $N$: $\lfloor N/a \rfloor + \lfloor N/b \rfloor - \lfloor N/\text{lcm}(a,b) \rfloor$.
+why:
+Multiples of both are counted twice. They're exactly the multiples of the lcm (not of $ab$, unless $a$ and $b$ share no factors).
+steps:
+- Count multiples of $a$ and of $b$.
+- Subtract the multiples of $\text{lcm}(a, b)$.
+mistakes:
+- Subtracting multiples of $ab$ when $a$ and $b$ share a factor (like 4 and 6: lcm is 12, not 24).
+
+@@ discrete.comb.derange
+idea:
+A **derangement** is a shuffle where nothing ends up in its own place. $D_n = (n - 1)(D_{n-1} + D_{n-2})$ with $D_1 = 0$, $D_2 = 1$,
+and $D_n \approx \frac{n!}{e}$, so the chance is about $\frac{1}{e} \approx 0.368$.
+why:
+Element 1 goes to some spot $k$ ($n - 1$ choices). Either $k$ goes to spot 1 (leaving $D_{n-2}$) or it doesn't (like $D_{n-1}$).
+steps:
+- Iterate $D_n = (n - 1)(D_{n-1} + D_{n-2})$ from $D_1 = 0$, $D_2 = 1$.
+- Probability: $D_n / n!$.
+mistakes:
+- Thinking the chance goes to 0 for big $n$: it settles near $1/e$.
+
+@@ discrete.comb.catalan
+idea:
+**Catalan numbers** $C_n = \frac{1}{n+1}\binom{2n}{n}$: 1, 1, 2, 5, 14, 42, 132… They count valid parentheses strings, binary search trees,
+triangulations, and more.
+why:
+They all split the same way: the first piece takes $i$ items, the rest takes $n - 1 - i$, so $C_n = \sum C_i C_{n-1-i}$.
+steps:
+- Recognize the structure (balanced brackets, BSTs, polygon triangulations).
+- Compute $\frac{1}{n+1}\binom{2n}{n}$.
+mistakes:
+- Off by one for polygons: a polygon with $n + 2$ sides gives $C_n$.
+
+@@ discrete.comb.binom
+idea:
+$(x + y)^n = \sum_k \binom{n}{k} x^k y^{n-k}$. The coefficient of $x^k$ in $(ax + b)^n$ is $\binom{n}{k} a^k b^{n-k}$.
+why:
+Expanding the product, each term picks $x$ from $k$ of the $n$ brackets: $\binom{n}{k}$ ways.
+steps:
+- Choose the term with $x^k$.
+- Compute $\binom{n}{k} a^k b^{n-k}$, keeping the signs.
+mistakes:
+- Dropping the powers of $a$ and $b$: they're part of the coefficient.
+- Sign: a negative $b$ raised to an odd power stays negative.
+
+@@ discrete.graphs.degree
+idea:
+**Handshake lemma**: the degrees add up to twice the number of edges. $K_n$ (everyone connected) has $\binom{n}{2}$ edges.
+why:
+Each edge has two ends, so it adds 2 to the total degree.
+steps:
+- Edges = (sum of degrees) / 2.
+- Complete graph: $\binom{n}{2} = \frac{n(n-1)}{2}$.
+mistakes:
+- Forgetting to halve the degree sum.
+
+@@ discrete.graphs.trees
+idea:
+A **tree** (connected, no cycles) on $n$ vertices has exactly $n - 1$ edges. A full binary tree with $L$ leaves has $L - 1$
+internal nodes. Cayley: $n^{n-2}$ labeled trees.
+why:
+Start with $n$ separate vertices; each edge joins two pieces. You need $n - 1$ joins to make one piece, and a further edge
+would close a cycle.
+steps:
+- Tree edges: $n - 1$.
+- Full binary tree: internal = leaves − 1, total = 2 × leaves − 1.
+mistakes:
+- Extra edges beyond $n - 1$ each make a cycle; removing one per cycle gives a tree.
+
+@@ discrete.graphs.euler
+idea:
+An **Euler circuit** (every edge once, back to start) exists in a connected graph exactly when every degree is even. An
+**Euler path** needs 0 or 2 odd-degree vertices. Coloring: even cycles need 2 colors, odd cycles 3, $K_n$ needs $n$.
+why:
+Every time you pass through a vertex you use two edges (in and out), so degrees must be even, except where you start and end.
+steps:
+- Count the odd-degree vertices.
+- 0: circuit. 2: path only. More: neither.
+mistakes:
+- Thinking more edges help: only the parity of the degrees matters.
+
+@@ discrete.graphs.paths
+idea:
+Grid paths that only go right or down: with $r$ rights and $d$ downs, there are $\binom{r + d}{r}$ orders. Through a point:
+paths to it × paths from it.
+why:
+A path is a word like RRDRD. Choosing where the R's go fixes the word.
+steps:
+- Count the moves of each kind.
+- $\binom{\text{total}}{\text{rights}}$.
+- Through a point: multiply the two halves.
+mistakes:
+- Counting squares instead of moves: an $m \times n$ grid of squares needs $m - 1$ downs and $n - 1$ rights.
+
+@@ discrete.rel.props
+idea:
+A relation is a set of ordered pairs. **Reflexive**: every $(a, a)$ is in it. **Symmetric**: $(a, b)$ in means $(b, a)$ in.
+**Transitive**: $(a, b)$ and $(b, c)$ in means $(a, c)$ in. All three: an **equivalence relation**.
+why:
+Equivalence relations behave like "is the same as": they split a set into groups.
+steps:
+- Reflexive: check the diagonal pairs.
+- Symmetric: check each pair's mirror.
+- Transitive: check every chain.
+mistakes:
+- Transitivity also covers chains like $(1,2), (2,1)$: that needs $(1,1)$.
+
+@@ discrete.rel.count
+idea:
+On an $n$-element set there are $n^2$ ordered pairs, so $2^{n^2}$ relations. Reflexive: the $n$ diagonal pairs are forced, so
+$2^{n^2 - n}$. Symmetric: choose the diagonal and each unordered pair: $2^{n(n+1)/2}$.
+why:
+A relation is a subset of the pairs; each free pair is in or out.
+steps:
+- Count the pairs that are free to choose.
+- Answer: 2 to that power.
+mistakes:
+- Counting $\binom{n}{2}$ pairs for all relations: ordered pairs, including $(a, a)$.
+
+@@ discrete.algo.loops
+idea:
+**Nested** loops multiply; loops **in a row** add. A loop that halves or doubles runs $O(\log n)$ times.
+why:
+The inner loop runs fully for each outer step. Halving $n$ reaches 1 after $\log_2 n$ steps.
+steps:
+- Count how many times each loop runs.
+- Multiply for nesting, add for sequence.
+- Keep the biggest term, drop constants.
+mistakes:
+- A triangular loop ($j$ from $i$ to $n$) is still $O(n^2)$: about $n^2/2$ steps.
+- $n + n/2 + n/4 + \ldots < 2n$ is $O(n)$, not $O(n \log n)$.
+
+@@ discrete.algo.growth
+idea:
+The order: $\log n < \sqrt{n} < n < n\log n < n^2 < n^3 < 2^n < n! < n^n$.
+why:
+For big $n$, each function eventually beats every one before it, whatever the constants.
+steps:
+- Place each function in the order.
+- Pick the largest (or smallest).
+mistakes:
+- Judging by small $n$: compare for huge $n$.
+
+@@ discrete.algo.bits
+idea:
+$n$ needs $\lfloor \log_2 n \rfloor + 1$ bits. Binary search on $n$ items needs at most that many checks. Anchors:
+$2^{10} \approx$ a thousand, $2^{20} \approx$ a million, $2^{30} \approx$ a billion.
+why:
+Each bit or each check halves the range. Find the power of 2 at or below $n$.
+steps:
+- Find $k$ with $2^k \le n < 2^{k+1}$.
+- The answer is $k + 1$.
+mistakes:
+- Off by one at exact powers: $2^{10} = 1024$ needs 11 bits.

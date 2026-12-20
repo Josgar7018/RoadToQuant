@@ -1,0 +1,425 @@
+# Probability & statistics lessons.
+
+@@ prob.count.perm
+idea:
+Arrangements where **order matters**: filling $k$ spots from $n$ distinct things gives $n(n-1)\cdots(n-k+1) = \frac{n!}{(n-k)!}$ ways.
+All $n$ in a row: $n!$.
+why:
+The first spot has $n$ choices, the next $n - 1$ (one is used), and so on. Independent choices multiply.
+steps:
+- Count the choices for each spot in turn.
+- Multiply.
+mistakes:
+- Using combinations when order matters: president/VP/treasurer is an arrangement, a committee isn't.
+
+@@ prob.count.comb
+idea:
+Choosing a group where **order doesn't matter**: $\binom{n}{k} = \frac{n!}{k!(n-k)!}$.
+why:
+Count the ordered arrangements, $\frac{n!}{(n-k)!}$, then divide by the $k!$ orders of each group, since they're the same group.
+steps:
+- Check that order doesn't matter.
+- Compute $\binom{n}{k}$ (cancel before multiplying).
+mistakes:
+- Forgetting to divide by $k!$.
+- Shortcut: $\binom{n}{k} = \binom{n}{n-k}$, so pick the smaller one.
+
+@@ prob.count.letters
+idea:
+Arranging letters with repeats: $\frac{n!}{a!\,b!\cdots}$, dividing by the factorial of each letter's count.
+why:
+If the two L's were different you'd have $n!$ words; swapping identical letters gives the same word, so divide out those swaps.
+steps:
+- Count the letters ($n$) and each letter's repeats.
+- Compute $n!$ divided by the factorial of each repeat count.
+mistakes:
+- Dividing by the number of repeats instead of its factorial.
+
+@@ prob.count.stars
+idea:
+**Stars and bars**: ways to split $n$ identical items into $k$ groups (groups can be empty) is $\binom{n + k - 1}{k - 1}$.
+why:
+Line up $n$ stars and $k - 1$ bars; the bars cut the stars into $k$ groups. Choose where the bars go among $n + k - 1$ spots.
+steps:
+- Identify $n$ (items) and $k$ (groups).
+- If every group needs at least one, give one to each first and reduce $n$.
+- Compute $\binom{n + k - 1}{k - 1}$.
+mistakes:
+- Mixing up $n$ and $k$.
+- Forgetting the "at least one" adjustment.
+
+@@ prob.basic.dice
+idea:
+With equally likely outcomes, $P = \frac{\text{good outcomes}}{\text{all outcomes}}$. Two dice have 36 equally likely ordered pairs.
+why:
+Each die has 6 faces, so 36 combinations, each with chance $\frac{1}{36}$. Counting ordered pairs keeps everything equally likely.
+steps:
+- Count all outcomes (36 for two dice).
+- List or count the good ones.
+- Divide.
+mistakes:
+- Treating sums as equally likely: a 7 (6 ways) is far likelier than a 2 (1 way).
+- Counting (3,4) and (4,3) as one outcome.
+
+@@ prob.basic.cards
+idea:
+Drawing **without replacement**: multiply the chances step by step, updating the deck each time.
+Or count: $\frac{\text{good hands}}{\text{all hands}}$ with combinations.
+why:
+After drawing an ace, only 3 aces remain in 51 cards. Chaining conditional chances gives the probability of the whole sequence.
+steps:
+- First draw: good cards / 52.
+- Next draw: update both counts.
+- Multiply the chances.
+mistakes:
+- Not updating the counts after each draw.
+
+@@ prob.basic.coins
+idea:
+Independent flips multiply: $P(\text{a given sequence of } n \text{ flips}) = (\frac{1}{2})^n$. For "exactly $k$ heads": $\binom{n}{k}/2^n$.
+why:
+There are $2^n$ equally likely sequences; count the ones you want.
+steps:
+- Count the good sequences.
+- Divide by $2^n$.
+mistakes:
+- "All heads" has exactly one sequence; "exactly 4 heads" has $\binom{n}{4}$.
+
+@@ prob.basic.atleast
+idea:
+For "at least one", use the **complement**: $P(\text{at least one}) = 1 - P(\text{none})$.
+why:
+"At least one" has many cases (one, two, three…); "none" is a single case that's easy to multiply out.
+steps:
+- Find $P(\text{none})$ by multiplying the "miss" chances.
+- Subtract from 1.
+mistakes:
+- Adding the chances: $P$ of at least one 6 in 6 rolls is not $6 \times \frac{1}{6} = 1$.
+
+@@ prob.cond.bayes
+idea:
+**Bayes' rule** flips a conditional: $P(\text{has} \mid \text{pos}) = \frac{P(\text{pos} \mid \text{has})P(\text{has})}{P(\text{pos})}$, where
+$P(\text{pos})$ adds up every way to test positive.
+why:
+Picture 1000 people: the true positives and the false positives together are everyone who tests positive. Bayes is
+"true positives ÷ all positives". A rare condition means false positives can outnumber true ones.
+steps:
+- Total chance of a positive: $P(\text{pos} \mid \text{has})P(\text{has}) + P(\text{pos} \mid \text{not})P(\text{not})$.
+- Divide the true-positive part by that total.
+mistakes:
+- Confusing $P(\text{pos} \mid \text{has})$ with $P(\text{has} \mid \text{pos})$.
+- Forgetting the false positives in $P(\text{pos})$.
+
+@@ prob.cond.given
+idea:
+$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$: once you know $B$ happened, **shrink the sample space to $B$** and count within it.
+why:
+Knowing $B$ rules out every outcome outside it. Among the outcomes left, the fraction also in $A$ is the new probability.
+steps:
+- List the outcomes where $B$ is true.
+- Count the ones where $A$ is also true.
+- Divide.
+mistakes:
+- Dividing by the whole sample space instead of $B$.
+
+@@ prob.cond.indep
+idea:
+$A$ and $B$ are **independent** when $P(A \cap B) = P(A)P(B)$, equivalently $P(A \mid B) = P(A)$: knowing $B$ doesn't change $A$'s chance.
+why:
+If $B$ carries no information about $A$, the fraction of $B$ that's also $A$ is the same as $A$'s overall chance.
+steps:
+- Compare $P(A \cap B)$ with $P(A)P(B)$.
+- $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$.
+mistakes:
+- Confusing independent with mutually exclusive: exclusive events (can't both happen) are very dependent.
+
+@@ prob.ev.game
+idea:
+**Expected value** = sum of (outcome × probability). For a bet, include the cost: EV = what you expect to win − what you pay.
+why:
+Over many plays, each outcome shows up in proportion to its probability, so the average result is the weighted sum.
+steps:
+- List each outcome's payoff and probability.
+- Multiply and add.
+- Subtract the cost to play.
+mistakes:
+- Forgetting the stake: if you pay \$1 to play, a \$2 prize is a net +\$1.
+
+@@ prob.ev.linear
+idea:
+**Linearity of expectation**: $E[X + Y] = E[X] + E[Y]$ always, even when they're dependent. Split a count into indicator
+variables (1 if the thing happens, else 0) and add their probabilities.
+why:
+$E[\text{indicator}] = P(\text{event})$. So the expected count is the sum of the chances, with no need for the messy joint distribution.
+steps:
+- Write the count as a sum of indicators, one per item.
+- Find each indicator's probability.
+- Add them.
+mistakes:
+- Thinking dependence breaks it: linearity never needs independence.
+
+@@ prob.ev.wait
+idea:
+Waiting for an event with chance $p$ each try: on average $\frac{1}{p}$ tries (geometric distribution).
+why:
+After one try, either you succeeded (chance $p$) or you're back where you started: $E = 1 + (1 - p)E$, so $E = \frac{1}{p}$.
+steps:
+- Find the chance $p$ per try.
+- The answer is $\frac{1}{p}$.
+mistakes:
+- Counting only the failures: $\frac{1}{p}$ includes the successful try.
+
+@@ prob.ev.var
+idea:
+Variance measures spread: $\text{Var}(X) = E[X^2] - (E[X])^2$. For a binomial (n tries, chance p): mean $np$, variance $np(1 - p)$.
+why:
+A binomial is a sum of $n$ independent 0/1 trials, each with variance $p(1 - p)$. Variances of independent things add.
+steps:
+- Mean: $np$ (or $\sum x P(x)$).
+- Variance: $np(1-p)$ (or $E[X^2] - E[X]^2$).
+mistakes:
+- Giving the SD when asked for the variance (or the other way).
+
+@@ prob.dist.binom
+idea:
+**Binomial**: $P(X = k) = \binom{n}{k} p^k (1 - p)^{n-k}$, the chance of exactly $k$ successes in $n$ independent tries.
+why:
+Any one arrangement of $k$ successes has chance $p^k(1-p)^{n-k}$, and there are $\binom{n}{k}$ arrangements.
+steps:
+- Identify $n$, $k$ and $p$.
+- Compute $\binom{n}{k} p^k (1-p)^{n-k}$.
+mistakes:
+- Forgetting the $\binom{n}{k}$ factor.
+- "At least $k$" needs a sum (or the complement).
+
+@@ prob.dist.poisson
+idea:
+**Poisson** counts rare events at average rate $\lambda$: $P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}$. Mean and variance are both $\lambda$.
+why:
+It's the binomial limit for many tries with a tiny chance each, with $np = \lambda$ fixed.
+steps:
+- Find $\lambda$ for the time window asked about.
+- Compute $\frac{e^{-\lambda}\lambda^k}{k!}$.
+mistakes:
+- Not scaling $\lambda$: 3 per hour means $\lambda = 6$ for two hours.
+
+@@ prob.dist.geom
+idea:
+**Geometric**: first success on try $k$ means $k - 1$ failures, then a success: $P = (1 - p)^{k-1}p$.
+why:
+Independent tries multiply: fail, fail, …, succeed.
+steps:
+- Identify $p$ and $k$.
+- Compute $(1-p)^{k-1}p$.
+mistakes:
+- Using $k$ failures instead of $k - 1$.
+
+@@ prob.dist.cont
+idea:
+**Exponential** lifetimes with rate $\lambda$: $P(T > t) = e^{-\lambda t}$, mean $\frac{1}{\lambda}$. **Uniform** on $[a, b]$: probability is
+length / $(b - a)$, mean $\frac{a + b}{2}$.
+why:
+The exponential is memoryless: surviving each instant has the same chance, so survival decays exponentially.
+steps:
+- Survival: $P(T > t) = e^{-\lambda t}$ (or length ratio for uniform).
+- Mean: $\frac{1}{\lambda}$ (or the midpoint).
+mistakes:
+- Mixing rate and mean: rate 2 per year means a mean of half a year.
+
+@@ prob.normal.z
+idea:
+Standardize: $z = \frac{x - \mu}{\sigma}$ (how many SDs from the mean). Then use the normal table: $\Phi(z)$ is the chance of being below.
+Anchors: $\Phi(1) \approx 0.84$, $\Phi(2) \approx 0.977$, $\Phi(1.96) = 0.975$.
+why:
+Every normal is the standard normal shifted and stretched, so one table covers them all.
+steps:
+- Compute $z = \frac{x - \mu}{\sigma}$.
+- Look up the probability ($\Phi(z)$ below, $1 - \Phi(z)$ above).
+mistakes:
+- Dividing by the variance instead of the SD.
+- Mixing up above and below.
+
+@@ prob.normal.se
+idea:
+The **standard error** of a sample mean is $\frac{\sigma}{\sqrt{n}}$. A 95% confidence interval is mean $\pm 1.96 \cdot SE$.
+why:
+Averaging $n$ independent values cuts the variance by $n$, so the SD by $\sqrt{n}$. About 95% of a normal lies within 1.96 SDs.
+steps:
+- Standard error: $SE = \frac{\sigma}{\sqrt{n}}$.
+- Low end: mean $- 1.96\,SE$.
+- High end: mean $+ 1.96\,SE$.
+mistakes:
+- Dividing by $n$ instead of $\sqrt{n}$.
+
+@@ prob.normal.clt
+idea:
+**Central limit theorem**: a sum of many independent values is roughly normal, with mean $n\mu$ and SD $\sqrt{n}\,\sigma$.
+why:
+Means add and variances add (for independent values), so the sum has variance $n\sigma^2$. The bell shape appears whatever each value's distribution looks like.
+steps:
+- Mean of the total: $n\mu$.
+- SD of the total: $\sqrt{n}\,\sigma$.
+- Standardize and use the normal table.
+mistakes:
+- Multiplying the SD by $n$ instead of $\sqrt{n}$.
+- One die roll: $\mu = 3.5$, $\sigma^2 = \frac{35}{12}$.
+
+@@ prob.infer.ztest
+idea:
+A **z-test** asks whether a sample mean is far from a claimed value: $z = \frac{\bar{x} - \mu_0}{\sigma / \sqrt{n}}$. At the 5% level
+(two-sided), reject the claim if $|z| > 1.96$.
+why:
+If the claim were true, $\bar{x}$ would be normal around $\mu_0$ with SD $\frac{\sigma}{\sqrt{n}}$; values beyond 1.96 SDs happen only 5% of the time.
+steps:
+- Compute $z$.
+- Compare $|z|$ with 1.96 and decide.
+mistakes:
+- Forgetting the $\sqrt{n}$.
+- "Don't reject" isn't the same as proving the claim true.
+
+@@ prob.infer.pval
+idea:
+The **p-value** is the chance, if the claim is true, of a result at least as extreme as yours. Two-sided: $2(1 - \Phi(|z|))$.
+why:
+A small p-value means your data would be surprising under the claim. Below 0.05 is the usual cutoff for "reject".
+steps:
+- One tail: $1 - \Phi(|z|)$.
+- Two-sided: double it.
+mistakes:
+- Forgetting to double for a two-sided test.
+- Reading the p-value as the chance the claim is true: it isn't.
+
+@@ prob.infer.prop
+idea:
+For a proportion: $\hat{p} = \frac{\text{successes}}{n}$, $SE = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$, and the 95% interval is $\hat{p} \pm 1.96\,SE$.
+why:
+Each trial is a 0/1 value with variance $p(1-p)$; the average of $n$ has variance $\frac{p(1-p)}{n}$.
+steps:
+- Sample proportion: $\hat{p}$.
+- Standard error: $\sqrt{\hat{p}(1-\hat{p})/n}$.
+- Low end: $\hat{p} - 1.96\,SE$.
+- High end: $\hat{p} + 1.96\,SE$.
+mistakes:
+- Forgetting the square root in the SE.
+
+@@ prob.reg.fit
+idea:
+Least squares: slope $b = \frac{\sum (x - \bar{x})(y - \bar{y})}{\sum (x - \bar{x})^2}$ and intercept $a = \bar{y} - b\bar{x}$. The line always
+passes through $(\bar{x}, \bar{y})$.
+why:
+This line makes the sum of squared vertical misses as small as possible; setting the derivatives to zero gives these formulas.
+steps:
+- Mean of $x$.
+- Mean of $y$.
+- Slope: sum of products of deviations ÷ sum of squared $x$ deviations.
+- Intercept: $\bar{y} - b\bar{x}$.
+mistakes:
+- Dividing by the $y$ deviations.
+- Intercept sign: $a = \bar{y} - b\bar{x}$.
+
+@@ prob.reg.corr
+idea:
+Sample covariance $= \frac{\sum (x - \bar{x})(y - \bar{y})}{n - 1}$. Correlation $r = \frac{\text{Cov}}{s_x s_y}$, always between $-1$ and $1$.
+why:
+Covariance has units (it grows if you rescale the data); dividing by both SDs makes $r$ unit-free.
+steps:
+- Covariance: products of deviations, summed, divided by $n - 1$.
+- Correlation: divide by both sample SDs.
+mistakes:
+- Mixing $n$ and $n - 1$ between the covariance and the SDs: use $n - 1$ for both.
+
+@@ prob.markov.ruin
+idea:
+**Gambler's ruin**: start at $i$, win or lose \$1 each bet, stop at 0 or $N$. Fair bets: $P(\text{reach } N) = \frac{i}{N}$.
+Win chance $p \ne \frac{1}{2}$: $P = \frac{1 - (q/p)^i}{1 - (q/p)^N}$ with $q = 1 - p$.
+why:
+In a fair game your expected wealth stays at $i$, so $N \cdot P + 0 \cdot (1 - P) = i$. With an edge, $(q/p)^{\text{wealth}}$ plays that role.
+steps:
+- Identify $i$, $N$ and $p$.
+- Use $\frac{i}{N}$ (fair) or the $q/p$ formula.
+mistakes:
+- Swapping $p$ and $q$ in the ratio.
+
+@@ prob.markov.stationary
+idea:
+A **stationary distribution** doesn't change from step to step. For two states with A → B chance $a$ and B → A chance $b$:
+long-run $P(A) = \frac{b}{a + b}$.
+why:
+In the long run, the flow out of A ($\pi_A a$) equals the flow into A ($\pi_B b$). With $\pi_A + \pi_B = 1$ that gives $\frac{b}{a+b}$.
+steps:
+- Balance: $\pi_A \cdot a = \pi_B \cdot b$.
+- Use $\pi_A + \pi_B = 1$ and solve.
+mistakes:
+- Putting $a$ on top: $P(A)$ is larger when it's hard to leave A (small $a$).
+
+@@ prob.markov.steps
+idea:
+A fair random walk from $i$ that stops at 0 or $N$ takes $i(N - i)$ steps on average.
+why:
+$X_n^2 - n$ has constant expectation for a fair walk (a martingale), so at the stopping time $E[X_T^2] = i^2 + E[T]$. Working that out gives $i(N - i)$.
+steps:
+- Identify the start $i$ and the end $N$ (shift so the bottom is 0).
+- Compute $i(N - i)$.
+mistakes:
+- Forgetting to shift: from 3 with stops at 0 and 6, $i = 3$ and $N = 6$.
+
+@@ prob.markov.walk
+idea:
+A fair ±1 walk after $n$ steps sits at $k$ with chance $\binom{n}{(n+k)/2}/2^n$, and $E[X_n^2] = n$. With drift (up $p$, down $q$):
+mean $n(p - q)$, variance $4npq$.
+why:
+To end at $k$ you need $\frac{n + k}{2}$ up-steps; each path has chance $2^{-n}$. Each step adds variance 1 (or $4pq$ with drift).
+steps:
+- Count the up-steps needed and use the binomial.
+- Spread: $E[X_n^2] = n$ (or mean $n(p-q)$, variance $4npq$).
+mistakes:
+- Ending positions have the same parity as $n$: odd $k$ after even $n$ is impossible.
+
+@@ prob.markov.chain
+idea:
+Two steps ahead: add over the paths through each middle state, which is the matrix $P^2$. Time spent in a state you leave with chance $a$
+each step is geometric with mean $\frac{1}{a}$.
+why:
+Paths are exclusive, so their chances add; along a path, the steps multiply.
+steps:
+- List the two-step paths from the start to the target.
+- Multiply along each path and add.
+mistakes:
+- Forgetting the path that stays put then moves (or moves away and comes back).
+
+@@ prob.mart.pattern
+idea:
+Expected flips until a pattern appears: add $2^k$ for **every $k$ where the pattern's first $k$ letters equal its last $k$**.
+HH: $2 + 4 = 6$. HT: $4$. HTH: $2 + 8 = 10$.
+why:
+After a near-miss with HH you lose everything; with HT a failed second flip (another H) still leaves you one letter in.
+Self-overlapping patterns take longer.
+steps:
+- For each $k$ from 1 to the length, check if prefix = suffix.
+- Add $2^k$ (or $m^k$ for an $m$-sided die) for each match.
+mistakes:
+- Thinking every 2-flip pattern takes 4: HH takes 6.
+
+@@ prob.mart.penney
+idea:
+Which of two patterns shows up first? With Conway's numbers ($XY$ adds $2^{k-1}$ when $X$'s last $k$ letters equal $Y$'s first $k$):
+$P(A \text{ first}) = \frac{BB - BA}{(AA - AB) + (BB - BA)}$.
+why:
+Overlaps decide it. TH beats HH 3 to 1: unless the first two flips are HH, a T appears before HH can, and then TH arrives first.
+steps:
+- Compute $AA$, $AB$, $BB$, $BA$.
+- Plug into the formula.
+mistakes:
+- Assuming patterns of the same length tie: they often don't.
+
+@@ prob.mart.wald
+idea:
+**Wald's identity**: for a stopping time $N$, $E[X_1 + \cdots + X_N] = E[N]\,E[X]$. **Optional stopping** for a fair walk stopped at $+a$ or $-b$:
+$P(+a) = \frac{b}{a + b}$ and $E[T] = ab$. With drift $p > q$, reaching $+a$ takes $\frac{a}{p - q}$ steps on average.
+why:
+Martingales keep their expectation at stopping times. "Sum minus $n \cdot$ mean" is one, so $E[\text{sum}] = E[N]\mu$.
+steps:
+- Find a martingale (the walk, the walk minus its drift, or $X^2 - n$).
+- Set its expectation at the stop equal to its start and solve.
+mistakes:
+- Using Wald when $N$ depends on the future: it must be a stopping time.

@@ -1,0 +1,502 @@
+# Calculus lessons. Worked examples come from each skill's problem generator.
+
+@@ calc.limits.factor
+idea:
+A limit asks what $f(x)$ **gets close to** as $x$ gets close to a number. Usually you just plug the number in. When
+plugging in gives $\frac{0}{0}$, the top and bottom share a factor that's zero there: **factor, cancel it, then plug in**.
+why:
+Near $x = -5$ (but not at it), $\frac{(x + 5)(x + 2)}{x + 5}$ is exactly $x + 2$, because $x + 5 \ne 0$. A limit only
+cares about nearby $x$, so the limit of the messy fraction is the limit of $x + 2$.
+steps:
+- Plug in. A number means you're done; $\frac{0}{0}$ means factor.
+- Factor the top (and bottom) and cancel the common factor.
+- Plug in again.
+mistakes:
+- Saying "0/0, so the limit is 0" or "undefined". $\frac{0}{0}$ just means more work is needed.
+- Cancelling terms instead of factors: in $\frac{x^2 + 7x + 10}{x + 5}$ you can't cancel the $x$'s.
+
+@@ calc.limits.inf
+idea:
+As $x \to \infty$, a polynomial acts like its **highest power**. So for a fraction of polynomials, compare the
+top's highest power with the bottom's.
+why:
+For huge $x$, $9x^3$ dwarfs $-6x^2 - 5x - 2$. Divide top and bottom by the biggest power of $x$: every smaller term
+goes to 0. So bottom bigger → 0; same power → ratio of the leading coefficients; top bigger → $\pm\infty$.
+steps:
+- Find the highest power on top and on the bottom.
+- Bottom higher: the limit is 0.
+- Same power: divide the leading coefficients.
+- Top higher: the limit is $\infty$ or $-\infty$ (check the signs).
+mistakes:
+- Comparing the biggest coefficients instead of the biggest powers.
+- Same power: it's the ratio of the leading coefficients, not 1.
+
+@@ calc.limits.trig
+idea:
+Some $\frac{0}{0}$ limits can't be factored. Use the standard ones ($\frac{\sin x}{x} \to 1$, $\frac{e^x - 1}{x} \to 1$)
+or **L'Hôpital's rule**: for $\frac{0}{0}$ or $\frac{\infty}{\infty}$, the limit of $\frac{f}{g}$ equals the limit of $\frac{f'}{g'}$.
+why:
+Near 0, $\sin x \approx x$ and $\ln(1 + x) \approx x$ (their tangent lines). L'Hôpital is that idea made exact: close to
+the point, $f$ and $g$ both behave like their tangent lines, so their ratio is the ratio of the slopes.
+steps:
+- Check you really have $\frac{0}{0}$ (or $\frac{\infty}{\infty}$).
+- Differentiate the top and the bottom separately.
+- Plug in. If it's still $\frac{0}{0}$, do it again.
+mistakes:
+- Using the quotient rule. L'Hôpital differentiates top and bottom separately.
+- Using L'Hôpital when it's not $\frac{0}{0}$ or $\frac{\infty}{\infty}$: then you just plug in.
+
+@@ calc.deriv.power
+idea:
+The derivative is the **slope** of a function at each point. For powers: $\frac{d}{dx} x^n = n x^{n-1}$:
+bring the power down in front, then lower it by one. Do it term by term; constants disappear.
+why:
+$(x + h)^n = x^n + n x^{n-1} h + \ldots$, so the slope $\frac{(x+h)^n - x^n}{h}$ is $n x^{n-1}$ plus terms that vanish as $h \to 0$.
+A constant doesn't change, so its slope is 0.
+steps:
+- Go term by term.
+- Multiply by the power, then subtract 1 from the power.
+- Constants become 0; $ax$ becomes $a$.
+mistakes:
+- Lowering the power without bringing it down front: $\frac{d}{dx} x^3 = 3x^2$, not $x^2$.
+- Forgetting a constant's derivative is 0.
+
+@@ calc.deriv.point
+idea:
+$f'(a)$ is the slope of $f$ at $x = a$. **Differentiate first, then plug in** the number.
+why:
+$f'(x)$ is a formula for the slope everywhere. Plugging in before differentiating gives a constant, whose derivative is 0, which is wrong.
+steps:
+- Find $f'(x)$ with the power rule.
+- Substitute $x = a$.
+mistakes:
+- Plugging $a$ into $f$ instead of $f'$.
+- At $x = 0$, every term with an $x$ vanishes: only the constant term of $f'$ is left.
+
+@@ calc.deriv.explog
+idea:
+Three rules: $\frac{d}{dx} e^{kx} = k e^{kx}$ (the exponential stays, the inside's slope comes out front),
+$\frac{d}{dx} a^x = a^x \ln a$, and $\frac{d}{dx} \ln x = \frac{1}{x}$.
+why:
+$e^x$ is the function that's its own slope. $a^x = e^{x \ln a}$, so its slope picks up $\ln a$. And $\ln$ is the inverse of
+$e^x$: where $e^x$ has slope $y$, $\ln$ has slope $\frac{1}{y}$.
+steps:
+- Spot the type: $e^{kx}$, $a^x$, $\ln x$, or a product like $x \ln x$.
+- Apply the rule; use the product rule for products.
+mistakes:
+- Using the power rule on $e^x$ or $a^x$: the power rule is for a variable base, not a variable exponent.
+- Forgetting the $k$ in $e^{kx}$.
+
+@@ calc.deriv.trig
+idea:
+$\frac{d}{dx}\sin x = \cos x$, $\frac{d}{dx}\cos x = -\sin x$, $\frac{d}{dx}\tan x = \sec^2 x$. With an inside like $5x$, the
+inside's slope (5) comes out front.
+why:
+On the unit circle, as the angle grows, the height ($\sin$) changes at the rate of the horizontal position ($\cos$),
+and the horizontal position shrinks at the rate of the height. Hence the minus sign on $\cos$.
+steps:
+- Differentiate the outer trig function.
+- Multiply by the derivative of the inside.
+- Keep any constant multiplier in front.
+mistakes:
+- Losing the minus sign for $\cos$.
+- Forgetting the inside: $\frac{d}{dx}\cos(5x) = -5\sin(5x)$.
+
+@@ calc.rules.product
+idea:
+For a product: $(fg)' = f'g + fg'$. **Differentiate one, keep the other**, then swap, and add.
+why:
+If $f$ and $g$ are side lengths of a rectangle, a small change adds a strip $f' \cdot g$ along one side and $f \cdot g'$
+along the other (the corner is tiny). The area's rate of change is the sum of the strips.
+steps:
+- Name $f$ and $g$; find $f'$ and $g'$.
+- Write $f'g + fg'$.
+- Simplify (factor out common pieces).
+mistakes:
+- $(fg)' = f'g'$: the most common wrong rule in calculus.
+- Forgetting the chain rule inside: $\frac{d}{dx} e^{-x} = -e^{-x}$.
+
+@@ calc.rules.quotient
+idea:
+For a fraction: $\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$. Remember it as "low d-high minus high d-low, over low squared".
+why:
+$\frac{f}{g} = f \cdot g^{-1}$. The product rule and chain rule give $f' g^{-1} - f g^{-2} g'$; over a common denominator
+that's the quotient rule.
+steps:
+- Name the top $f$ and the bottom $g$; find $f'$ and $g'$.
+- Write $\frac{f'g - fg'}{g^2}$.
+- Expand the top and simplify; often the $x$ terms cancel.
+mistakes:
+- Swapping the order on top: $fg' - f'g$ gives the wrong sign.
+- Forgetting to square the bottom.
+
+@@ calc.rules.chain
+idea:
+For a function inside a function, $f(g(x))$: **differentiate the outside (leave the inside alone), then multiply by the
+inside's derivative**: $f'(g(x)) \cdot g'(x)$.
+why:
+If $g$ changes 3 times as fast as $x$, and $f$ changes 2 times as fast as $g$, then $f$ changes $2 \times 3 = 6$ times as fast as $x$.
+Rates multiply through each layer.
+steps:
+- Spot the inside $u$ and the outside function.
+- Differentiate the outside with $u$ left as is.
+- Multiply by $u'$.
+mistakes:
+- Forgetting the $u'$ factor: $\frac{d}{dx}\sqrt{3x + 4}$ has a 3 on top.
+- Rewrite roots as powers first: $\sqrt{u} = u^{1/2}$.
+
+@@ calc.riemann.right
+idea:
+A Riemann sum estimates the area under a curve with rectangles. With a **right** sum, each rectangle's height is $f$ at the
+**right edge** of its slice: $x_i = a + i\,\Delta x$ for $i = 1, \ldots, n$.
+why:
+Area = width × height. Every rectangle has the same width $\Delta x$, so the total is $\Delta x \cdot \sum f(x_i)$. Add the heights
+first and multiply by $\Delta x$ once at the end: fewer multiplications, fewer mistakes.
+steps:
+- Width: $\Delta x = \frac{b - a}{n}$.
+- Right edges: $x_i = a + i\,\Delta x$.
+- Add up all the heights $f(x_i)$.
+- Multiply the sum by $\Delta x$.
+mistakes:
+- Starting at $i = 0$: that's the left edge of the first slice. Right sums use $i = 1$ to $n$.
+- Multiplying each height by $\Delta x$ along the way instead of once at the end.
+
+@@ calc.riemann.left
+idea:
+Same as a right sum, but each height comes from the **left edge** of its slice: $x_i = a + i\,\Delta x$ for $i = 0, \ldots, n - 1$.
+why:
+The left edges are $a, a + \Delta x, \ldots$ up to one slice before $b$. For an increasing function, left sums underestimate
+and right sums overestimate.
+steps:
+- Width: $\Delta x = \frac{b - a}{n}$.
+- Left edges: $x_i = a + i\,\Delta x$.
+- Add up the heights $f(x_i)$ for $i = 0$ to $n - 1$.
+- Multiply the sum by $\Delta x$.
+mistakes:
+- Including $f(b)$: the last left edge is $b - \Delta x$.
+- Getting $n + 1$ terms: there are always exactly $n$ rectangles.
+
+@@ calc.riemann.mid
+idea:
+A midpoint sum takes each height from the **middle** of its slice: $x_i = a + (i - \frac{1}{2})\Delta x$ for $i = 1, \ldots, n$.
+It's usually much more accurate than left or right.
+why:
+On a curve, the bit of rectangle that sticks out above the curve on one half roughly cancels the bit that falls short on
+the other half.
+steps:
+- Width: $\Delta x = \frac{b - a}{n}$.
+- Midpoints: $x_i = a + (i - \frac{1}{2})\Delta x$.
+- Add up the heights at the midpoints.
+- Multiply the sum by $\Delta x$.
+mistakes:
+- Using the midpoint of the whole interval: each slice has its own midpoint.
+- Forgetting the $\frac{1}{2}$: the first midpoint is $a + \frac{\Delta x}{2}$.
+
+@@ calc.riemann.sigma
+idea:
+Split a sum into pieces you have formulas for: $\sum (ai + b) = a \sum i + b \cdot n$, with $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ and
+$\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}$.
+why:
+Sums add term by term, so constants factor out and $\sum b$ over $n$ terms is $bn$. Pair the first and last terms
+($1 + n$, $2 + (n-1)$, …) and you get $\frac{n}{2}$ pairs of $n + 1$.
+steps:
+- Split the sum into $\sum i^2$, $\sum i$ and constant parts.
+- Use the formulas.
+- Add the pieces.
+mistakes:
+- $\sum_{i=1}^{n} 9 = 9n$, not 9.
+- Using the formula when the sum doesn't start at $i = 1$: adjust for the missing terms.
+
+@@ calc.apps.tangent
+idea:
+The tangent line at $x = c$ touches the curve and has the same slope there: $y = f(c) + f'(c)(x - c)$.
+why:
+A line is fixed by one point and a slope. The point is $(c, f(c))$; the slope is $f'(c)$. Point-slope form does the rest.
+steps:
+- The slope: $m = f'(c)$.
+- The intercept: expand $f(c) + m(x - c)$ to get $b = f(c) - mc$.
+mistakes:
+- Using $f(c)$ as the slope.
+- Stopping at point-slope form when the question wants $y = mx + b$.
+
+@@ calc.apps.opt
+idea:
+A smooth function's highest and lowest points (inside its domain) are where the **slope is zero**. Solve $f'(x) = 0$, then
+check the second derivative: $f'' < 0$ is a peak (max), $f'' > 0$ is a valley (min).
+why:
+At the top of a hill the ground is level: going up before, going down after. $f''$ says which way the slope is turning.
+steps:
+- Set $f'(x) = 0$ and solve for the best $x$.
+- Plug it back into $f$ for the best value.
+mistakes:
+- Giving the $x$ when the question asks for the maximum value (or the other way round).
+- Not checking it's a max: $f'(x) = 0$ is also true at a minimum.
+
+@@ calc.apps.rates
+idea:
+Related rates: two quantities are linked by a formula and both change over time. **Differentiate the formula with respect to
+$t$** (chain rule), then plug in the numbers.
+why:
+If $A = \pi r^2$ always, then their rates are linked too: $\frac{dA}{dt} = 2\pi r \frac{dr}{dt}$. Each variable's derivative picks up its own rate.
+steps:
+- Write the formula linking the quantities.
+- Differentiate both sides with respect to $t$.
+- Plug in the current values and solve.
+mistakes:
+- Plugging in numbers before differentiating: then $r$ is a constant and its rate is lost.
+- Forgetting the $\frac{dr}{dt}$ factor.
+
+@@ calc.integrals.anti
+idea:
+An antiderivative undoes a derivative. For powers: $\int x^n dx = \frac{x^{n+1}}{n+1} + C$: **raise the power by one,
+divide by the new power**. Do it term by term.
+why:
+Differentiate $\frac{x^{n+1}}{n+1}$ and you get $x^n$ back. The $+C$ is there because constants differentiate to 0,
+so any constant could have been there.
+steps:
+- Go term by term.
+- Raise each power by one and divide by the new power.
+- A constant $a$ becomes $ax$.
+mistakes:
+- Dividing by the old power.
+- Check by differentiating your answer: you should get the original back.
+
+@@ calc.integrals.antiexp
+idea:
+$\int e^{kx} dx = \frac{1}{k}e^{kx}$, $\int \frac{1}{x} dx = \ln|x|$, $\int \cos(mx) dx = \frac{1}{m}\sin(mx)$,
+$\int \sin(mx) dx = -\frac{1}{m}\cos(mx)$.
+why:
+Each is a derivative rule run backwards. Differentiating $e^{kx}$ brings out a $k$, so integrating must divide by $k$.
+steps:
+- Go term by term and match each to its rule.
+- Divide by the inside's coefficient.
+- Keep the constant multipliers.
+mistakes:
+- Using the power rule on $\frac{1}{x} = x^{-1}$: it gives $\frac{x^0}{0}$. That one is $\ln x$.
+- The sign: $\int \sin x\,dx = -\cos x$.
+
+@@ calc.integrals.ftc
+idea:
+A definite integral $\int_a^b f(x)\,dx$ is the signed area under $f$ from $a$ to $b$. The Fundamental Theorem: find any
+antiderivative $F$, then compute $F(b) - F(a)$.
+why:
+The rate of change of the area under $f$ is $f$ itself, so the area function is an antiderivative. Area from $a$ to $b$ is
+"area up to $b$" minus "area up to $a$". The $+C$ cancels.
+steps:
+- Find an antiderivative $F$.
+- Compute $F(b) - F(a)$.
+mistakes:
+- $F(a) - F(b)$: top limit first.
+- Area below the axis counts as negative.
+
+@@ calc.integrals.usub
+idea:
+u-substitution undoes the chain rule. Look for a function **and its derivative** both in the integral: let $u$ be the inside,
+replace $du = u'\,dx$, and integrate in $u$.
+why:
+$\frac{d}{dx} (2x^2 + 5)^5 = 5(2x^2 + 5)^4 \cdot 4x$. That's (up to constants) the integrand, so integrating gives the
+outer function back.
+steps:
+- Pick $u$ = the inside (the thing being raised to a power, or inside $e$, $\sin$…).
+- Find $du$ and swap $x$ for $u$ everywhere.
+- Integrate in $u$, then put $x$ back.
+mistakes:
+- Leaving some $x$ in the integral after substituting.
+- Forgetting to put $x$ back at the end.
+
+@@ calc.integrals.area
+idea:
+The area between two curves is $\int (\text{top} - \text{bottom})\,dx$ between where they **cross**.
+why:
+Each thin vertical strip has height top − bottom. Adding up the strips from one crossing to the other gives the area.
+steps:
+- Set the curves equal to find where they cross.
+- Integrate top minus bottom between the crossings.
+mistakes:
+- Bottom minus top: a negative area means you flipped them.
+- Guessing the limits instead of solving for the crossings.
+
+@@ calc.volumes.disk
+idea:
+Spin $y = f(x)$ around the x-axis: each slice is a disk of radius $f(x)$, so $V = \pi \int_a^b f(x)^2\,dx$.
+why:
+A thin slice of thickness $dx$ is a coin with area $\pi r^2 = \pi f(x)^2$. Add up the coins.
+steps:
+- Square $f(x)$.
+- Integrate from $a$ to $b$ and multiply by $\pi$.
+mistakes:
+- Squaring the integral instead of the function: square first, then integrate.
+- Forgetting the $\pi$.
+
+@@ calc.tech.parts
+idea:
+Integration by parts undoes the product rule: $\int u\,dv = uv - \int v\,du$. Pick $u$ = the part that **gets simpler when
+differentiated** (like $x$), and $dv$ = the part you can integrate (like $e^{4x}$).
+why:
+$(uv)' = u'v + uv'$. Integrate both sides and rearrange: $\int u v' = uv - \int u' v$. A good choice of $u$ makes the
+new integral easier than the old one.
+steps:
+- Choose $u$ and $dv$; find $du$ and $v$.
+- Write $uv - \int v\,du$.
+- Do the remaining (easier) integral.
+mistakes:
+- Picking $u = e^{4x}$: the new integral gets harder, not easier.
+- Sign slips on the second term.
+
+@@ calc.tech.partial
+idea:
+Split a fraction with a factored bottom into simple fractions:
+$\frac{1}{(x - a)(x - b)} = \frac{1}{a - b}\left(\frac{1}{x - a} - \frac{1}{x - b}\right)$. Each piece integrates to a $\ln$.
+why:
+Put the right side over a common denominator: the top becomes $(x - b) - (x - a) = a - b$, which the $\frac{1}{a - b}$ cancels.
+steps:
+- Factor the bottom.
+- Split into simple fractions.
+- Integrate each into a $\ln$.
+mistakes:
+- Mixing up which root goes with which sign.
+- Check by recombining the fractions.
+
+@@ calc.tech.improper
+idea:
+An integral to infinity is a limit: $\int_1^\infty f = \lim_{b \to \infty} \int_1^b f$. For powers, $\int_1^\infty \frac{1}{x^p}dx = \frac{1}{p - 1}$
+when $p > 1$, and it diverges otherwise.
+why:
+$\int_1^b x^{-p} dx = \frac{1 - b^{1-p}}{p - 1}$. When $p > 1$, $b^{1-p} \to 0$, leaving $\frac{1}{p-1}$. When $p \le 1$ it grows forever.
+steps:
+- Integrate up to a finite $b$.
+- Let $b \to \infty$.
+mistakes:
+- Treating $\infty$ as a number to plug in.
+- $p = 1$ diverges (it's $\ln b$).
+
+@@ calc.series.geo
+idea:
+A geometric series multiplies by the same ratio $r$ each term. If $|r| < 1$: $\sum_{i=0}^{\infty} a r^i = \frac{a}{1 - r}$, where $a$ is the **first term**.
+why:
+Call the sum $S$. Then $S - rS = a$ (everything else cancels), so $S = \frac{a}{1 - r}$. If $|r| \ge 1$ the terms don't shrink, so it diverges.
+steps:
+- Find the first term $a$ and the ratio $r$.
+- Check $|r| < 1$.
+- Compute $\frac{a}{1 - r}$.
+mistakes:
+- Using the wrong first term when the sum starts at $i = 1$.
+- Using the formula when $|r| \ge 1$.
+
+@@ calc.series.conv
+idea:
+Quick tests: a **geometric** series converges when $|r| < 1$. A **p-series** $\sum \frac{1}{i^p}$ converges when $p > 1$.
+If the terms don't go to 0, it diverges.
+why:
+The terms going to 0 is necessary but not enough: $\sum \frac{1}{i}$ (the harmonic series) still diverges, because
+its terms shrink too slowly.
+steps:
+- Do the terms go to 0? If not, it diverges.
+- Identify the type (geometric, p-series) and apply its rule.
+mistakes:
+- Thinking terms → 0 means it converges (the harmonic series says no).
+- $p = 1$ diverges.
+
+@@ calc.series.taylor
+idea:
+The Maclaurin series of $f$: the coefficient of $x^n$ is $\frac{f^{(n)}(0)}{n!}$. Usually it's faster to substitute into a
+known series: $e^u = \sum \frac{u^n}{n!}$, so for $e^{2x}$ put $u = 2x$.
+why:
+A polynomial that matches $f$ and all its derivatives at 0 is the best polynomial fit near 0. Matching the $n$-th
+derivative forces the $\frac{1}{n!}$.
+steps:
+- Start from a known series ($e^u$, $\sin u$, $\cos u$, $\frac{1}{1-u}$).
+- Substitute the inside ($u = 2x$).
+- Read off the coefficient of $x^n$, including the powers of the inside's constant.
+mistakes:
+- Forgetting to raise the inside's constant: the $x^3$ term of $e^{2x}$ is $\frac{(2x)^3}{3!}$, so $\frac{8}{6}$.
+
+@@ calc.series.approx
+idea:
+Near a point, a function is close to its Taylor polynomial. $\ln(1 + x) \approx x - \frac{x^2}{2}$, $e^x \approx 1 + x + \frac{x^2}{2}$,
+$\sqrt{1 + x} \approx 1 + \frac{x}{2}$ for small $x$.
+why:
+The terms left out are smaller powers of a small number. With $x = 0.2$, the next term of $\ln(1+x)$ is $\frac{0.2^3}{3} \approx 0.003$.
+steps:
+- Write the degree-$n$ Taylor polynomial.
+- Plug in the small $x$.
+mistakes:
+- Using $x = 1.2$ instead of $0.2$ for $\ln(1.2)$: the series is in $x$ where the function is $\ln(1 + x)$.
+
+@@ calc.partials.partial
+idea:
+A partial derivative differentiates with respect to **one** variable, treating the others as constants. $f_x$: hold $y$ fixed.
+$f_y$: hold $x$ fixed.
+why:
+On a surface $z = f(x, y)$, $f_x$ is the slope if you walk in the $x$ direction only. With $y$ frozen, $f$ is an ordinary
+one-variable function.
+steps:
+- $f_x$: differentiate in $x$; every $y$ is a constant.
+- $f_y$: differentiate in $y$; every $x$ is a constant.
+mistakes:
+- A term with only $y$ (like $3y^3$) has $f_x = 0$.
+- $\frac{\partial}{\partial x} e^{xy} = y e^{xy}$: the chain rule still applies.
+
+@@ calc.partials.grad
+idea:
+The gradient $\nabla f = (f_x, f_y)$ collects the partial derivatives. It points in the direction of **steepest increase**.
+why:
+The slope in any direction is a mix of $f_x$ and $f_y$; it's largest when you walk along $(f_x, f_y)$ itself.
+steps:
+- Find $f_x$ and $f_y$.
+- Plug in the point.
+mistakes:
+- Plugging the point in before differentiating.
+- Writing the components in the wrong order: $x$ first.
+
+@@ calc.partials.dir
+idea:
+The rate of change in a direction $\vec{v}$ is $D_u f = \nabla f \cdot u$, where $u = \frac{\vec{v}}{|\vec{v}|}$ is the **unit** vector.
+why:
+Walking a small step in direction $u$ changes $f$ by $f_x u_1 + f_y u_2$ per unit step: a dot product.
+steps:
+- Find $\nabla f$ at the point.
+- Make the direction a unit vector: divide by its length.
+- Dot product.
+mistakes:
+- Forgetting to normalize: $(4, 3)$ has length 5, so $u = (0.8, 0.6)$.
+
+@@ calc.multiopt.crit
+idea:
+Critical points are where $f_x = 0$ **and** $f_y = 0$. Classify with $D = f_{xx}f_{yy} - f_{xy}^2$: $D > 0$ and $f_{xx} > 0$ is a min,
+$D > 0$ and $f_{xx} < 0$ is a max, $D < 0$ is a saddle.
+why:
+$D$ checks whether the surface curves the same way in every direction (bowl or dome) or up one way and down another
+(a saddle, like a horse saddle or a mountain pass).
+steps:
+- Solve $f_x = 0$ and $f_y = 0$ together.
+- Compute $D$ and classify.
+mistakes:
+- Classifying with $f_{xx}$ alone: always check $D$ first.
+- $D = 0$ means the test can't tell.
+
+@@ calc.multiopt.lagrange
+idea:
+To optimize $f$ on a constraint $g = c$: at the best point, $\nabla f = \lambda \nabla g$. Solve those equations together with the constraint.
+why:
+At the best point on the constraint curve, $f$'s level curve just touches the constraint. Touching curves share a normal
+direction, so their gradients are parallel.
+steps:
+- Write $\nabla f = \lambda \nabla g$ component by component.
+- Combine with the constraint and solve.
+- Plug the point into $f$.
+mistakes:
+- Forgetting the constraint equation: you need it to pin down the point.
+
+@@ calc.double.rect
+idea:
+A double integral adds up $f(x, y)$ over a region. Over a rectangle, do the **inside integral first** (holding the other
+variable fixed), then the outside. If $f$ splits as $g(x)h(y)$, the integral splits into a product.
+why:
+The inside integral finds the area of one slice; the outside adds up the slices. Fubini's theorem says the order doesn't
+matter over a rectangle.
+steps:
+- Integrate the inside variable, treating the other as a constant.
+- Integrate the result in the outside variable.
+mistakes:
+- Mixing up which limits go with which variable: $dy$ goes with the inner limits.

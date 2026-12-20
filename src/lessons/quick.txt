@@ -1,0 +1,510 @@
+# Quick Maths lessons. Speed skills use hand-written examples; every number in them has a check: line.
+
+@@ quick.add.2d
+idea:
+Add **left to right**, the way you read: tens first, then ones. Writing it down column by column (ones first, carry)
+is slow in your head because you have to hold the carries. Left to right gives you a running total you can say out loud.
+why:
+$47 + 38$ is $47 + 30 + 8$. Adding the 30 first is easy (just bump the tens digit), and then you only have one small
+addition left. Your brain keeps one number at a time instead of a column of digits.
+steps:
+- Add the tens of the second number to the first.
+- Add the ones.
+example:
+- $47 + 38$
+- Tens first: $47 + 30 = 77$
+- Then ones: $77 + 8 = 85$
+check: 47 + 38 = 85
+check: 47 + 30 = 77
+mistakes:
+- Starting from the ones and carrying in your head: it's the slow way and it's where carries get lost.
+- Typing before you finish: the answer box takes the answer the moment it's right, so there's no reason to rush the last step.
+
+@@ quick.add.3d2d
+idea:
+Same move as 2-digit adding: keep the big number whole and add the small one to it, **tens first, then ones**.
+why:
+The hundreds of the big number usually don't change, or change by one. You only work on the last two digits.
+steps:
+- Keep the 3-digit number whole.
+- Add the tens of the 2-digit number.
+- Add the ones.
+example:
+- $586 + 47$
+- Add the tens: $586 + 40 = 626$
+- Add the ones: $626 + 7 = 633$
+check: 586 + 47 = 633
+check: 586 + 40 = 626
+mistakes:
+- Forgetting the hundreds carry: $586 + 40$ crosses 600, so it's 626, not 526.
+- Splitting both numbers into hundreds, tens and ones: more pieces to hold, more chances to slip.
+
+@@ quick.add.3d3d
+idea:
+Add **hundreds, then tens, then ones**, keeping a running total. When a number is close to a round one, **round and fix**:
+add the round number, then take back the difference.
+why:
+Each step changes one digit place, so you never hold more than one number. Rounding turns an ugly addition
+($+ 296$) into an easy one ($+300$) plus a tiny correction ($-4$).
+steps:
+- Add the hundreds.
+- Add the tens.
+- Add the ones. (Or: round one number, add, then fix.)
+example:
+- $458 + 376$
+- Hundreds: $458 + 300 = 758$
+- Tens: $758 + 70 = 828$
+- Ones: $828 + 6 = 834$
+- Round and fix works too: $296 + 148 = 300 + 148 - 4 = 444$
+check: 458 + 376 = 834
+check: 458 + 300 = 758
+check: 758 + 70 = 828
+check: 296 + 148 = 444
+check: 300 + 148 - 4 = 444
+mistakes:
+- Rounding and then fixing the wrong way: you added 4 too many, so subtract 4.
+- Losing the running total: say it under your breath ("758… 828… 834").
+
+@@ quick.sub.2d
+idea:
+Subtract the tens, then the ones. Or **count up** from the small number to the big one; most people find adding
+easier than subtracting.
+why:
+$83 - 47$ asks "how far is 47 from 83?". Counting up: 47 to 50 is 3, 50 to 83 is 33, so 36. No borrowing at all.
+steps:
+- Subtract the tens, then the ones.
+- Or count up to the next round number, then to the target, and add the two jumps.
+example:
+- $83 - 47$
+- Tens: $83 - 40 = 43$
+- Ones: $43 - 7 = 36$
+- Counting up gives the same: $47 \to 50$ is 3, $50 \to 83$ is 33, and $3 + 33 = 36$
+check: 83 - 47 = 36
+check: 83 - 40 = 43
+check: 3 + 33 = 36
+mistakes:
+- Borrowing in your head ("13 minus 7, carry the 1…"): slow and error-prone. Count up instead.
+- When counting up, forgetting to add the first small jump.
+
+@@ quick.sub.3d2d
+idea:
+Subtract a **round number** and fix: for $512 - 68$, take away 70 (easy) and give back the 2 you over-took.
+why:
+Subtracting 70 only touches the tens digit. The fix is a tiny addition. That's faster than borrowing across a zero.
+steps:
+- Round the small number up to the next ten.
+- Subtract the round number.
+- Add back the difference.
+example:
+- $512 - 68$
+- Round 68 up to 70: $512 - 70 = 442$
+- You took 2 too many, so add 2: $442 + 2 = 444$
+check: 512 - 68 = 444
+check: 512 - 70 = 442
+mistakes:
+- Fixing in the wrong direction: you subtracted too much, so the fix is a plus.
+- Crossing a hundred: $512 - 70$ drops below 500 to 442.
+
+@@ quick.sub.3d3d
+idea:
+**Count up** from the smaller number: first to the next round hundred, then to the big number. Add the jumps.
+why:
+Borrowing across zeros ($503 - 278$) is where mental subtraction breaks. Counting up never borrows: it's just two easy additions.
+steps:
+- Jump from the small number to the next hundred.
+- Jump from that hundred to the big number.
+- Add the two jumps.
+example:
+- $503 - 278$
+- $278 \to 300$ is $22$
+- $300 \to 503$ is $203$
+- Total: $22 + 203 = 225$
+check: 503 - 278 = 225
+check: 300 - 278 = 22
+check: 503 - 300 = 203
+mistakes:
+- Forgetting the first jump (getting 203 instead of 225).
+- Jumping to the wrong hundred: jump to the hundred just above the small number.
+
+@@ quick.tables.12
+idea:
+Times tables up to $12 \times 12$ have to be instant: every bigger multiplication is built out of them. Learn the
+hard ones by an anchor: $\times 9$ is $\times 10$ minus one, $\times 11$ and $\times 12$ are $\times 10$ plus a bit.
+why:
+$9 \times 7 = 10 \times 7 - 7 = 63$. $12 \times 7 = 10 \times 7 + 2 \times 7 = 84$. Anchoring on 10 turns a fact you
+don't know into two you do.
+steps:
+- If you know it, just say it.
+- If not, anchor on 10: $\times 9 = \times 10 - $ once; $\times 12 = \times 10 + \times 2$.
+example:
+- $12 \times 7$
+- Anchor on 10: $10 \times 7 = 70$
+- Add $2 \times 7 = 14$: $70 + 14 = 84$
+check: 12 * 7 = 84
+check: 10 * 7 + 2 * 7 = 84
+check: 9 * 7 = 63
+mistakes:
+- Mixing up $7 \times 8 = 56$ and $6 \times 9 = 54$: these are the most-missed facts. Drill them on their own.
+- Relying on the anchor forever: it's a bridge. The goal is instant recall.
+
+@@ quick.tables.sq
+idea:
+Know the squares to 25 cold. To rebuild one: $(a + b)^2 = a^2 + 2ab + b^2$, and numbers ending in 5 have a shortcut:
+for $n5^2$, multiply $n \times (n + 1)$ and stick 25 on the end.
+why:
+$23^2 = (20 + 3)^2 = 400 + 2 \cdot 20 \cdot 3 + 9 = 529$. For $35^2$: $3 \times 4 = 12$, then 25, so 1225, because
+$(10n + 5)^2 = 100n(n + 1) + 25$.
+steps:
+- Split the number into tens and ones: $a + b$.
+- Add $a^2$, $2ab$ and $b^2$.
+- Ending in 5: $n(n + 1)$, then write 25.
+example:
+- $23^2$
+- Split: $20 + 3$
+- $20^2 = 400$, $2 \cdot 20 \cdot 3 = 120$, $3^2 = 9$
+- Add: $400 + 120 + 9 = 529$
+- Ending in 5: $15^2$ is $1 \times 2 = 2$, then 25: $225$
+check: 23^2 = 529
+check: 400 + 120 + 9 = 529
+check: 15^2 = 225
+mistakes:
+- Forgetting the middle term: $23^2$ is not $400 + 9$.
+- The 5 trick is $n(n+1)$, not $n \cdot n$: $25^2 = 2 \cdot 3$ then 25 $= 625$.
+
+@@ quick.tables.2d1d
+idea:
+**Split** the 2-digit number: tens times the digit, plus ones times the digit. Two table facts and one addition.
+why:
+$47 \times 6 = (40 + 7) \times 6 = 240 + 42$. Multiplication spreads over addition, so you can break a number into pieces you know.
+steps:
+- Multiply the tens by the digit.
+- Multiply the ones by the digit.
+- Add them.
+example:
+- $47 \times 6$
+- Tens: $40 \times 6 = 240$
+- Ones: $7 \times 6 = 42$
+- Add: $240 + 42 = 282$
+check: 47 * 6 = 282
+check: 40 * 6 = 240
+mistakes:
+- Dropping the zero: $40 \times 6$ is 240, not 24.
+- For numbers just under a round one, subtracting is faster: $49 \times 6 = 300 - 6 = 294$.
+
+@@ quick.div.1d
+idea:
+**Split the number into pieces the divisor goes into evenly**, divide each piece, and add.
+why:
+$156 \div 6$: 156 is $120 + 36$, and $120 \div 6 = 20$, $36 \div 6 = 6$, so 26. Division spreads over addition the same way multiplication does.
+steps:
+- Find a big round multiple of the divisor under the number.
+- Divide it.
+- Divide what's left, and add.
+example:
+- $156 \div 6$
+- $156 = 120 + 36$
+- $120 \div 6 = 20$ and $36 \div 6 = 6$
+- Add: $20 + 6 = 26$
+check: 156 / 6 = 26
+check: 120 / 6 = 20
+check: 36 / 6 = 6
+mistakes:
+- Picking a piece that doesn't divide evenly: choose multiples of the divisor (120, 60, 180…).
+- Not checking: $26 \times 6 = 156$ takes a second and catches slips.
+
+@@ quick.div.2d
+idea:
+**Estimate, then fix**: find a round multiple of the divisor close to the number, then see how many more fit in what's left.
+why:
+$432 \div 18$: $18 \times 20 = 360$, leaving 72, and $72 = 18 \times 4$. So 24. You turn one hard division into a
+multiplication by 10 or 20 and one small division.
+steps:
+- Multiply the divisor by 10 or 20 to get close.
+- Divide the leftover.
+- Add the two parts.
+example:
+- $432 \div 18$
+- $18 \times 20 = 360$
+- Left over: $432 - 360 = 72$
+- $72 \div 18 = 4$, so the answer is $20 + 4 = 24$
+check: 432 / 18 = 24
+check: 18 * 20 = 360
+check: 432 - 360 = 72
+check: 72 / 18 = 4
+mistakes:
+- Stopping at the estimate: 20 is close, but the leftover still counts.
+- Not checking with multiplication: $24 \times 18 = 432$.
+
+@@ quick.div.half
+idea:
+Dividing by 2, 4 or 8 is just **halving** once, twice or three times. Halve a number by halving each part.
+why:
+$\div 8 = \div 2 \div 2 \div 2$. Halving is the easiest division there is, so three halvings beat one division by 8.
+steps:
+- $\div 2$: halve once. $\div 4$: twice. $\div 8$: three times.
+- Halve by parts: half of 376 is half of 300 plus half of 76.
+example:
+- $376 \div 8$
+- Half: $188$
+- Half again: $94$
+- Half again: $47$
+check: 376 / 8 = 47
+check: 376 / 2 = 188
+check: 188 / 2 = 94
+check: 94 / 2 = 47
+mistakes:
+- Losing count of how many times you've halved: count on your fingers if you have to.
+- Halving an odd number: half of 47 is 23.5. Fine, just keep the .5.
+
+@@ quick.mul2.2d2d
+idea:
+Multiply by the **tens part, then the ones part** of the second number, and add. If the two numbers sit evenly
+around a round number, use $(a + b)(a - b) = a^2 - b^2$.
+why:
+$47 \times 23 = 47 \times 20 + 47 \times 3$. Each part is a 2-digit-by-1-digit product you already know how to do.
+$48 \times 52 = (50 - 2)(50 + 2) = 2500 - 4$.
+steps:
+- Multiply by the tens of the second number.
+- Multiply by the ones.
+- Add.
+example:
+- $47 \times 23$
+- $47 \times 20 = 940$
+- $47 \times 3 = 141$
+- Add: $940 + 141 = 1081$
+- Shortcut when they straddle a round number: $48 \times 52 = 50^2 - 2^2 = 2496$
+check: 47 * 23 = 1081
+check: 47 * 20 = 940
+check: 47 * 3 = 141
+check: 48 * 52 = 2496
+check: 50^2 - 2^2 = 2496
+mistakes:
+- Splitting both numbers into four products: twice the work. Keep one number whole.
+- Forgetting the zero on the tens product.
+
+@@ quick.mul2.tricks
+idea:
+Four multipliers have shortcuts:
+$\times 5 = \times 10 \div 2$.  $\times 25 = \times 100 \div 4$.  $\times 99 = \times 100 -$ the number.
+$\times 11$ for a 2-digit number $ab$: write $a$, then $a + b$, then $b$ (carry if $a + b \ge 10$).
+why:
+$5 = 10/2$ and $25 = 100/4$, so multiply by the easy number and divide. $99 = 100 - 1$. And $ab \times 11 = ab \times 10 + ab$,
+which puts $a + b$ in the middle.
+steps:
+- Spot which multiplier it is: 5, 11, 25 or 99.
+- Apply its shortcut.
+example:
+- $47 \times 11$
+- Outside digits: 4 _ 7
+- Middle: $4 + 7 = 11$, so write 1 and carry 1 into the 4
+- Answer: $517$
+- The others: $64 \times 5 = 640 \div 2 = 320$, $36 \times 25 = 3600 \div 4 = 900$, $38 \times 99 = 3800 - 38 = 3762$
+check: 47 * 11 = 517
+check: 64 * 5 = 320
+check: 36 * 25 = 900
+check: 38 * 99 = 3762
+mistakes:
+- The $\times 11$ carry: when the middle sum is 10 or more, add 1 to the first digit.
+- $\times 99$: subtract the number itself, not 1.
+
+@@ quick.mul2.near
+idea:
+For two numbers near 100: take how far each is from 100. The answer's first part is one number **minus the other's
+distance**, and the last two digits are the **two distances multiplied**.
+why:
+$(100 - a)(100 - b) = 100(100 - a - b) + ab$. So $97 \times 94$: distances 3 and 6, first part $97 - 6 = 91$, last two digits
+$3 \times 6 = 18$, giving 9118. Above 100 it's plus: $104 \times 107$: $104 + 7 = 111$, then $4 \times 7 = 28$, giving 11128.
+steps:
+- Find each number's distance from 100.
+- First part: one number minus (or plus) the other's distance.
+- Last two digits: the distances multiplied (pad to two digits).
+example:
+- $97 \times 94$
+- Distances from 100: 3 and 6
+- First part: $97 - 6 = 91$
+- Last two digits: $3 \times 6 = 18$, so $9118$
+check: 97 * 94 = 9118
+check: 97 - 6 = 91
+check: 104 * 107 = 11128
+check: 103 * 97 = 9991
+mistakes:
+- Not padding: $99 \times 98$ has distances 1 and 2, so the end is "02": 9702.
+- One above and one below 100: use $(100 + a)(100 - b)$, e.g. $103 \times 97 = 100^2 - 3^2 = 9991$.
+
+@@ quick.frac.dec
+idea:
+Memorize the common ones; build the rest from an anchor. Eighths are multiples of $0.125$; sixteenths of $0.0625$;
+thirds are $0.333…$; sixths are halves of thirds.
+why:
+$5/8 = 5 \times 1/8 = 5 \times 0.125 = 0.625$. Knowing one anchor per denominator covers the whole family.
+steps:
+- Find the anchor: $1/\text{denominator}$.
+- Multiply by the numerator.
+example:
+- $5/8$ as a decimal
+- Anchor: $1/8 = 0.125$
+- Multiply: $5 \times 0.125 = 0.625$
+- Same family: $3/16 = 3 \times 0.0625 = 0.1875$
+check: 5/8 = 0.625
+check: 3/16 = 0.1875
+check: 5 * 0.125 = 0.625
+mistakes:
+- Confusing $1/6 = 0.1667$ with $1/7 \approx 0.1429$.
+- For repeating decimals, type at least 3 digits ($0.333$), or type the fraction itself.
+
+@@ quick.frac.add
+idea:
+Put both fractions over a **common denominator** (the least common multiple), add the tops, keep the bottom.
+why:
+You can only add pieces of the same size. Twelfths fit both quarters and sixths: $3/4 = 9/12$ and $5/6 = 10/12$.
+steps:
+- Find the least common denominator.
+- Rewrite each fraction with it.
+- Add the numerators.
+example:
+- $\frac{3}{4} + \frac{5}{6}$
+- Common denominator: 12
+- $\frac{9}{12} + \frac{10}{12}$
+- $= \frac{19}{12}$
+check: 3/4 + 5/6 = 19/12
+check: 9/12 + 10/12 = 19/12
+mistakes:
+- Adding the denominators: $3/4 + 5/6$ is not $8/10$.
+- Using $4 \times 6 = 24$ is fine but gives bigger numbers; the least common multiple keeps it small.
+
+@@ quick.frac.of
+idea:
+$\frac{a}{b}$ of $n$: **divide by the bottom, multiply by the top**. Dividing first keeps the numbers small.
+why:
+$\frac{3}{8}$ of 96 means 3 pieces when 96 is cut into 8. One piece is 12, three pieces are 36.
+steps:
+- Divide the number by the denominator.
+- Multiply by the numerator.
+example:
+- $\frac{3}{8}$ of $96$
+- One eighth: $96 \div 8 = 12$
+- Three eighths: $3 \times 12 = 36$
+check: 3/8 * 96 = 36
+check: 96 / 8 = 12
+mistakes:
+- Multiplying first: $3 \times 96 = 288$, then $288 \div 8$: same answer, harder steps.
+
+@@ quick.dec.mul
+idea:
+**Move the decimal point**: multiply as whole numbers, then put the point back. Or turn the decimal into a fraction
+you know: $2.5 = 10/4$, $0.75 = 3/4$.
+why:
+$0.6 \times 45 = 6 \times 45 \div 10$. Every decimal is a whole number divided by 10, 100, …
+steps:
+- Drop the decimal point and multiply.
+- Divide by 10 for each decimal place you dropped.
+example:
+- $0.6 \times 45$
+- Whole numbers: $6 \times 45 = 270$
+- Put the point back (one place): $270 \div 10 = 27$
+- Fraction view: $2.5 \times 36 = 36 \times 10 \div 4 = 90$
+check: 0.6 * 45 = 27
+check: 6 * 45 = 270
+check: 2.5 * 36 = 90
+mistakes:
+- Putting the point back the wrong number of places: count the decimal digits you removed.
+- Forgetting easy fractions: $0.25 \times n$ is just a quarter of $n$.
+
+@@ quick.dec.add
+idea:
+**Line up the decimal points**: pad with zeros so both numbers have the same number of decimal places, then add or
+subtract as whole numbers.
+why:
+$47.3 + 5.86$ becomes $47.30 + 5.86$, which is 4730 + 586 hundredths. Lining up makes sure tenths add to tenths.
+steps:
+- Pad with zeros to the same number of decimal places.
+- Add or subtract left to right.
+example:
+- $47.3 + 5.86$
+- Pad: $47.30 + 5.86$
+- Add: $47.30 + 5 = 52.30$, then $+ 0.86 = 53.16$
+- Minus works the same: $47.30 - 5.86 = 41.44$
+check: 47.3 + 5.86 = 53.16
+check: 47.3 - 5.86 = 41.44
+mistakes:
+- Adding the digits without lining up: $47.3 + 5.86 \ne 48.16$.
+
+@@ quick.dec.div
+idea:
+Treat it like whole-number division and **keep the decimal point where it is**. Dividing by 2, 4 or 8 is halving.
+why:
+$13.6 \div 4$ is $136 \div 4$ tenths: 34 tenths, which is 3.4.
+steps:
+- Divide as if there were no point (or halve for 2, 4, 8).
+- Put the point back in the same place.
+example:
+- $13.6 \div 4$
+- Halve: $6.8$
+- Halve again: $3.4$
+check: 13.6 / 4 = 3.4
+check: 13.6 / 2 = 6.8
+mistakes:
+- Moving the point: dividing a number with one decimal place by a whole number keeps one decimal place (or more).
+
+@@ quick.pct.of
+idea:
+Build percents from **10% and 5% and 1%**: 10% is moving the point once, 5% is half of that. And $x\%$ of $y$ equals
+$y\%$ of $x$, so flip it when that's easier.
+why:
+15% of 240 is 10% (24) plus 5% (12) = 36. Flipping works because both are $xy/100$: 16% of 25 is 25% of 16 = 4.
+steps:
+- Find 10% (move the point one place).
+- Build the percent from 10%, 5% and 1% pieces, or flip the two numbers.
+example:
+- $15\%$ of $240$
+- $10\%$: $24$
+- $5\%$: half of that, $12$
+- Add: $24 + 12 = 36$
+check: 0.15 * 240 = 36
+check: 0.16 * 25 = 4
+check: 0.25 * 16 = 4
+mistakes:
+- Over 100% is fine: 150% of 80 is 80 + 40 = 120.
+
+@@ quick.pct.chg
+idea:
+Percent change is $\frac{\text{new} - \text{old}}{\text{old}} \times 100$. Always divide by the **old** (starting) value.
+why:
+A change is "how big compared to where you started". Going 80 → 100 is +25%, but going back 100 → 80 is −20%,
+because the starting point is different.
+steps:
+- Find the change: new − old.
+- Divide by the old value.
+- Times 100. Negative means a drop.
+example:
+- $80 \to 100$: percent change?
+- Change: $100 - 80 = 20$
+- Divide by the old value: $20 / 80 = 0.25$
+- So $+25\%$
+check: (100 - 80) / 80 * 100 = 25
+check: (80 - 100) / 100 * 100 = -20
+mistakes:
+- Dividing by the new value.
+- Dropping the sign: a fall from 200 to 150 is −25%.
+
+@@ quick.pct.pow
+idea:
+Know the anchors: $2^{10} = 1024$, $3^5 = 243$, $5^4 = 625$. Build other powers from the nearest anchor:
+$2^{13} = 2^{10} \times 2^3$.
+why:
+Exponents add when you multiply: $2^{10} \cdot 2^3 = 2^{13}$. So one memorized power plus a small one gets you any power.
+steps:
+- Find the nearest power you know.
+- Multiply (or divide) by the small power that's left.
+example:
+- $2^{13}$
+- Anchor: $2^{10} = 1024$
+- Left over: $2^3 = 8$
+- $1024 \times 8 = 8192$
+check: 2^13 = 8192
+check: 1024 * 8 = 8192
+check: 3^5 = 243
+check: 5^4 = 625
+mistakes:
+- Multiplying the exponent instead of adding: $2^{10} \cdot 2^3$ is $2^{13}$, not $2^{30}$.
+- $2^{10} \approx 1000$ is great for estimates, but use 1024 for exact answers.

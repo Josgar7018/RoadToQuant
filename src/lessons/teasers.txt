@@ -1,0 +1,111 @@
+# Brainteaser lessons: each skill draws from a pool of puzzles, so these teach the approach, not one answer.
+
+@@ teasers.warm.classics
+idea:
+Interview classics reward **one clean idea**, not grinding. Before computing, look for the trick: pair things up, use symmetry,
+or write the single equation the story describes.
+why:
+Gauss summed 1 to 100 by pairing $1 + 100$, $2 + 99$, …: 50 pairs of 101. Most classics have a shortcut like that, and the
+interviewer is watching whether you look for it.
+steps:
+- Restate the question in your own words.
+- Look for a pairing, symmetry or single equation.
+- Sanity-check the size of the answer.
+mistakes:
+- Blurting the first number that comes to mind: the classics are built around a tempting wrong answer.
+- Doing long arithmetic when a pattern would do.
+
+@@ teasers.warm.tricky
+idea:
+"Read it twice" puzzles hide the answer in the **wording**. Slow down and take every word literally.
+why:
+They test whether you check assumptions under pressure, which matters on a trading desk where a misread order is expensive.
+steps:
+- Read the question again, word by word.
+- Ask what's actually being asked (and what's being assumed).
+- Answer exactly that.
+mistakes:
+- Answering the question you expected instead of the one asked.
+
+@@ teasers.ev.ev
+idea:
+Expected-value puzzles: **linearity** (split into indicators and add), **conditioning** (EV = sum over cases), or **symmetry**.
+For uniform $[0, 1]$: $E[\min$ of $n] = \frac{1}{n+1}$, $E[\max] = \frac{n}{n+1}$.
+why:
+$n$ random points cut $[0, 1]$ into $n + 1$ pieces that are equally long on average, so the smallest point sits at $\frac{1}{n+1}$.
+steps:
+- Name the random quantity.
+- Pick a tool: indicators, conditioning on the first step, or symmetry.
+- Compute and check it's in a sensible range.
+mistakes:
+- Multiplying expectations of dependent things: only sums split freely.
+
+@@ teasers.prob.prob
+idea:
+Probability puzzles: start with **symmetry** (equally likely pieces), use the **complement** for "at least", and **Bayes** for
+"given that" twists. Draw the sample space when it's geometric.
+why:
+Many puzzles become easy once you see which outcomes are equally likely. The broken-stick triangle is the region where all three
+pieces are under $\frac{1}{2}$: a quarter of the square.
+steps:
+- Define the sample space (what's random, what's equally likely).
+- Find the good region or cases.
+- Divide, or use the complement.
+mistakes:
+- Treating unequal cases as equally likely (like sums of two dice).
+
+@@ teasers.games.nim
+idea:
+Take-away games (take 1 to $k$, last one wins): **leave your opponent a multiple of $k + 1$**. Whatever they take, you take the
+rest of $k + 1$, until they face 0.
+why:
+Positions that are multiples of $k + 1$ are losing for the player to move: every move leaves a non-multiple, which you
+can always bring back to a multiple.
+steps:
+- Compute pile mod $(k + 1)$.
+- Take that many. If it's 0, every move loses against perfect play.
+mistakes:
+- Using $k$ instead of $k + 1$.
+
+@@ teasers.games.games
+idea:
+Game puzzles: **work backwards** from the end, or set up an equation for "first to succeed". If you go first with chance $p$
+and they hit with $q$: $P = p + (1 - p)(1 - q)P$.
+why:
+After both miss, the game restarts exactly as before, so the same $P$ appears on both sides.
+steps:
+- Find the states (whose turn, the score).
+- Write the chance of winning from each state in terms of the next.
+- Solve.
+mistakes:
+- Forgetting the "both miss, start over" branch.
+- Series: a best-of-7 can end in 4, 5, 6 or 7 games; add those cases.
+
+@@ teasers.logic.logic
+idea:
+Logic puzzles: look for an **invariant** (something that never changes), a **symmetry**, or an **information count**: $n$ yes/no tests
+separate $2^n$ cases, $n$ weighings (3 outcomes each) separate $3^n$.
+why:
+If 10 tasters can each live or die, there are $2^{10} = 1024$ patterns, enough to name one of 1000 bottles. Counting outcomes gives the
+lower bound, and a binary labeling achieves it.
+steps:
+- Count the cases to tell apart.
+- Count the outcomes per test.
+- Find the fewest tests whose outcomes cover the cases, then design them.
+mistakes:
+- Designing tests one after another when they can run all at once.
+
+@@ teasers.fermi.fermi
+idea:
+**Fermi estimates**: break the quantity into factors you can guess (people → households → fraction with a piano → tunings per year), and round
+to powers of 10. Within a factor of 3 is a good answer.
+why:
+Errors in independent guesses partly cancel, so a chain of rough guesses lands surprisingly close. Interviewers grade the
+structure more than the number.
+steps:
+- Write the chain of factors out loud.
+- Guess each with a round number.
+- Multiply, and sanity-check against something you know.
+mistakes:
+- One giant guess instead of a chain of small ones.
+- Forgetting the anchors: US about 330 million people, a year about $3 \times 10^7$ seconds.

@@ -1,0 +1,232 @@
+# Linear algebra lessons.
+
+@@ linalg.vec.add
+idea:
+Vectors add and scale **entry by entry**: $u + v = (u_1 + v_1, u_2 + v_2, \ldots)$ and $c\,u = (c u_1, c u_2, \ldots)$.
+why:
+A vector is a list of amounts (a position, a portfolio, a set of returns). Doubling a portfolio doubles every holding;
+combining two portfolios adds the holdings asset by asset.
+steps:
+- Scale each vector by its number.
+- Add (or subtract) matching entries.
+mistakes:
+- Sign slips with negative scalars: $-4 \cdot (-2) = +8$.
+- $-v$ flips every entry of $v$, not just the first.
+
+@@ linalg.vec.dot
+idea:
+The **dot product** multiplies matching entries and adds: $u \cdot v = u_1 v_1 + u_2 v_2 + \ldots$ (a single number).
+The **length** is $|w| = \sqrt{w \cdot w}$.
+why:
+Length is Pythagoras in more dimensions: $\sqrt{w_1^2 + w_2^2 + w_3^2}$. The dot product measures how much two vectors
+point the same way; in finance, a portfolio's return is weights dot returns.
+steps:
+- Dot product: multiply matching entries, then add.
+- Length: dot the vector with itself, then square-root.
+mistakes:
+- Returning a vector for the dot product: it's one number.
+- Forgetting the square root in the length.
+
+@@ linalg.vec.angle
+idea:
+$\cos\theta = \frac{u \cdot v}{|u|\,|v|}$. A dot product of 0 means **perpendicular**. The projection of $u$ onto $v$'s direction
+has length $\frac{u \cdot v}{|v|}$ (negative if it points backwards).
+why:
+$u \cdot v = |u||v|\cos\theta$. Dividing by $|v|$ leaves $|u|\cos\theta$: the shadow $u$ casts along $v$.
+steps:
+- Compute $u \cdot v$.
+- Divide by $|v|$ for the projection (or by $|u||v|$ for the cosine).
+mistakes:
+- Dividing by $|u|$ instead of $|v|$: you project onto $v$, so use $v$'s length.
+
+@@ linalg.mat.mul
+idea:
+Entry $(i, j)$ of $AB$ is **row $i$ of $A$ dotted with column $j$ of $B$**. The inside sizes must match:
+$(m \times n)(n \times p)$ gives $m \times p$.
+why:
+$B$ transforms a vector, then $A$ transforms the result. Each output entry collects one row of $A$'s weights over one
+column of $B$'s outputs.
+steps:
+- For each entry, take a row of $A$ and a column of $B$.
+- Dot them.
+mistakes:
+- Multiplying entry by entry: that's not matrix multiplication.
+- $AB \ne BA$ in general: order matters.
+
+@@ linalg.mat.mv
+idea:
+$Ax$: each entry is **one row of $A$ dotted with $x$**.
+why:
+A matrix is a list of linear recipes, one per row. $Ax$ applies every recipe to the same input.
+steps:
+- Dot row 1 with $x$ for the first entry.
+- Repeat for each row.
+mistakes:
+- Dotting columns with $x$: rows go with the vector.
+
+@@ linalg.mat.trans
+idea:
+The transpose $A^T$ turns **rows into columns**: entry $(i, j)$ moves to $(j, i)$. An $m \times n$ matrix becomes $n \times m$.
+why:
+Row-vectors and column-vectors are the same data laid out two ways; transposing switches the layout.
+Handy rule: $(AB)^T = B^T A^T$.
+steps:
+- Write the first row of $A$ as the first column of $A^T$.
+- Repeat for each row.
+mistakes:
+- Flipping the matrix upside down instead of across its diagonal.
+
+@@ linalg.det.det2
+idea:
+$\vmat{a,b;c,d} = ad - bc$: main diagonal product minus the other diagonal product.
+why:
+The determinant is how much the matrix scales area. The square spanned by $(1,0)$ and $(0,1)$ maps to a parallelogram
+with area $ad - bc$. Zero means it squashes the plane flat.
+steps:
+- Multiply the main diagonal: $ad$.
+- Multiply the other diagonal: $bc$.
+- Subtract.
+mistakes:
+- Sign slips: $(-7)(-7) = +49$, and then you subtract it.
+
+@@ linalg.det.det3
+idea:
+Expand along the top row: each entry times its $2 \times 2$ minor (cross out its row and column), with signs
+$+, -, +$.
+why:
+The determinant is linear in each row, so it splits into three pieces, one per top-row entry. The alternating signs track orientation.
+steps:
+- For each top-row entry, cross out its row and column.
+- Take the $2 \times 2$ determinant of what's left.
+- Combine with signs $+, -, +$.
+mistakes:
+- Forgetting the minus on the middle term.
+- Picking a row or column with zeros makes it faster: the zero terms drop out.
+
+@@ linalg.det.inv
+idea:
+For a $2 \times 2$: $\mat{a,b;c,d}^{-1} = \frac{1}{ad - bc}\mat{d,-b;-c,a}$. **Swap** the diagonal, **negate** the off-diagonal,
+**divide** by the determinant.
+why:
+Multiply it out: $\mat{a,b;c,d}\mat{d,-b;-c,a} = (ad - bc)I$, so dividing by $ad - bc$ gives the identity. If the
+determinant is 0, there's no inverse.
+steps:
+- Find $\det A = ad - bc$.
+- Swap $a$ and $d$, negate $b$ and $c$, divide everything by $\det A$.
+mistakes:
+- Negating the diagonal instead of the off-diagonal.
+- Forgetting to divide by the determinant.
+
+@@ linalg.sys.solve2
+idea:
+**Eliminate** one variable: add or subtract multiples of the equations so one variable cancels, solve for the other,
+then substitute back.
+why:
+Adding equations keeps them true. Choosing the multiple so a variable cancels leaves one equation in one unknown.
+steps:
+- Eliminate a variable (or read one off if an equation has only one).
+- Substitute back to get the other.
+mistakes:
+- Not checking: plug both values into both equations.
+
+@@ linalg.sys.solve3
+idea:
+Elimination again, in stages: use row 1 to clear $x$ from rows 2 and 3, use the new row 2 to clear $y$ from row 3,
+then **back-substitute** from the bottom up.
+why:
+Each stage leaves a smaller system. The triangle shape at the end means the last row has one unknown, the next has two, and so on.
+steps:
+- Clear the first variable from the rows below.
+- Clear the second variable from the last row.
+- Back-substitute.
+mistakes:
+- Arithmetic slips compound: check the answer in all three original equations.
+
+@@ linalg.sys.count
+idea:
+A linear system has **exactly one, none, or infinitely many** solutions. If the determinant is nonzero: one. If it's zero:
+the equations are multiples on the left, so look at the right sides. Matching: infinitely many. Not matching: none.
+why:
+Two lines in the plane either cross once, are parallel (never meet), or are the same line (meet everywhere).
+steps:
+- Check whether the left sides are multiples (det = 0).
+- If they are, compare the right sides with the same multiple.
+mistakes:
+- Thinking a system can have exactly two solutions: linear systems can't.
+
+@@ linalg.eigen.vals
+idea:
+An eigenvector keeps its direction: $Av = \lambda v$. Eigenvalues solve $\det(A - \lambda I) = 0$; for a $2 \times 2$ that's
+$\lambda^2 - (\text{tr}A)\lambda + \det A = 0$.
+why:
+$Av = \lambda v$ means $(A - \lambda I)v = 0$ has a nonzero solution, which happens exactly when $A - \lambda I$ squashes
+something flat: determinant 0.
+steps:
+- Find the trace (sum of the diagonal) and the determinant.
+- Solve $\lambda^2 - (\text{tr}A)\lambda + \det A = 0$.
+mistakes:
+- Check: the eigenvalues add to the trace and multiply to the determinant.
+
+@@ linalg.eigen.vecs
+idea:
+For each eigenvalue, solve $(A - \lambda I)v = 0$. The rows of $A - \lambda I$ are multiples of each other, so one row is enough:
+it tells you the ratio of $v$'s entries.
+why:
+Any multiple of an eigenvector is also one, so you only need the direction. Fix the first entry at 1 and solve for the rest.
+steps:
+- Form $A - \lambda I$.
+- Use one row: $a v_1 + b v_2 = 0$.
+- Set $v_1 = 1$ and solve for $v_2$.
+mistakes:
+- Answering $v = 0$: the zero vector never counts as an eigenvector.
+
+@@ linalg.eigen.facts
+idea:
+Two shortcuts: the **trace** (sum of the diagonal) equals the sum of the eigenvalues, and the **determinant** equals their product.
+why:
+In the eigenvector basis the matrix is diagonal, with the eigenvalues on the diagonal. Trace and determinant don't change
+when you change basis.
+steps:
+- Trace: add the eigenvalues.
+- Determinant: multiply them.
+mistakes:
+- Adding for the determinant: it's the product.
+
+@@ linalg.fin.cov
+idea:
+A covariance matrix holds variances on the diagonal ($\sigma_i^2$) and covariances off it ($\rho\,\sigma_1\sigma_2$). It's
+symmetric.
+why:
+Covariance measures how two returns move together. Scaling the correlation by both volatilities puts it in the same units
+as variance.
+steps:
+- Diagonal: square each volatility.
+- Off-diagonal: correlation × vol 1 × vol 2.
+mistakes:
+- Putting volatilities (not variances) on the diagonal: square them.
+- Using percents: 15% is 0.15.
+
+@@ linalg.fin.port
+idea:
+Portfolio variance is $w^T\Sigma w = w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2w_1w_2\rho\sigma_1\sigma_2$. Volatility is its square root.
+why:
+The portfolio return is $w_1 R_1 + w_2 R_2$; the variance of a sum includes twice the covariance. Correlation below 1 makes
+the cross term smaller: that's diversification.
+steps:
+- Add the three terms for the variance.
+- Square-root for the volatility.
+mistakes:
+- Forgetting the factor 2 on the cross term.
+- Averaging the volatilities: unless $\rho = 1$, the portfolio is calmer than the average.
+
+@@ linalg.fin.minvar
+idea:
+With two assets, the lowest-variance weight is $w_1 = \frac{\sigma_2^2 - \sigma_{12}}{\sigma_1^2 + \sigma_2^2 - 2\sigma_{12}}$, where $\sigma_{12} = \rho\sigma_1\sigma_2$.
+why:
+Write the variance as a function of $w_1$ (with $w_2 = 1 - w_1$), set its derivative to 0, and solve. More weight goes to
+the calmer asset.
+steps:
+- Compute $\sigma_1^2$, $\sigma_2^2$ and $\sigma_{12}$.
+- Plug into the formula.
+mistakes:
+- Swapping $\sigma_1^2$ and $\sigma_2^2$ on top: the numerator uses the **other** asset's variance.
