@@ -51,6 +51,12 @@ public final class Progress {
 	private final File dir;
 	private final Map<String, Rec> recs = new HashMap<>();
 	private final TreeMap<String, Long> daily = new TreeMap<>();
+	/** Math study time per day (lessons, practice, arcade, mock interviews). Coding time is in daily. */
+	private final TreeMap<String, Long> mathDaily = new TreeMap<>();
+	/** Set once the math time before 2.4 has been estimated from the active-time log. */
+	private boolean mathBackfilled;
+	/** Screen layout the player chose (divider positions and such), by name. */
+	private final Map<String, Integer> layout = new HashMap<>();
 	private String lastKey = "";
 	private int fontSize = 15;
 	private boolean muted;
@@ -376,6 +382,78 @@ public final class Progress {
 		return daily.getOrDefault(d.toString(), 0L);
 	}
 
+	// ------------------------------------------------------------------ math time + layout
+
+	/** Time on math screens (lessons, practice, the arcade, mock interviews). */
+	public void addMath(long ms)
+	{
+		if (ms > 0)
+		{
+			mathDaily.merge(today().toString(), ms, Long::sum);
+		}
+	}
+
+	public long todayMathMs()
+	{
+		return mathDaily.getOrDefault(today().toString(), 0L);
+	}
+
+	public long totalMathMs()
+	{
+		long t = 0;
+		for (long v : mathDaily.values())
+		{
+			t += v;
+		}
+		return t;
+	}
+
+	public long todayStudyMs()
+	{
+		return todayMs() + todayMathMs();
+	}
+
+	public long totalStudyMs()
+	{
+		return totalMs() + totalMathMs();
+	}
+
+	/**
+	 * Math time wasn't logged before 2.4. Once, estimate it for past days as active time (any screen) minus coding time.
+	 * activeByDay uses the same yyyy-mm-dd keys as the coding log.
+	 */
+	public void backfillMath(Map<String, Long> activeByDay)
+	{
+		if (mathBackfilled)
+		{
+			return;
+		}
+		mathBackfilled = true;
+		String now = today().toString();
+		for (Map.Entry<String, Long> e : activeByDay.entrySet())
+		{
+			if (e.getKey().compareTo(now) > 0 || mathDaily.containsKey(e.getKey()))
+			{
+				continue;
+			}
+			long est = e.getValue() - daily.getOrDefault(e.getKey(), 0L);
+			if (est > 60_000L)
+			{
+				mathDaily.put(e.getKey(), est);
+			}
+		}
+	}
+
+	public int layout(String name, int fallback)
+	{
+		return layout.getOrDefault(name, fallback);
+	}
+
+	public void setLayout(String name, int value)
+	{
+		layout.put(name, value);
+	}
+
 	/** Days in a row (ending today or yesterday) with at least 10 minutes of practice. */
 	public int streak()
 	{
@@ -546,11 +624,27 @@ public final class Progress {
 		fontSize = Integer.parseInt(p.getProperty("fontSize", "15"));
 		muted = Boolean.parseBoolean(p.getProperty("muted", "false"));
 		musicOn = Boolean.parseBoolean(p.getProperty("musicOn", "true"));
+		mathBackfilled = Boolean.parseBoolean(p.getProperty("mathBackfilled", "false"));
 		for (String name : p.stringPropertyNames())
 		{
 			if (name.startsWith("day."))
 			{
 				daily.put(name.substring(4), Long.parseLong(p.getProperty(name)));
+			}
+			else if (name.startsWith("mday."))
+			{
+				mathDaily.put(name.substring(5), Long.parseLong(p.getProperty(name)));
+			}
+			else if (name.startsWith("ui."))
+			{
+				try
+				{
+					layout.put(name.substring(3), Integer.parseInt(p.getProperty(name).trim()));
+				}
+				catch (NumberFormatException e)
+				{
+					// skip a bad line
+				}
 			}
 			else if (name.startsWith("p.") && name.endsWith(".level"))
 			{
@@ -585,6 +679,15 @@ public final class Progress {
 		for (Map.Entry<String, Long> e : daily.entrySet())
 		{
 			p.setProperty("day." + e.getKey(), String.valueOf(e.getValue()));
+		}
+		for (Map.Entry<String, Long> e : mathDaily.entrySet())
+		{
+			p.setProperty("mday." + e.getKey(), String.valueOf(e.getValue()));
+		}
+		p.setProperty("mathBackfilled", String.valueOf(mathBackfilled));
+		for (Map.Entry<String, Integer> e : layout.entrySet())
+		{
+			p.setProperty("ui." + e.getKey(), String.valueOf(e.getValue()));
 		}
 		for (Map.Entry<String, Rec> e : recs.entrySet())
 		{

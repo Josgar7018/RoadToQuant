@@ -34,7 +34,7 @@ final class TitleScreen extends Screen {
 	{
 		super(app);
 		setOpaque(true);
-		JPanel center = new JPanel(new GridBagLayout());
+		JPanel center = new FitPanel();
 		center.setOpaque(false);
 		JPanel col = new JPanel();
 		col.setOpaque(false);
@@ -60,7 +60,7 @@ final class TitleScreen extends Screen {
 			col.add(Box.createVerticalStrut(10));
 		}
 
-		col.add(left(new PlayerCard(app.rewards())));
+		col.add(left(new PlayerCard(app.rewards(), progress)));
 		col.add(Box.createVerticalStrut(14));
 		col.add(left(new RoadView()));
 		col.add(Box.createVerticalStrut(14));
@@ -105,7 +105,7 @@ final class TitleScreen extends Screen {
 		col.add(Box.createVerticalStrut(14));
 		Mastery m = app.mastery();
 		String line = "Skills mastered " + m.masteredCount() + " / " + Course.allSkills().size() + "   ·   Bosses " + m.bossesTotal + " math + " + SkillTree.bossesDefeated(progress)
-				+ " coding   ·   Arcade best " + m.quickBest.getOrDefault("zetamac", 0) + "   ·   Today " + Stopwatch.human(progress.todayMs());
+				+ " coding   ·   Arcade best " + m.quickBest.getOrDefault("zetamac", 0);
 		col.add(left(Ui.label(line, Theme.font(14, false), Theme.TEXT)));
 		col.add(Box.createVerticalStrut(10));
 		Course.Section cont = continueSection();
@@ -113,7 +113,14 @@ final class TitleScreen extends Screen {
 				Theme.MUTED)));
 
 		center.add(col);
-		add(center, BorderLayout.CENTER);
+		// centered when it fits; scrolls when the window is too short for everything
+		javax.swing.JScrollPane sp = new javax.swing.JScrollPane(center, javax.swing.JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+				javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+		sp.setOpaque(false);
+		sp.getViewport().setOpaque(false);
+		sp.setBorder(null);
+		sp.getVerticalScrollBar().setUnitIncrement(24);
+		add(sp, BorderLayout.CENTER);
 
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "start", () -> openSection(cont));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_Q, 0), "arcade", () -> app.arcade(SpeedScreen.Mode.zetamac()));
@@ -445,16 +452,65 @@ final class TitleScreen extends Screen {
 		return card;
 	}
 
-	/** Rank on the left (emblem, level, XP bar), daily goal and streak on the right. */
+	/** Fills the viewport when there's room (so its content stays centered), and grows past it (so it scrolls) when there isn't. */
+	static final class FitPanel extends JPanel implements javax.swing.Scrollable {
+		private static final long serialVersionUID = 1L;
+
+		FitPanel()
+		{
+			super(new GridBagLayout());
+		}
+
+		@Override
+		public Dimension getPreferredScrollableViewportSize()
+		{
+			return getPreferredSize();
+		}
+
+		@Override
+		public int getScrollableUnitIncrement(java.awt.Rectangle r, int orientation, int direction)
+		{
+			return 24;
+		}
+
+		@Override
+		public int getScrollableBlockIncrement(java.awt.Rectangle r, int orientation, int direction)
+		{
+			return 200;
+		}
+
+		@Override
+		public boolean getScrollableTracksViewportWidth()
+		{
+			return getParent() != null && getParent().getWidth() >= getPreferredSize().width;
+		}
+
+		@Override
+		public boolean getScrollableTracksViewportHeight()
+		{
+			return getParent() != null && getParent().getHeight() >= getPreferredSize().height;
+		}
+	}
+
+	/** Rank on the left (emblem, level, XP bar); daily goal, streak and study time on the right. */
 	static final class PlayerCard extends JComponent {
 		private static final long serialVersionUID = 1L;
 		private final Rewards r;
+		private final Progress progress;
 
-		PlayerCard(Rewards r)
+		PlayerCard(Rewards r, Progress progress)
 		{
 			this.r = r;
-			setPreferredSize(new Dimension(720, 132));
-			setMaximumSize(new Dimension(760, 132));
+			this.progress = progress;
+			setPreferredSize(new Dimension(720, 176));
+			setMaximumSize(new Dimension(760, 176));
+		}
+
+		/** 0m, 40m, 1h 05m. */
+		static String hm(long ms)
+		{
+			long m = Math.max(0, ms / 60_000L);
+			return m >= 60 ? m / 60 + "h " + String.format("%02d", m % 60) + "m" : m + "m";
 		}
 
 		@Override
@@ -467,10 +523,12 @@ final class TitleScreen extends Screen {
 			g.setColor(new Color(27, 38, 56, 235));
 			g.fillRoundRect(0, 0, half - 7, h, 18, 18);
 			g.fillRoundRect(half + 7, 0, w - half - 7, h, 18, 18);
-			// rank
+			// rank (the top block is 132 tall; center it in the card)
+			int dy = (h - 132) / 2;
+			g.translate(0, dy);
 			int rank = r.rank();
 			Color rc = Rewards.rankColor(rank);
-			Icons.emblem(g, 62, h / 2.0, 42, rank, r.level());
+			Icons.emblem(g, 62, 66, 42, rank, r.level());
 			int x = 124;
 			g.setFont(Theme.font(13, true));
 			g.setColor(rc);
@@ -490,16 +548,17 @@ final class TitleScreen extends Screen {
 			String sub = (r.xpSpan() - r.xpInto()) + " XP to level " + (r.level() + 1)
 					+ (nr > 0 ? "   ·   " + Rewards.RANKS[rank + 1] + " at level " + nr : "   ·   top rank!");
 			g.drawString(sub, x, 114);
+			g.translate(0, -dy);
 			// daily goal + streak
 			int dx = half + 7;
 			int ringX = dx + 58;
 			double frac = r.todayXp() / (double) Rewards.DAILY_GOAL;
-			Icons.ring(g, ringX, h / 2, 36, frac, r.goalMet() ? Theme.WARN : Theme.ACCENT, 8f);
+			Icons.ring(g, ringX, 66, 36, frac, r.goalMet() ? Theme.WARN : Theme.ACCENT, 8f);
 			g.setFont(Theme.font(15, true));
 			FontMetrics fm = g.getFontMetrics();
 			String pct = r.goalMet() ? "DONE" : (int) Math.min(99, Math.round(frac * 100)) + "%";
 			g.setColor(r.goalMet() ? Theme.WARN : Theme.TEXT);
-			g.drawString(pct, ringX - fm.stringWidth(pct) / 2, h / 2 + 6);
+			g.drawString(pct, ringX - fm.stringWidth(pct) / 2, 66 + 6);
 			int tx = dx + 112;
 			g.setFont(Theme.font(13, true));
 			g.setColor(Theme.MUTED);
@@ -538,8 +597,46 @@ final class TitleScreen extends Screen {
 			}
 			g.setColor(nc);
 			g.drawString(note, tx, 118);
+			// study time: today (coding / math) and all-time
+			g.setColor(Theme.LINE);
+			g.fillRect(dx + 18, 134, w - dx - 36, 1);
+			clockIcon(g, ringX, 155, 11);
+			long today = progress.todayStudyMs();
+			g.setFont(Theme.font(13, true));
+			g.setColor(Theme.MUTED);
+			g.drawString("TODAY", tx, 151);
+			int lx = tx + g.getFontMetrics().stringWidth("TODAY") + 9;
+			g.setFont(Theme.font(17, true));
+			g.setColor(today > 0 ? Theme.TEXT : Theme.MUTED);
+			g.drawString(hm(today), lx, 152);
+			// all-time, right-aligned on the same two rows
+			String all = hm(progress.totalStudyMs());
+			g.setFont(Theme.font(15, true));
+			g.setColor(Theme.TEXT);
+			g.drawString(all, w - 20 - g.getFontMetrics().stringWidth(all), 152);
+			g.setFont(Theme.font(12, false));
+			g.setColor(Theme.MUTED);
+			int labelW = g.getFontMetrics().stringWidth("all-time");
+			g.drawString("all-time", w - 20 - labelW, 169);
+			String split = "coding " + hm(progress.todayMs()) + "  ·  math " + hm(progress.todayMathMs());
+			if (tx + g.getFontMetrics().stringWidth(split) > w - 32 - labelW)
+			{
+				split = "code " + hm(progress.todayMs()) + " · math " + hm(progress.todayMathMs());
+			}
+			g.drawString(split, tx, 169);
 			g.dispose();
 		}
+	}
+
+	/** A small clock face. */
+	static void clockIcon(Graphics2D g, int cx, int cy, int r)
+	{
+		g.setStroke(new java.awt.BasicStroke(2f));
+		g.setColor(Theme.BLUE);
+		g.drawOval(cx - r, cy - r, 2 * r, 2 * r);
+		g.drawLine(cx, cy, cx, cy - r + 4);
+		g.drawLine(cx, cy, cx + r - 5, cy + 1);
+		g.setStroke(new java.awt.BasicStroke(1f));
 	}
 
 	/** One thin bar: each problem is a slice colored by its status. */

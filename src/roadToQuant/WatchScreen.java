@@ -28,6 +28,12 @@ import javax.swing.SwingUtilities;
 final class WatchScreen extends Screen {
 
 	private static final long serialVersionUID = 1L;
+
+	@Override
+	String studyKind()
+	{
+		return "coding";
+	}
 	static final int MAX_WEIGHT = 60;
 	/** Per problem: which numeric argument is capped for custom inputs, and its cap (they set the size of the picture). */
 	private static final java.util.Map<String, int[][]> LIMITS = new java.util.HashMap<>();

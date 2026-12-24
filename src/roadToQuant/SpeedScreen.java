@@ -33,6 +33,12 @@ final class SpeedScreen extends Screen {
 
 	private static final long serialVersionUID = 1L;
 
+	@Override
+	String studyKind()
+	{
+		return "math";
+	}
+
 	/** What kind of round. */
 	static final class Mode {
 		final String id;

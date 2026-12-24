@@ -956,9 +956,53 @@ final class MathText {
 		final List<List<Box>> lines = new ArrayList<>();
 		final List<float[]> xs = new ArrayList<>();
 		final List<float[]> metrics = new ArrayList<>(); // {asc, desc}
+		/** For each chunk (in reading order, across paragraphs): {line, index in that line}. */
+		final List<int[]> chunkAt = new ArrayList<>();
 		float width;
 		float height;
 		float lineGap;
+
+		/** The box around chunk k when drawn at (x, y top): {x, y, w, h}, or null. */
+		float[] chunkBox(int k, float x, float y)
+		{
+			if (k < 0 || k >= chunkAt.size())
+			{
+				return null;
+			}
+			int[] at = chunkAt.get(k);
+			if (at == null)
+			{
+				return null;
+			}
+			float top = y;
+			for (int i = 0; i < at[0]; i++)
+			{
+				float[] m = metrics.get(i);
+				top += m[0] + m[1] + lineGap;
+			}
+			float[] m = metrics.get(at[0]);
+			Box b = lines.get(at[0]).get(at[1]);
+			float base = top + m[0];
+			float a = Math.max(b.asc, m[0] * 0.8f);
+			float d = Math.max(b.desc, m[1] * 0.8f);
+			return new float[] { x + xs.get(at[0])[at[1]], base - a, b.w, a + d };
+		}
+
+		/** A soft rounded highlight behind chunk k. */
+		void highlight(Graphics2D g, float x, float y, int k, Color c)
+		{
+			float[] r = chunkBox(k, x, y);
+			if (r == null)
+			{
+				return;
+			}
+			float pad = 3;
+			g.setColor(c);
+			g.fill(new java.awt.geom.RoundRectangle2D.Float(r[0] - pad, r[1] - 1, r[2] + 2 * pad, r[3] + 2, 8, 8));
+			// a firmer line under it, so the eye can follow even in a long paragraph
+			g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.min(255, c.getAlpha() * 3)));
+			g.fill(new java.awt.geom.RoundRectangle2D.Float(r[0] - pad + 2, r[1] + r[3] + 1, r[2] + 2 * pad - 4, 2.2f, 2, 2));
+		}
 
 		void draw(Graphics2D g, float x, float y)
 		{
@@ -1004,6 +1048,7 @@ final class MathText {
 			{
 				if (c instanceof Space && c.w == -1)
 				{
+					p.chunkAt.add(null);
 					continue;
 				}
 				float nx = line.isEmpty() ? 0 : x + space;
@@ -1014,6 +1059,7 @@ final class MathText {
 					lx = new ArrayList<>();
 					nx = 0;
 				}
+				p.chunkAt.add(new int[] { p.lines.size(), line.size() });
 				line.add(c);
 				lx.add(nx);
 				x = nx + c.w;
@@ -1049,13 +1095,109 @@ final class MathText {
 		p.metrics.add(new float[] { a, d });
 	}
 
+	/** One chunk's source text, and whether it starts inside **bold**. */
+	static final class Src {
+		final String text;
+		final boolean bold;
+
+		Src(String text, boolean bold)
+		{
+			this.text = text;
+			this.bold = bold;
+		}
+	}
+
+	/**
+	 * Splits one paragraph at spaces that aren't inside $math$ or `code`. Each piece becomes one unbreakable row when laid
+	 * out, so these are also the units the read-aloud highlight moves over. Pieces that would draw nothing (only **) are
+	 * dropped, but their bold switch carries on.
+	 */
+	static List<Src> splitChunks(String s)
+	{
+		List<Src> out = new ArrayList<>();
+		StringBuilder cur = new StringBuilder();
+		boolean bold = false;
+		boolean startBold = false;
+		int i = 0;
+		while (i < s.length())
+		{
+			char c = s.charAt(i);
+			if (c == '\\' && i + 1 < s.length() && s.charAt(i + 1) == '$')
+			{
+				cur.append("\\$");
+				i += 2;
+				continue;
+			}
+			if (c == '$' || c == '`')
+			{
+				int end = c == '$' ? closingDollar(s, i + 1) : s.indexOf('`', i + 1);
+				if (end < 0)
+				{
+					end = s.length();
+				}
+				cur.append(s, i, Math.min(s.length(), end + 1));
+				i = end + 1;
+				continue;
+			}
+			if (c == '*' && i + 1 < s.length() && s.charAt(i + 1) == '*')
+			{
+				cur.append("**");
+				bold = !bold;
+				i += 2;
+				continue;
+			}
+			if (c == ' ')
+			{
+				if (!cur.toString().replace("**", "").isEmpty())
+				{
+					out.add(new Src(cur.toString(), startBold));
+				}
+				cur.setLength(0);
+				startBold = bold;
+				i++;
+				continue;
+			}
+			cur.append(c);
+			i++;
+		}
+		if (!cur.toString().replace("**", "").isEmpty())
+		{
+			out.add(new Src(cur.toString(), startBold));
+		}
+		return out;
+	}
+
+	/** The chunk sources of a whole text (all its paragraphs), in the order layout numbers them. */
+	static List<String> chunkTexts(String src)
+	{
+		List<String> out = new ArrayList<>();
+		for (String para : (src == null ? "" : src).split("\n", -1))
+		{
+			for (Src c : splitChunks(para))
+			{
+				out.add(c.text);
+			}
+		}
+		return out;
+	}
+
 	/** Splits a paragraph at spaces (not inside $math$ or `code`); each chunk is one unbreakable row. */
 	private static List<Box> chunks(String s, float size, Color color, Font text, Font bold, Font mono)
 	{
 		List<Box> out = new ArrayList<>();
+		for (Src src : splitChunks(s))
+		{
+			out.add(chunkRow(src, size, color, text, bold, mono));
+		}
+		return out;
+	}
+
+	private static Row chunkRow(Src src, float size, Color color, Font text, Font bold, Font mono)
+	{
+		String s = src.text;
 		Row cur = new Row();
 		StringBuilder word = new StringBuilder();
-		boolean isBold = false;
+		boolean isBold = src.bold;
 		Color codeColor = Theme.mix(color, Theme.ACCENT, 0.55);
 		int i = 0;
 		while (i < s.length())
@@ -1098,26 +1240,11 @@ final class MathText {
 				i += 2;
 				continue;
 			}
-			if (c == ' ')
-			{
-				flushWord(cur, word, isBold ? bold : text, color, size);
-				if (!cur.items.isEmpty())
-				{
-					out.add(cur);
-					cur = new Row();
-				}
-				i++;
-				continue;
-			}
 			word.append(c);
 			i++;
 		}
 		flushWord(cur, word, isBold ? bold : text, color, size);
-		if (!cur.items.isEmpty())
-		{
-			out.add(cur);
-		}
-		return out;
+		return cur;
 	}
 
 	/** The next $ that isn't written as \$. */

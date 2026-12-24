@@ -31,29 +31,136 @@ import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 
 /**
- * The Java cheat sheet as a floating panel inside the game window: scroll to zoom, drag to move around, drag the
- * title bar to move the panel, the corner to resize it. Pinned, it stays up on every screen; otherwise it closes
- * when you change screens. F1 toggles it. It never takes keyboard focus, so you can keep typing code.
+ * A cheat sheet as a floating panel inside the game window: scroll to zoom, drag to move around, drag the title bar
+ * to move the panel, the corner to resize it. Pinned, it stays up on every screen; otherwise it closes when you
+ * change screens. F1 toggles it. It never takes keyboard focus, so you can keep typing.
+ *
+ * Two of these exist: the Java cheat sheet (one picture, cheatsheet.png) and the calculus formula sheet (five pages
+ * with tabs, see {@link FormulaSheet}). What they show comes from a {@link Pages}.
  */
 final class CheatSheet extends JComponent {
 
+	/** What a sheet panel shows: one or more pages, each a picture in each of the three looks. */
+	interface Pages {
+		String title();
+
+		/** One per page; with more than one, the panel shows tabs. */
+		String[] tabs();
+
+		/** Shorter tab names for a narrow panel. */
+		default String[] shortTabs()
+		{
+			return tabs();
+		}
+
+		/** The page as a picture in a look (see SheetLook), or null if it can't be made. */
+		BufferedImage image(int page, int look);
+
+		/** The page's background color in that look (fills the panel around the picture). */
+		int paper(int page, int look);
+
+		/** Shown when there's no picture. */
+		String missing();
+
+		/** A named section's box on the page picture, or null. */
+		default Rectangle section(int page, String title)
+		{
+			return null;
+		}
+
+		/** The name of the section under a picture point, or null. */
+		default String sectionAt(int page, double x, double y)
+		{
+			return null;
+		}
+	}
+
+	/** The Java cheat sheet: cheatsheet.png, recolored for each look. */
+	static final class JavaPages implements Pages {
+		private BufferedImage original;
+		private boolean failed;
+		private final BufferedImage[] looks = new BufferedImage[3];
+		private final int[] lookPage = new int[3];
+
+		@Override
+		public String title()
+		{
+			return "Java cheat sheet";
+		}
+
+		@Override
+		public String[] tabs()
+		{
+			return new String[] { "Java" };
+		}
+
+		@Override
+		public BufferedImage image(int page, int look)
+		{
+			if (original == null && !failed)
+			{
+				try (InputStream in = CheatSheet.class.getResourceAsStream("/cheatsheet.png"))
+				{
+					if (in == null)
+					{
+						failed = true;
+						return null;
+					}
+					BufferedImage raw = ImageIO.read(in);
+					original = new BufferedImage(raw.getWidth(), raw.getHeight(), BufferedImage.TYPE_INT_RGB);
+					Graphics2D g = original.createGraphics();
+					g.drawImage(raw, 0, 0, null);
+					g.dispose();
+				}
+				catch (Exception e)
+				{
+					failed = true;
+				}
+			}
+			if (original == null)
+			{
+				return null;
+			}
+			if (looks[look] == null)
+			{
+				SheetLook.Result r = SheetLook.recolor(original, look);
+				looks[look] = r.image;
+				lookPage[look] = r.page;
+			}
+			return looks[look];
+		}
+
+		@Override
+		public int paper(int page, int look)
+		{
+			return lookPage[look];
+		}
+
+		@Override
+		public String missing()
+		{
+			return "Couldn't load the cheat sheet image (cheatsheet.png).";
+		}
+	}
+
 	private static final long serialVersionUID = 1L;
 	private static final int BAR = 32;
+	private static final int TABS = 30;
 	private static final int GRIP = 18;
 	private static final double MIN_SCALE = 0.12;
 	private static final double MAX_SCALE = 3;
 
 	private final JFrame frame;
 	private final File file;
+	private final Pages pages;
+	private int page;
 	private BufferedImage image;
 	private final List<BufferedImage> mips = new ArrayList<>();
-	/** The image as shipped, then each look's recolored copy, its smaller copies and its page color. */
-	private BufferedImage original;
-	private int look = SheetLook.BLACK;
-	private final BufferedImage[] looks = new BufferedImage[3];
-	@SuppressWarnings("unchecked")
-	private final List<BufferedImage>[] lookMips = new List[3];
-	private final int[] lookPage = new int[3];
+	private int look;
+	private final List<Rectangle> tabBoxes = new ArrayList<>();
+	private int hoverTab = -1;
+	/** The section the view was last fitted to (double-click it again to see the whole page). */
+	private String fitted;
 	private double scale = -1;
 	private double panX;
 	private double panY;
@@ -66,10 +173,18 @@ final class CheatSheet extends JComponent {
 	private static final String[] TIPS = { "Zoom out", "Zoom in", "Fit the whole sheet", "Look: Light / Regular / Black (click to switch)", "Bigger / smaller",
 			"Pin: keep it up on every screen", "Close (F1)" };
 
+	/** The Java cheat sheet. */
 	CheatSheet(JFrame frame, File saveDir)
 	{
+		this(frame, new File(saveDir, "cheatsheet.properties"), new JavaPages(), SheetLook.BLACK);
+	}
+
+	CheatSheet(JFrame frame, File file, Pages pages, int defaultLook)
+	{
 		this.frame = frame;
-		this.file = new File(saveDir, "cheatsheet.properties");
+		this.file = file;
+		this.pages = pages;
+		this.look = defaultLook;
 		setVisible(false);
 		setOpaque(false);
 		setFocusable(false);
@@ -84,6 +199,13 @@ final class CheatSheet extends JComponent {
 			public void componentResized(ComponentEvent e)
 			{
 				clampBounds();
+			}
+		});
+		addComponentListener(new ComponentAdapter() {
+			@Override
+			public void componentResized(ComponentEvent e)
+			{
+				clampPan();
 			}
 		});
 		if (pinned && wasOpen)
@@ -123,7 +245,7 @@ final class CheatSheet extends JComponent {
 	{
 		if (image == null && !failed)
 		{
-			loadImage();
+			showPage();
 		}
 		if (!placed || getWidth() < 100)
 		{
@@ -166,47 +288,18 @@ final class CheatSheet extends JComponent {
 		save();
 	}
 
-	// ------------------------------------------------------------------ image
+	// ------------------------------------------------------------------ pages
 
-	private void loadImage()
+	/** Loads the current page in the current look. */
+	private void showPage()
 	{
-		try (InputStream in = CheatSheet.class.getResourceAsStream("/cheatsheet.png"))
-		{
-			if (in == null)
-			{
-				failed = true;
-				return;
-			}
-			BufferedImage raw = ImageIO.read(in);
-			original = new BufferedImage(raw.getWidth(), raw.getHeight(), BufferedImage.TYPE_INT_RGB);
-			Graphics2D g = original.createGraphics();
-			g.drawImage(raw, 0, 0, null);
-			g.dispose();
-			applyLook();
-		}
-		catch (Exception e)
-		{
-			failed = true;
-		}
-	}
-
-	/** Shows the current look, recoloring the image the first time it's used. */
-	private void applyLook()
-	{
-		if (original == null)
-		{
-			return;
-		}
-		if (looks[look] == null)
-		{
-			SheetLook.Result r = SheetLook.recolor(original, look);
-			looks[look] = r.image;
-			lookPage[look] = r.page;
-			lookMips[look] = mipsOf(r.image);
-		}
-		image = looks[look];
+		image = pages.image(page, look);
+		failed = image == null;
 		mips.clear();
-		mips.addAll(lookMips[look]);
+		if (image != null)
+		{
+			mips.addAll(mipsOf(image));
+		}
 		repaint();
 	}
 
@@ -229,11 +322,103 @@ final class CheatSheet extends JComponent {
 		return out;
 	}
 
+	int page()
+	{
+		return page;
+	}
+
+	int pageCount()
+	{
+		return pages.tabs().length;
+	}
+
+	/** Switches page, keeping the zoom and going to the top of the new page. */
+	void setPage(int p)
+	{
+		p = Math.max(0, Math.min(pageCount() - 1, p));
+		if (p == page && image != null)
+		{
+			return;
+		}
+		page = p;
+		fitted = null;
+		showPage();
+		if (scale < 0)
+		{
+			fit();
+		}
+		panY = 0;
+		clampPan();
+		repaint();
+		save();
+	}
+
+	/** Opens (if needed) on a page, zoomed to a section's width when one is named. */
+	void openAt(int p, String section)
+	{
+		if (!isVisible())
+		{
+			open();
+		}
+		setPage(p);
+		if (section != null)
+		{
+			fitSection(section);
+		}
+		save();
+	}
+
+	/** Zooms so a section fills the width (not past a comfortable reading size) and puts it at the top. */
+	boolean fitSection(String title)
+	{
+		Rectangle r = pages.section(page, title);
+		if (r == null || image == null)
+		{
+			return false;
+		}
+		Rectangle v = view();
+		double pad = 12;
+		double comfy = 1.25 / FormulaSheet.PX;   // about 1.25 screen pixels per page unit at most
+		scale = Math.max(MIN_SCALE, Math.min(Math.min(MAX_SCALE, comfy), (v.width - 2 * pad) / r.width));
+		panX = r.x - (v.width / scale - r.width) / 2;
+		panY = r.y - pad / scale;
+		clampPan();
+		fitted = title;
+		repaint();
+		return true;
+	}
+
+	String fitted()
+	{
+		return fitted;
+	}
+
+	/** Where the page tabs were last drawn (for tests). */
+	List<Rectangle> tabBoxes()
+	{
+		return new ArrayList<>(tabBoxes);
+	}
+
+	/** A point on the page picture, in panel coordinates (for tests). */
+	Point toView(double ix, double iy)
+	{
+		Rectangle v = view();
+		return new Point((int) Math.round(v.x + (ix - panX) * scale), (int) Math.round(v.y + (iy - panY) * scale));
+	}
+
+	Pages pages()
+	{
+		return pages;
+	}
+
 	/** Light, Regular or Black. */
 	void setLook(int l)
 	{
 		look = Math.max(0, Math.min(2, l));
-		applyLook();
+		if (isVisible() || image != null)
+		{
+			showPage();
+		}
 		save();
 	}
 
@@ -247,13 +432,20 @@ final class CheatSheet extends JComponent {
 		return image;
 	}
 
+	private int tabsHeight()
+	{
+		return pageCount() > 1 ? TABS : 0;
+	}
+
 	private Rectangle view()
 	{
-		return new Rectangle(1, BAR, getWidth() - 2, getHeight() - BAR - 1);
+		int top = BAR + tabsHeight();
+		return new Rectangle(1, top, getWidth() - 2, getHeight() - top - 1);
 	}
 
 	void fit()
 	{
+		fitted = null;
 		if (image == null)
 		{
 			scale = 0.3;
@@ -375,7 +567,8 @@ final class CheatSheet extends JComponent {
 			scale = Double.parseDouble(p.getProperty("scale", "-1"));
 			panX = Double.parseDouble(p.getProperty("panX", "0"));
 			panY = Double.parseDouble(p.getProperty("panY", "0"));
-			look = Math.max(0, Math.min(2, Integer.parseInt(p.getProperty("look", String.valueOf(SheetLook.BLACK)))));
+			look = Math.max(0, Math.min(2, Integer.parseInt(p.getProperty("look", String.valueOf(look)))));
+			page = Math.max(0, Math.min(pageCount() - 1, Integer.parseInt(p.getProperty("page", "0"))));
 		}
 		catch (Exception e)
 		{
@@ -397,12 +590,13 @@ final class CheatSheet extends JComponent {
 		p.setProperty("panX", String.valueOf(panX));
 		p.setProperty("panY", String.valueOf(panY));
 		p.setProperty("look", String.valueOf(look));
+		p.setProperty("page", String.valueOf(page));
 		try
 		{
 			file.getParentFile().mkdirs();
 			try (FileOutputStream out = new FileOutputStream(file))
 			{
-				p.store(out, "Road to Quant cheat sheet panel");
+				p.store(out, "Road to Quant " + pages.title());
 			}
 		}
 		catch (Exception e)
@@ -422,11 +616,11 @@ final class CheatSheet extends JComponent {
 		// shadow + body
 		g.setColor(new Color(0, 0, 0, 90));
 		g.fill(new RoundRectangle2D.Double(3, 5, w - 3, h - 4, 14, 14));
-		g.setColor(image != null ? new Color(lookPage[look]) : new Color(12, 18, 28));
+		g.setColor(image != null ? new Color(pages.paper(page, look)) : new Color(12, 18, 28));
 		g.fill(new RoundRectangle2D.Double(0, 0, w - 1, h - 1, 14, 14));
 		Rectangle v = view();
 		Graphics2D gi = (Graphics2D) g.create();
-		gi.clip(new RoundRectangle2D.Double(1, BAR, w - 3, h - BAR - 2, 12, 12));
+		gi.clip(new RoundRectangle2D.Double(1, v.y, w - 3, h - v.y - 2, 12, 12));
 		gi.clipRect(v.x, v.y, v.width, v.height);
 		if (image != null)
 		{
@@ -456,7 +650,7 @@ final class CheatSheet extends JComponent {
 		{
 			gi.setFont(Theme.font(14, false));
 			gi.setColor(Theme.MUTED);
-			gi.drawString(failed ? "Couldn't load the cheat sheet image (cheatsheet.png)." : "Loading...", v.x + 16, v.y + 30);
+			gi.drawString(failed ? pages.missing() : "Loading...", v.x + 16, v.y + 30);
 		}
 		gi.dispose();
 		// title bar
@@ -466,23 +660,6 @@ final class CheatSheet extends JComponent {
 		g.fillRect(0, BAR - 6, w - 1, 6);
 		g.setColor(black ? new Color(44, 44, 48) : Theme.LINE);
 		g.drawLine(0, BAR, w, BAR);
-		g.setFont(Theme.font(13, true));
-		g.setColor(Theme.TEXT);
-		g.drawString("Java cheat sheet", 12, 21);
-		g.setFont(Theme.font(12, false));
-		g.setColor(Theme.MUTED);
-		String zs = Math.round(scale * 100) + "%";
-		int room = (w - 8 - 7 * 30 - 30) - 136;
-		String hint = zs + "   ·   scroll to zoom, drag to move";
-		java.awt.FontMetrics fm = g.getFontMetrics();
-		if (fm.stringWidth(hint) > room)
-		{
-			hint = zs;
-		}
-		if (fm.stringWidth(hint) <= room)
-		{
-			g.drawString(hint, 136, 21);
-		}
 		buttons.clear();
 		int bx = w - 8;
 		String[] kinds = { "close", "pin", "expand", "look", "fit", "plus", "minus" };
@@ -492,6 +669,39 @@ final class CheatSheet extends JComponent {
 			int bw = kinds[i].equals("fit") ? 36 : kinds[i].equals("look") ? 64 : 26;
 			bx -= bw + 4;
 			tmp[i] = new Rectangle(bx, 4, bw, 24);
+		}
+		// the title (shortened when the panel is narrow), then the zoom and a hint if there's room before the buttons
+		g.setFont(Theme.font(13, true));
+		g.setColor(Theme.TEXT);
+		int titleRoom = bx - 12 - 8;
+		String title = pages.title();
+		for (String t : new String[] { title, title.replace(" cheat sheet", "").replace(" formula sheet", " formulas"), title.split(" ")[0], "" })
+		{
+			title = t;
+			if (g.getFontMetrics().stringWidth(t) <= titleRoom)
+			{
+				break;
+			}
+		}
+		g.drawString(title, 12, 21);
+		int hintX = 12 + g.getFontMetrics().stringWidth(title) + 18;
+		g.setFont(Theme.font(12, false));
+		g.setColor(Theme.MUTED);
+		String zs = Math.round(scale * 100) + "%";
+		int room = bx - 8 - hintX;
+		String hint = zs + "   ·   scroll to zoom, drag to move";
+		java.awt.FontMetrics fm = g.getFontMetrics();
+		if (fm.stringWidth(hint) > room)
+		{
+			hint = zs;
+		}
+		if (fm.stringWidth(hint) <= room && !title.isEmpty())
+		{
+			g.drawString(hint, hintX, 21);
+		}
+		if (pageCount() > 1)
+		{
+			drawTabs(g, w, black);
 		}
 		for (int i = kinds.length - 1; i >= 0; i--)
 		{
@@ -514,6 +724,71 @@ final class CheatSheet extends JComponent {
 		g.setStroke(new BasicStroke(pinned ? 2f : 1f));
 		g.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 2, h - 2, 14, 14));
 		g.dispose();
+	}
+
+	/** The page tabs under the title bar: full names, or shorter ones (then numbers) when the panel is narrow. */
+	private void drawTabs(Graphics2D g, int w, boolean black)
+	{
+		g.setColor(black ? new Color(8, 8, 10) : new Color(20, 30, 46));
+		g.fillRect(1, BAR + 1, w - 2, TABS - 1);
+		g.setColor(black ? new Color(44, 44, 48) : Theme.LINE);
+		g.drawLine(0, BAR + TABS, w, BAR + TABS);
+		java.awt.Font f = Theme.font(12, true);
+		java.awt.FontMetrics fm = g.getFontMetrics(f);
+		String[] names = pages.tabs();
+		String[][] tries = { names, pages.shortTabs(), numbers(names.length) };
+		int pad = 12;
+		int gap = 4;
+		for (String[] t : tries)
+		{
+			int need = 8;
+			for (String n : t)
+			{
+				need += fm.stringWidth(n) + 2 * pad + gap;
+			}
+			names = t;
+			if (need <= w - 8)
+			{
+				break;
+			}
+		}
+		tabBoxes.clear();
+		int x = 8;
+		for (int i = 0; i < names.length; i++)
+		{
+			int tw = fm.stringWidth(names[i]) + 2 * pad;
+			Rectangle r = new Rectangle(x, BAR + 4, tw, TABS - 8);
+			tabBoxes.add(r);
+			boolean on = i == page;
+			g.setColor(on ? Theme.mix(Theme.CARD2, Theme.ACCENT, 0.35) : i == hoverTab ? Theme.CARD2 : new Color(0, 0, 0, 0));
+			g.fillRoundRect(r.x, r.y, r.width, r.height, 10, 10);
+			g.setFont(f);
+			g.setColor(on || i == hoverTab ? Theme.TEXT : new Color(170, 182, 204));
+			g.drawString(names[i], r.x + pad, r.y + r.height / 2 + fm.getAscent() / 2 - 2);
+			x += tw + gap;
+		}
+	}
+
+	private static String[] numbers(int n)
+	{
+		String[] out = new String[n];
+		for (int i = 0; i < n; i++)
+		{
+			out[i] = String.valueOf(i + 1);
+		}
+		return out;
+	}
+
+	private int tabAt(Point p)
+	{
+		for (int i = 0; i < tabBoxes.size(); i++)
+		{
+			if (tabBoxes.get(i).contains(p))
+			{
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	private void drawButton(Graphics2D g, Rectangle r, String kind, boolean hot)
@@ -627,6 +902,22 @@ final class CheatSheet extends JComponent {
 				click(b);
 				return;
 			}
+			int t = pageCount() > 1 ? tabAt(p) : -1;
+			if (t >= 0)
+			{
+				mode = 0;
+				if (t != page)
+				{
+					setPage(t);
+					Sound.play("click");
+				}
+				return;
+			}
+			if (pageCount() > 1 && p.y >= BAR && p.y < BAR + TABS)
+			{
+				mode = 0;
+				return;
+			}
 			if (p.x > getWidth() - GRIP && p.y > getHeight() - GRIP)
 			{
 				mode = 2;
@@ -692,10 +983,23 @@ final class CheatSheet extends JComponent {
 		@Override
 		public void mouseClicked(MouseEvent e)
 		{
-			if (e.getClickCount() == 2 && e.getY() > BAR)
+			Rectangle v = view();
+			if (e.getClickCount() == 2 && e.getY() > v.y)
 			{
-				Rectangle v = view();
-				if (scale < 0.9)
+				String sec = pages.sectionAt(page, panX + (e.getX() - v.x) / scale, panY + (e.getY() - v.y) / scale);
+				if (sec != null)
+				{
+					// a section: zoom to it; the same one again: the whole page
+					if (sec.equals(fitted))
+					{
+						fit();
+					}
+					else
+					{
+						fitSection(sec);
+					}
+				}
+				else if (scale < 0.9)
 				{
 					zoom(1.0 / scale, e.getX() - v.x, e.getY() - v.y);
 				}
@@ -711,17 +1015,19 @@ final class CheatSheet extends JComponent {
 		public void mouseMoved(MouseEvent e)
 		{
 			int b = buttonAt(e.getPoint());
-			if (b != hover)
+			int t = pageCount() > 1 ? tabAt(e.getPoint()) : -1;
+			if (b != hover || t != hoverTab)
 			{
 				hover = b;
+				hoverTab = t;
 				repaint();
 			}
-			setToolTipText(b >= 0 ? TIPS[b] : null);
+			setToolTipText(b >= 0 ? TIPS[b] : t >= 0 ? pages.tabs()[t] : null);
 			if (e.getX() > getWidth() - GRIP && e.getY() > getHeight() - GRIP)
 			{
 				setCursor(Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR));
 			}
-			else if (e.getY() < BAR && b < 0)
+			else if ((e.getY() < BAR && b < 0) || t >= 0)
 			{
 				setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 			}
@@ -735,6 +1041,7 @@ final class CheatSheet extends JComponent {
 		public void mouseExited(MouseEvent e)
 		{
 			hover = -1;
+			hoverTab = -1;
 			repaint();
 		}
 

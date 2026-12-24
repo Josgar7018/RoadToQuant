@@ -53,6 +53,24 @@ abstract class Screen extends JPanel {
 	{
 	}
 
+	/**
+	 * What the active time on this screen counts as on the study clock: "math", "coding", or null (menus).
+	 * The coding problem screen keeps its own clock (it pauses when you go idle or solve), so it says null here.
+	 */
+	String studyKind()
+	{
+		return null;
+	}
+
+	/**
+	 * On calculus screens, the skill or topic id (calc.rules.chain) whose formulas F1 should open the formula sheet
+	 * at, or "calc" for the section in general. Null everywhere else: there F1 opens the Java cheat sheet.
+	 */
+	String formulaSpot()
+	{
+		return null;
+	}
+
 	/** A shortcut that works anywhere in the window while this screen is showing. */
 	protected void key(KeyStroke ks, String name, Runnable r)
 	{

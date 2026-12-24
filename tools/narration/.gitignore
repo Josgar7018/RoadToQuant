@@ -1,0 +1,6 @@
+# made by the steps in README.md
+cache/
+voice/
+items.jsonl
+todo.jsonl
+*.class

@@ -34,6 +34,12 @@ import javax.swing.Timer;
 final class BlitzScreen extends Screen {
 
 	private static final long serialVersionUID = 1L;
+
+	@Override
+	String studyKind()
+	{
+		return "coding";
+	}
 	static final long ROUND_MS = 90_000;
 	static final long PENALTY_MS = 3_000;
 	static final long BONUS_MS = 3_000;

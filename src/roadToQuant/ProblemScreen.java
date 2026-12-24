@@ -52,6 +52,17 @@ final class ProblemScreen extends Screen {
 	private WatchPanel watchPanel;
 	private JSplitPane main;
 	private int dividerBeforeWatch = -1;
+	/** The problem side: re-wraps down to MIN_TEXT wide, then slides behind the editor; a tab brings it back. */
+	private TuckPanel tuck;
+	/** Editor above, console below. */
+	private JSplitPane vsplit;
+	private javax.swing.Timer slide;
+	/** Narrowest the problem text gets before the editor starts covering it. */
+	static final int MIN_TEXT = 340;
+	/** A problem with a very long unbreakable line still re-wraps down to this, and scrolls sideways past it. */
+	static final int MAX_TEXT_MIN = 620;
+	/** Let go of the bar with less than this showing and the panel tucks away. */
+	static final int SNAP = 130;
 	private final JPanel solutionPanel = new JPanel(new BorderLayout());
 
 	// right side
@@ -109,8 +120,11 @@ final class ProblemScreen extends Screen {
 		editor.setOnZoom(s -> progress.setFontSize(s));
 
 		add(topBar(), BorderLayout.NORTH);
-		main = Theme.split(JSplitPane.HORIZONTAL_SPLIT, leftSide(), rightSide(), 0.42);
-		main.setDividerLocation(540);
+		tuck = new TuckPanel(leftSide(), this::textMinWidth, "Problem", this::untuck);
+		// weight 0: when the window grows, the editor gets the room and the problem keeps the width you gave it
+		main = Theme.split(JSplitPane.HORIZONTAL_SPLIT, tuck, rightSide(), 0.0);
+		main.setDividerLocation(progress.layout("code.tucked", 0) == 1 ? TuckPanel.TAB_W : progress.layout("code.left", 540));
+		onDragEnd(main, this::mainDragged);
 		add(main, BorderLayout.CENTER);
 
 		renderProblem();
@@ -443,9 +457,140 @@ final class ProblemScreen extends Screen {
 		bottom.add(customPanel, BorderLayout.NORTH);
 		bottom.add(Theme.scroll(console, Theme.BG2), BorderLayout.CENTER);
 
-		JSplitPane s = Theme.split(JSplitPane.VERTICAL_SPLIT, top, bottom, 0.64);
+		top.setMinimumSize(new Dimension(200, 150));
+		bottom.setMinimumSize(new Dimension(200, 56));
+		// weight 1: a taller window makes the editor taller; the console keeps its height
+		JSplitPane s = Theme.split(JSplitPane.VERTICAL_SPLIT, top, bottom, 1.0);
+		vsplit = s;
+		int consoleH = progress.layout("code.console", -1);
 		s.setDividerLocation(470);
-		return wrapPanel(s);
+		if (consoleH > 0)
+		{
+			// the console height needs the real size, which comes with the first layout
+			s.addComponentListener(new java.awt.event.ComponentAdapter() {
+				@Override
+				public void componentResized(java.awt.event.ComponentEvent e)
+				{
+					if (s.getHeight() > 0)
+					{
+						s.removeComponentListener(this);
+						s.setDividerLocation(Math.max(150, s.getHeight() - consoleH - s.getDividerSize()));
+					}
+				}
+			});
+		}
+		onDragEnd(s, () -> progress.setLayout("code.console", s.getHeight() - s.getDividerLocation() - s.getDividerSize()));
+		JPanel w = wrapPanel(s);
+		w.setMinimumSize(new Dimension(360, 200));
+		return w;
+	}
+
+	/** Runs r when the mouse lets go of the split's divider (a drag just ended). */
+	private static void onDragEnd(JSplitPane s, Runnable r)
+	{
+		((javax.swing.plaf.basic.BasicSplitPaneUI) s.getUI()).getDivider().addMouseListener(new java.awt.event.MouseAdapter() {
+			@Override
+			public void mouseReleased(java.awt.event.MouseEvent e)
+			{
+				javax.swing.SwingUtilities.invokeLater(r);
+			}
+		});
+	}
+
+	/** After you drag the problem/editor bar: remember the width, or tuck the panel away if you nearly closed it. */
+	void mainDragged()
+	{
+		if ("watch".equals(tab))
+		{
+			return;   // the walkthrough widens the panel for itself; don't save that
+		}
+		int x = main.getDividerLocation();
+		if (x < SNAP)
+		{
+			progress.setLayout("code.tucked", 1);
+			slideTo(TuckPanel.TAB_W);
+		}
+		else
+		{
+			progress.setLayout("code.tucked", 0);
+			progress.setLayout("code.left", x);
+		}
+	}
+
+	/**
+	 * How narrow the problem text can get by re-wrapping: MIN_TEXT, or wider when the problem has a line that can't
+	 * wrap (a long example input). Below this the editor covers it instead, so it never needs a sideways scroll bar.
+	 */
+	int textMinWidth()
+	{
+		if (problemPane.getUI() == null || problemPane.getDocument().getLength() == 0)
+		{
+			return MIN_TEXT;
+		}
+		int text = problemPane.getUI().getMinimumSize(problemPane).width;
+		return Math.max(MIN_TEXT, Math.min(MAX_TEXT_MIN, text + 18));   // + room for the vertical scroll bar
+	}
+
+	/** The tab was clicked: slide the problem back out to the width you last gave it (at least its minimum). */
+	void untuck()
+	{
+		int min = textMinWidth();
+		int want = Math.max(min, progress.layout("code.left", 540));
+		want = Math.min(want, Math.max(min, main.getWidth() - 420));
+		progress.setLayout("code.tucked", 0);
+		slideTo(want);
+	}
+
+	boolean tucked()
+	{
+		return tuck.tucked();
+	}
+
+	JScrollPane problemScroll()
+	{
+		return (JScrollPane) javax.swing.SwingUtilities.getAncestorOfClass(JScrollPane.class, problemPane);
+	}
+
+	TuckPanel tuckPanel()
+	{
+		return tuck;
+	}
+
+	JSplitPane mainSplit()
+	{
+		return main;
+	}
+
+	JSplitPane editorSplit()
+	{
+		return vsplit;
+	}
+
+	/** Eases the problem/editor bar to x over a fifth of a second. */
+	private void slideTo(int x)
+	{
+		if (slide != null)
+		{
+			slide.stop();
+		}
+		int from = main.getDividerLocation();
+		if (from == x || !main.isShowing())
+		{
+			main.setDividerLocation(x);
+			return;
+		}
+		long t0 = System.currentTimeMillis();
+		slide = new javax.swing.Timer(15, null);
+		slide.addActionListener(e -> {
+			double t = Math.min(1, (System.currentTimeMillis() - t0) / 190.0);
+			double ease = 1 - Math.pow(1 - t, 3);
+			main.setDividerLocation((int) Math.round(from + (x - from) * ease));
+			if (t >= 1)
+			{
+				((javax.swing.Timer) e.getSource()).stop();
+			}
+		});
+		slide.start();
 	}
 
 	private static JPanel wrapPanel(JComponent c)
@@ -648,14 +793,14 @@ final class ProblemScreen extends Screen {
 		}
 		else
 		{
-			b.append(row("Input", "<code>" + Ui.esc(inputWithNames(c.args)) + "</code>"));
+			b.append(row("Input", "<code>" + Ui.esc(wrappable(inputWithNames(c.args))) + "</code>"));
 			if (p.isRoundtrip())
 			{
 				b.append(row("Output", "the same " + (p.method.startsWith("serialize") ? "tree" : "list") + " back after encoding and decoding"));
 			}
 			else if (c.expected != null)
 			{
-				b.append(row("Output", "<code>" + Ui.esc(c.expected) + "</code>"));
+				b.append(row("Output", "<code>" + Ui.esc(wrappable(c.expected)) + "</code>"));
 			}
 		}
 		return b.append("</table>").toString();
@@ -667,6 +812,12 @@ final class ProblemScreen extends Screen {
 	}
 
 	/** nums = [2,7,11,15], target = 9  (names read from the starter's method). */
+	/** A space between the rows of a grid, so a narrow panel can wrap it one row per line. */
+	static String wrappable(String value)
+	{
+		return value.replace("],[", "], [");
+	}
+
 	String inputWithNames(String args)
 	{
 		List<String> names = paramNames();

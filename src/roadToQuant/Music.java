@@ -24,6 +24,9 @@ final class Music {
 	private static boolean on = true;
 	private static boolean muted;
 	private static boolean ducked;
+	/** Lowered while the lesson narrator is talking. */
+	private static boolean voice;
+	private static final float VOICE_DB = -12f;
 	private static float spaceNow = SILENT_DB;
 	private static float arcadeNow = SILENT_DB;
 	private static Timer fader;
@@ -68,6 +71,16 @@ final class Music {
 		apply();
 	}
 
+	/** Turn the music down while a lesson is read aloud, and back up after. */
+	static void duckVoice(boolean d)
+	{
+		if (voice != d)
+		{
+			voice = d;
+			apply();
+		}
+	}
+
 	static void setMuted(boolean m)
 	{
 		muted = m;
@@ -92,7 +105,7 @@ final class Music {
 			return SILENT_DB;
 		}
 		float base = track.equals("space") ? SPACE_DB : ARCADE_DB;
-		return ducked ? base + DUCK_DB : base;
+		return base + (ducked ? DUCK_DB : 0f) + (voice ? VOICE_DB : 0f);
 	}
 
 	private static void apply()

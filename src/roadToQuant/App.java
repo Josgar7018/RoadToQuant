@@ -20,7 +20,7 @@ import javax.swing.Timer;
  */
 public final class App {
 
-	public static final String TITLE = "Road to Quant 2.3";
+	public static final String TITLE = "Road to Quant 2.4";
 
 	private final JFrame frame;
 	private final JPanel host;
@@ -29,6 +29,9 @@ public final class App {
 	private final Mastery mastery;
 	private Fx fx;
 	private CheatSheet cheat;
+	/** The calculus formula sheet (F1 on calculus screens), and the problem or topic it was last opened for. */
+	private CheatSheet formulas;
+	private String formulaSpot;
 	private Screen current;
 	private long lastClock;
 	private boolean focused = true;
@@ -47,6 +50,7 @@ public final class App {
 		rewards = new Rewards(saveDir, progress, new java.util.Random());
 		mastery = new Mastery(saveDir);
 		rewards.mastery = mastery;
+		progress.backfillMath(rewards.dayActive);
 		Theme.applyCosmetic(rewards.theme());
 		Sound.setMuted(progress.muted());
 		Music.setOn(progress.musicOn());
@@ -82,6 +86,7 @@ public final class App {
 			fx = new Fx(this);
 			fx.install(frame);
 			cheat = new CheatSheet(frame, saveDir);
+			formulas = new CheatSheet(frame, new File(saveDir, "formulas.properties"), new FormulaSheet.Pages(), SheetLook.LIGHT);
 			frame.getRootPane().getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW).put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F1, 0), "cheatsheet");
 			frame.getRootPane().getActionMap().put("cheatsheet", new javax.swing.AbstractAction() {
 				private static final long serialVersionUID = 1L;
@@ -89,7 +94,7 @@ public final class App {
 				@Override
 				public void actionPerformed(java.awt.event.ActionEvent e)
 				{
-					cheat.toggle();
+					toggleCheatSheet();
 				}
 			});
 			frame.setVisible(true);
@@ -131,11 +136,20 @@ public final class App {
 		{
 			current.tick(now, lastInput, focused);
 		}
-		long dt = lastClock == 0 ? 0 : Math.min(5000, now - lastClock);
+		long dt = lastClock == 0 ? 0 : Math.max(0, Math.min(5000, now - lastClock));   // never negative, even if the clock is set back
 		lastClock = now;
 		long idle = now - lastInput;
 		boolean active = focused && idle < 120_000;
 		String ev = rewards.activeTick(active ? dt : 0, idle);
+		String kind = current == null || !active ? null : current.studyKind();
+		if ("math".equals(kind))
+		{
+			progress.addMath(dt);
+		}
+		else if ("coding".equals(kind))
+		{
+			progress.addTime(null, dt);
+		}
 		if ("break".equals(ev) && fx != null)
 		{
 			Sound.play("break");
@@ -239,12 +253,50 @@ public final class App {
 		return cheat;
 	}
 
+	CheatSheet formulas()
+	{
+		return formulas;
+	}
+
+	/** F1: the calculus formula sheet on calculus screens, the Java cheat sheet everywhere else. */
 	void toggleCheatSheet()
 	{
+		String spot = current == null ? null : current.formulaSpot();
+		if (spot != null && formulas != null)
+		{
+			if (formulas.isOpen())
+			{
+				formulas.close();
+			}
+			else
+			{
+				aimFormulas(spot, true);
+			}
+			return;
+		}
 		if (cheat != null)
 		{
 			cheat.toggle();
 		}
+	}
+
+	/**
+	 * Opens the formula sheet on the page and section for a skill or topic. For the same one as last time it opens
+	 * the way you left it, so your own zoom isn't undone.
+	 */
+	private void aimFormulas(String spot, boolean open)
+	{
+		if (spot.equals(formulaSpot))
+		{
+			if (open)
+			{
+				formulas.open();
+			}
+			return;
+		}
+		formulaSpot = spot;
+		Object[] at = FormulaSheet.spot(spot);
+		formulas.openAt((Integer) at[0], (String) at[1]);
 	}
 
 	public JFrame frame()
@@ -265,11 +317,21 @@ public final class App {
 		{
 			cheat.screenChanged();
 		}
+		if (formulas != null)
+		{
+			formulas.screenChanged();
+		}
 		if (current != null)
 		{
 			current.leave();
 		}
 		current = s;
+		// a pinned formula sheet follows you to the formulas for the next calculus topic
+		String spot = s == null ? null : s.formulaSpot();
+		if (formulas != null && formulas.isOpen() && spot != null)
+		{
+			aimFormulas(spot, false);
+		}
 		host.removeAll();
 		host.add(s, BorderLayout.CENTER);
 		host.revalidate();
@@ -512,6 +574,10 @@ public final class App {
 		if (cheat != null)
 		{
 			cheat.save();
+		}
+		if (formulas != null)
+		{
+			formulas.save();
 		}
 		if (current != null)
 		{

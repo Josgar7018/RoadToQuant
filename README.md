@@ -5,6 +5,9 @@ An offline desktop game for quant interview prep, written in plain Java (Swing, 
 ![Home screen](docs/screenshots/home.png)
 
 - **192 lessons**: one for every math skill and every coding pattern. Each one is a click-through lesson: the idea, why it works, a worked example one step at a time, the common traps, then your turn
+- **Read aloud** (press R in a lesson): every lesson is narrated, and the word being read is highlighted as it goes, so it's easy to keep your place
+- **Calculus formula sheet** (F1 in calculus): five pages laid out like a printed exam sheet, opening at the formulas for the skill you're on
+- **140 animated pictures** in the lessons: graphs, areas, trees, arrays and payoff charts that build up one step at a time as they're explained
 - **174 math skills** that generate fresh problems every time, with typed answers checked by value and a worked solution after each one
 - **All 75 Blind 75 problems** with a built-in Java editor and a judge that runs examples, edge cases, random tests and a timing test, like LeetCode
 - **Step-by-step animations** of every coding solution: the array, list, tree or graph changes on screen while the line of code that does it lights up
@@ -12,6 +15,7 @@ An offline desktop game for quant interview prep, written in plain Java (Swing, 
 - **Mock interviews**: 12 mixed questions in 25 minutes for a Trader, Researcher or Developer role
 - **Practice only quizzes what you've learned**: reviews, mock interviews, Blitz and the Drill never ask about something you haven't covered yet
 - **17 Java code tasks** inside the math sections, like Black-Scholes, Newton's method and a prime sieve
+- **Study clock**: today's study time (coding and math) and your all-time total on the main menu
 - Fully offline. Progress saves automatically.
 
 ## Sections
@@ -69,6 +73,12 @@ The coding section has a **Java for interviews** lesson (HashMap, ArrayDeque, Pr
 
 ![A coding pattern lesson](docs/screenshots/lesson-coding.png)
 
+**Pictures.** 140 lessons open with a picture that builds up one step at a time: a secant line turning into a tangent, rectangles filling the area under a curve, two pointers closing in on an answer, a Bayes grid of 1,000 people. Enter moves it to the next step and its caption is read aloud; click the picture to replay a step.
+
+![A lesson picture, step by step](docs/screenshots/lesson-picture.png)
+
+**Read aloud.** Lessons can be narrated, with the word being read lit up as it goes. It starts off: press R (or the button at the top) to turn it on, and the setting is remembered. Then a new page is read from the top, each newly revealed step is read when it appears, and clicking a paragraph reads from there. The music dips while it talks. Math is read the way you'd say it: $\frac{x^2 + 1}{x - 3}$ is "x squared plus 1, over x minus 3".
+
 ### Skill trees and bosses
 
 Each section is a tree of topics, and each topic has a few skills. Click a skill to get a set of 6 fresh problems. Mastery for each skill goes from 0 to 100%:
@@ -95,7 +105,11 @@ Problems are split into blanks to fill in order. For a Riemann sum, for example,
 | 1–4 | Pick a multiple-choice option |
 | Esc | Back to the map |
 
-No hints appear unless you ask. The side panel has the topic's formula sheet.
+No hints appear unless you ask. The side panel has the topic's key formulas.
+
+**Calculus formula sheet.** In the calculus section, F1 (or **Full formula sheet** in the side panel, or **Formula sheet** on the map) opens the full sheet: Derivatives & Limits, Integrals, Trig Identities, Trig Definitions (with the unit circle) and Algebra, laid out like a printed exam formula sheet. It opens at the formulas for the skill you're on. Click the tabs to change page, double-click a section to zoom to it (again for the whole page), and pin it to keep it up; pinned, it follows you to the next topic's formulas. Everywhere else, F1 is the Java cheat sheet.
+
+![The calculus formula sheet, opened at the chain rule](docs/screenshots/formula-sheet.png)
 
 ![Worked solution](docs/screenshots/worked-solution.png)
 
@@ -141,6 +155,10 @@ For each problem you read it, write a real Java solution in the game's editor, t
 
 ![Coding problem with the animated walkthrough](docs/screenshots/coding-watch.png)
 
+**Resize it your way.** The lines between the problem, the editor and the output are drag bars: they stay thin until your mouse gets close, then a handle lights up. Make the editor wider or taller, and the sizes stay the same for the next problem. The problem text re-wraps as it narrows; past a minimum width it slides behind the editor unchanged, and a slim **PROBLEM** tab on the left brings it back.
+
+![Widening the editor: the problem re-wraps, and the drag bar's handle shows under the mouse](docs/screenshots/coding-resize.png)
+
 ### Editor keys (Cmd on a Mac, Ctrl elsewhere)
 
 | Key | Action | Key | Action |
@@ -149,7 +167,7 @@ For each problem you read it, write a real Java solution in the game's editor, t
 | Tab / Shift+Tab | Indent / outdent | Cmd+/ | Comment lines |
 | Cmd+L | Select the line | Cmd+D | Duplicate the line |
 | Cmd+Z | Undo (Cmd+Shift+Z redo) | Cmd+= / Cmd+- | Bigger / smaller code |
-| F5 | Watch it animated | F1 | Java cheat sheet |
+| F5 | Watch it animated | F1 | Java cheat sheet (in calculus: the formula sheet) |
 | F2 / F3 | Sound / music on-off | Esc | Back (when not typing) |
 
 ## XP, ranks and rewards
@@ -168,9 +186,11 @@ Everything saves automatically in `~/.roadtoquant/` in your home folder (`progre
 src/roadToQuant/   the game (App.java is the entry point)
 src/problems/      the 75 coding problems, the 17 math code tasks, and the Blitz bugs
 src/lessons/       the lessons, one plain text file per section (format at the top of Lessons.java)
+src/narration/     the recorded narration (about 115 MB), one file per lesson (format at the top of NarrationPack.java)
 src/*.wav          music and sound effects
 src/cheatsheet.png the Java cheat sheet (replace it to use your own)
 docs/screenshots/  the pictures in this README
+tools/narration/   how the narration is recorded: re-run it after you change a lesson
 ```
 
 A tour of the main files, if you want to read the code:
@@ -192,11 +212,17 @@ A tour of the main files, if you want to read the code:
 | `Gen.java`, `Gen2.java` | Random tests and the big timing test for each coding problem |
 | `Trace.java`, `Tracers*.java`, `Viz.java`, `WatchPanel.java` | The animated walkthroughs |
 | `Blitz.java`, `Mutate.java` | Code Blitz questions and the believable bugs they use |
+| `CheatSheet.java`, `FormulaSheet.java`, `SheetMath.java` | The floating sheet panel (F1), and the calculus formula sheet's pages and math typesetting |
 | `Lessons.java`, `LessonScreen.java` | Loading the lessons from `src/lessons/` and the click-through lesson screen |
+| `Art.java`, `ArtView.java`, `LessonArt.java`, `Arts*.java` | The lesson pictures: a small drawing kit, and each picture as a sequence of captioned steps |
+| `Speech.java`, `NarrationPack.java`, `Narrator.java` | Reading lessons aloud: turning text and math into spoken words, the recorded clips with a time for every word, and playback with the highlight |
+| `TuckPanel.java` | The problem panel that re-wraps, then slides behind the editor |
 | `Rewards.java`, `Fx.java` | XP, badges and the visual effects |
 
 Each coding problem is a plain text file in `src/problems/`. The format is described at the top of `Problem.java`: description, constraints, examples, extra test cases, hints, starter code, reference solution and an explanation. The reference solution is what your answers are compared against.
 
 ## Content
 
-All lessons, problem write-ups, puzzles, worked solutions, sounds and music are original. Problem titles match LeetCode's so you can find them there too.
+All lessons, pictures, problem write-ups, puzzles, worked solutions, sounds and music are original. Problem titles match LeetCode's so you can find them there too.
+
+The narration was made with Dubstitute, my text-to-speech app, which uses [Piper](https://github.com/OHF-Voice/piper1-gpl) and the "Bryce" voice by Bryce Beattie (recorded from his own voice and released into the public domain). Piper also reports when each sound is spoken, which is how the highlight knows which word is being read. Audio is stored as 4-bit ADPCM at 12 kHz, which Java can play without any libraries.

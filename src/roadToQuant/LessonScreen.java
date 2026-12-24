@@ -33,6 +33,18 @@ final class LessonScreen extends Screen {
 
 	private static final long serialVersionUID = 1L;
 
+	@Override
+	String formulaSpot()
+	{
+		return skill != null && skill.id.startsWith("calc.") ? skill.id : null;
+	}
+
+	@Override
+	String studyKind()
+	{
+		return category != null ? "coding" : "math";
+	}
+
 	private final Lessons.Lesson lesson;
 	private final Course.Skill skill;
 	private final String category;
@@ -47,6 +59,18 @@ final class LessonScreen extends Screen {
 	private final JPanel content = new JPanel();
 	private final PageBar bar = new PageBar();
 	private JScrollPane scroll;
+	// read aloud
+	private final Narrator narrator = new Narrator();
+	private final NarrationPack pack;
+	private GameButton readB;
+	private final java.util.Set<String> saidOnPage = new java.util.HashSet<>();
+	private int readPage = -1;
+	private int readSub = -1;
+	// the picture on the idea page (null when this lesson has none)
+	private final Art art;
+	private ArtView artView;
+	private int shownPage = -1;
+	private int shownSub = -1;
 	private final GameButton prevB;
 	private final GameButton nextB;
 	private final GameButton otherB;
@@ -68,6 +92,8 @@ final class LessonScreen extends Screen {
 		this.back = back;
 		this.resume = resume;
 		this.mastery = app.mastery();
+		this.pack = NarrationPack.forLesson(lesson.id);
+		this.art = LessonArt.of(lesson.id);
 		if (lesson.coding())
 		{
 			pages.add("idea");
@@ -155,6 +181,7 @@ final class LessonScreen extends Screen {
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0), "bs", this::prev);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "back", this::leaveLesson);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_N, 0), "another", this::anotherExample);
+		key(KeyStroke.getKeyStroke(KeyEvent.VK_R, 0), "read", this::toggleRead);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_S, 0), "skip", this::skip);
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_P, 0), "practice", () -> {
 			if (onLastPage())
@@ -204,9 +231,16 @@ final class LessonScreen extends Screen {
 		lt.add(names);
 		top.add(lt, BorderLayout.WEST);
 
-		JPanel rt = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+		JPanel rt = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
 		rt.setOpaque(false);
+		readB = new GameButton("", Theme.CARD2, e -> toggleRead());
+		readB.setFocusable(false);
+		readB.setToolTipText("Reads the lesson out loud and highlights each word as it's said (R). Click any paragraph to read from there.");
+		readB.setPreferredSize(new Dimension(178, 38));
+		rt.add(readB);
 		rt.add(new Hud(app.rewards()));
+		narrator.onState(this::updateReadButton);
+		updateReadButton();
 		top.add(rt, BorderLayout.EAST);
 		return top;
 	}
@@ -253,6 +287,10 @@ final class LessonScreen extends Screen {
 	private int subSteps()
 	{
 		String kind = pages.get(page);
+		if (kind.equals("idea") && art != null)
+		{
+			return art.beats() - 1;
+		}
 		if (kind.equals("example"))
 		{
 			if (!lesson.example.isEmpty())
@@ -315,7 +353,7 @@ final class LessonScreen extends Screen {
 		if (page > 0)
 		{
 			page--;
-			sub = pages.get(page).equals("example") || pages.get(page).equals("template") ? subSteps() : 0;
+			sub = pages.get(page).equals("example") || pages.get(page).equals("template") || pages.get(page).equals("idea") ? subSteps() : 0;
 			render();
 		}
 	}
@@ -365,6 +403,164 @@ final class LessonScreen extends Screen {
 		{
 			practiceSet();
 		}
+	}
+
+	@Override
+	void leave()
+	{
+		narrator.stop();
+	}
+
+	// ------------------------------------------------------------------ read aloud
+
+	/** Saved setting for reading lessons aloud. Off until you turn it on with R or the button (remembered). */
+	static final String READ_ALOUD = "readAloud";
+
+	boolean readAloud()
+	{
+		return progress.layout(READ_ALOUD, 0) == 1;
+	}
+
+	void toggleRead()
+	{
+		boolean on = !readAloud();
+		progress.setLayout(READ_ALOUD, on ? 1 : 0);
+		for (MathView v : narratable())
+		{
+			v.setCursor(on ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
+		}
+		if (on)
+		{
+			narrator.read(items(narratable()));
+		}
+		else
+		{
+			narrator.stop();
+		}
+		updateReadButton();
+	}
+
+	private void updateReadButton()
+	{
+		if (readB == null)
+		{
+			return;
+		}
+		boolean on = readAloud();
+		readB.setText(on ? (narrator.reading() ? "◼  Reading  (R)" : "▶  Read aloud  (R)") : "Read aloud: off  (R)");
+		readB.setBase(on ? new Color(20, 83, 91) : Theme.CARD2);
+	}
+
+	/** Every text block on the page that has something to say, top to bottom. */
+	List<MathView> narratable()
+	{
+		List<MathView> out = new ArrayList<>();
+		collect(card, out);
+		return out;
+	}
+
+	private static void collect(java.awt.Container c, List<MathView> out)
+	{
+		for (java.awt.Component k : c.getComponents())
+		{
+			if (k instanceof MathView)
+			{
+				MathView v = (MathView) k;
+				if (v.isVisible() && Speech.speaks(v.spoken()))
+				{
+					out.add(v);
+				}
+			}
+			else if (k instanceof java.awt.Container)
+			{
+				collect((java.awt.Container) k, out);
+			}
+		}
+	}
+
+	/** The blocks that have a recording, paired with it. */
+	private List<Narrator.Item> items(List<MathView> views)
+	{
+		List<Narrator.Item> out = new ArrayList<>();
+		for (MathView v : views)
+		{
+			NarrationPack.Clip c = pack.get(Speech.key(v.spoken()));
+			if (c != null)
+			{
+				out.add(new Narrator.Item(v, c));
+			}
+		}
+		return out;
+	}
+
+	/** After each render: a new page is read from the top; a newly revealed step is read on its own. */
+	private void narrate()
+	{
+		List<MathView> views = narratable();
+		for (MathView v : views)
+		{
+			// with reading on, click a paragraph to read from there
+			v.setCursor(readAloud() ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
+			if (v.getMouseListeners().length == 0)
+			{
+				v.addMouseListener(new MouseAdapter() {
+					@Override
+					public void mouseClicked(MouseEvent e)
+					{
+						readFrom(v);
+					}
+				});
+			}
+		}
+		boolean newPage = page != readPage;
+		boolean forward = !newPage && sub > readSub;
+		boolean backward = !newPage && sub < readSub;
+		readPage = page;
+		readSub = sub;
+		List<MathView> fresh = new ArrayList<>();
+		if (newPage)
+		{
+			saidOnPage.clear();
+		}
+		for (MathView v : views)
+		{
+			if (saidOnPage.add(Speech.key(v.spoken())))
+			{
+				fresh.add(v);
+			}
+		}
+		if (!readAloud() || backward)
+		{
+			narrator.stop();
+			return;
+		}
+		if (newPage || forward || !fresh.isEmpty())
+		{
+			narrator.read(items(newPage ? views : fresh));
+		}
+	}
+
+	/** Click on a paragraph (with reading on): read from there to the end of the page. */
+	void readFrom(MathView v)
+	{
+		List<MathView> views = narratable();
+		int i = views.indexOf(v);
+		if (i < 0 || !readAloud())
+		{
+			return;
+		}
+		narrator.read(items(views.subList(i, views.size())));
+		updateReadButton();
+	}
+
+	Narrator narrator()
+	{
+		return narrator;
+	}
+
+	NarrationPack pack()
+	{
+		return pack;
 	}
 
 	private void leaveLesson()
@@ -462,6 +658,10 @@ final class LessonScreen extends Screen {
 		{
 		case "idea":
 			text(lesson.idea, 19, Theme.TEXT);
+			if (art != null)
+			{
+				renderArt(page != shownPage || sub > shownSub);
+			}
 			if (lesson.coding() && !lesson.signals.isEmpty())
 			{
 				card.add(Box.createVerticalStrut(14));
@@ -516,10 +716,13 @@ final class LessonScreen extends Screen {
 		}
 		nextB.setText(nt);
 		nextB.setPreferredSize(new Dimension(Math.max(230, getFontMetrics(nextB.getFont()).stringWidth(nt) + 50), 42));
+		shownPage = page;
+		shownSub = sub;
 		bar.repaint();
 		card.revalidate();
 		card.repaint();
 		content.revalidate();
+		narrate();
 		SwingUtilities.invokeLater(() -> {
 			if (!multi || sub == 0)
 			{
@@ -528,9 +731,37 @@ final class LessonScreen extends Screen {
 		});
 	}
 
+	/** The picture at the current step, its caption (read aloud), and where you are in it. */
+	private void renderArt(boolean animate)
+	{
+		if (artView == null)
+		{
+			artView = new ArtView(art, 880);
+		}
+		card.add(Box.createVerticalStrut(14));
+		artView.show(sub, animate);
+		card.add(left(artView));
+		card.add(Box.createVerticalStrut(10));
+		String cap = sub < art.captions.size() ? art.captions.get(sub) : "";
+		if (!cap.isEmpty())
+		{
+			card.add(left(new MathView(cap, 17, Theme.TEXT).fixed(880)));
+			card.add(Box.createVerticalStrut(4));
+		}
+		if (art.beats() > 1)
+		{
+			card.add(left(Ui.label("Picture " + (sub + 1) + " of " + art.beats() + "   ·   click it to replay", Theme.font(12, false), Theme.MUTED)));
+		}
+	}
+
+	ArtView artView()
+	{
+		return artView;
+	}
+
 	private void heading(String s)
 	{
-		card.add(left(Ui.label(s, Theme.font(15, true), Theme.GOLD)));
+		card.add(left(new MathView("**" + s + "**", 15, Theme.GOLD).fixed(880)));
 		card.add(Box.createVerticalStrut(6));
 	}
 

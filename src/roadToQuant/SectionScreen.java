@@ -85,6 +85,15 @@ final class SectionScreen extends Screen {
 			key(KeyStroke.getKeyStroke(KeyEvent.VK_A, 0), "arcade", () -> app.arcade(SpeedScreen.Mode.zetamac()));
 			key(KeyStroke.getKeyStroke(KeyEvent.VK_T, 0), "trader", () -> app.arcade(SpeedScreen.Mode.trader()));
 		}
+		if (sec.id.equals("calc"))
+		{
+			lt.add(Box.createHorizontalStrut(18));
+			GameButton f = new GameButton("Formula sheet  (F1)", Theme.CARD2, e -> app.toggleCheatSheet());
+			f.setToolTipText("The calculus formula sheet: derivatives, integrals, trig, algebra");
+			f.setPreferredSize(new Dimension(180, 40));
+			f.setFocusable(false);
+			lt.add(f);
+		}
 		top.add(lt, BorderLayout.WEST);
 		JPanel rt = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
 		rt.setOpaque(false);
@@ -105,6 +114,16 @@ final class SectionScreen extends Screen {
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, 0), "d", () -> move(1));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0), "l", () -> move(-1));
 		key(KeyStroke.getKeyStroke(KeyEvent.VK_UP, 0), "u", () -> move(-1));
+	}
+
+	@Override
+	String formulaSpot()
+	{
+		if (!sec.id.equals("calc"))
+		{
+			return null;
+		}
+		return selected != null ? selected.id : "calc";
 	}
 
 	@Override

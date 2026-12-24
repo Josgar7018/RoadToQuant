@@ -19,6 +19,10 @@ final class MathView extends JComponent {
 	private MathText.Para para;
 	private int laidW = -1;
 	private int padY = 2;
+	/** The chunk being read aloud (-1: none). */
+	private int highlight = -1;
+	private java.util.List<String> spoken;
+	static final Color READING = new Color(73, 198, 182, 80);
 
 	MathView(String text, float size, Color color)
 	{
@@ -45,6 +49,8 @@ final class MathView extends JComponent {
 	{
 		text = t == null ? "" : t;
 		laidW = -1;
+		spoken = null;
+		highlight = -1;
 		revalidate();
 		repaint();
 	}
@@ -59,6 +65,38 @@ final class MathView extends JComponent {
 	String text()
 	{
 		return text;
+	}
+
+	/** The words the narrator says for each chunk of this text. */
+	java.util.List<String> spoken()
+	{
+		if (spoken == null)
+		{
+			spoken = Speech.chunks(text);
+		}
+		return spoken;
+	}
+
+	/** Highlight chunk k (the word or formula being read aloud); -1 clears it. */
+	void highlight(int k)
+	{
+		if (highlight != k)
+		{
+			highlight = k;
+			repaint();
+		}
+	}
+
+	int highlighted()
+	{
+		return highlight;
+	}
+
+	/** Where chunk k is drawn, in this component's coordinates (for tests and scrolling), or null. */
+	java.awt.Rectangle chunkBounds(int k)
+	{
+		float[] r = para(fixedWidth > 0 ? fixedWidth : Math.max(80, getWidth())).chunkBox(k, 0, padY);
+		return r == null ? null : new java.awt.Rectangle((int) r[0], (int) r[1], (int) Math.ceil(r[2]), (int) Math.ceil(r[3]));
 	}
 
 	private int availWidth()
@@ -115,7 +153,12 @@ final class MathView extends JComponent {
 			return;
 		}
 		Graphics2D g = Theme.smooth(g0.create());
-		para(fixedWidth > 0 ? fixedWidth : Math.max(80, getWidth())).draw(g, 0, padY);
+		MathText.Para p = para(fixedWidth > 0 ? fixedWidth : Math.max(80, getWidth()));
+		if (highlight >= 0)
+		{
+			p.highlight(g, 0, padY, highlight, READING);
+		}
+		p.draw(g, 0, padY);
 		g.dispose();
 	}
 }

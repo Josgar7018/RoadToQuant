@@ -39,6 +39,12 @@ final class PracticeScreen extends Screen {
 
 	private static final long serialVersionUID = 1L;
 
+	@Override
+	String studyKind()
+	{
+		return "math";
+	}
+
 	/** What to practice. */
 	static final class Plan {
 		final String kind; // skill, review, boss, daily, interview
@@ -511,6 +517,16 @@ final class PracticeScreen extends Screen {
 			side.add(Box.createVerticalStrut(4));
 			formulasView = new MathView(plan.topic != null ? plan.topic.formulas : "", 13.5f, new Color(203, 213, 225)).fixed(268);
 			side.add(left(formulasView));
+			side.add(Box.createVerticalStrut(10));
+			if (plan.topic != null && plan.topic.id.startsWith("calc."))
+			{
+				GameButton sheet = new GameButton("Full formula sheet  (F1)", Theme.CARD2, e -> app.toggleCheatSheet());
+				sheet.setToolTipText("The calculus formula sheet: derivatives, integrals, trig, algebra. It opens at this topic's formulas.");
+				sheet.setFocusable(false);
+				sheet.setPreferredSize(new Dimension(220, 34));
+				sheet.setMaximumSize(new Dimension(220, 34));
+				side.add(left(sheet));
+			}
 			side.add(Box.createVerticalStrut(16));
 		}
 		side.add(left(Ui.label("Typing answers", Theme.font(14, true), Theme.ACCENT)));
@@ -522,6 +538,16 @@ final class PracticeScreen extends Screen {
 		sp.setPreferredSize(new Dimension(310, 100));
 		sp.setBorder(null);
 		return sp;
+	}
+
+	@Override
+	String formulaSpot()
+	{
+		if (skill != null && skill.id.startsWith("calc."))
+		{
+			return skill.id;
+		}
+		return plan.topic != null && plan.topic.id.startsWith("calc.") ? plan.topic.id : null;
 	}
 
 	// ------------------------------------------------------------------ flow

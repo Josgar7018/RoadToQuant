@@ -25,6 +25,12 @@ import javax.swing.KeyStroke;
 final class DrillScreen extends Screen {
 
 	private static final long serialVersionUID = 1L;
+
+	@Override
+	String studyKind()
+	{
+		return "coding";
+	}
 	private static final String[] KINDS = { "Mixed", "Approach", "Big-O" };
 	private static int kind;
 
